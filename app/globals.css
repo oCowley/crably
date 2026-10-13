@@ -1,13 +1,40 @@
 @import "tailwindcss";
 
 @custom-variant dark (&:where(.dark, .dark *));
+@custom-variant reduced-transparency (@media (prefers-reduced-transparency: reduce));
+
+/* ═══════════════════════════════════════════════════════════════
+   DESIGN SYSTEM v3 "Signal"
+   Base tech escura + glass em duas camadas + stickers neo-brutais.
+   Papéis de cor: brand = ação; cobalt = tech/dados/"nossa vez";
+   sun = dinheiro/atenção/"sua vez"; success/warning/danger = estado.
+   Ver DESIGN_SYSTEM.md.
+   ═══════════════════════════════════════════════════════════════ */
 
 /* ─── Design Tokens ──────────────────────────────────────────── */
 :root {
+  color-scheme: light;
+
   --brand: #FF570E;
   --brand-hover: #E84B05;
   --brand-light: #FF7A3D;
   --brand-rgb: 255, 87, 14;
+  --brand-ink: #C24000;     /* laranja como texto pequeno no light (5.2:1) */
+  --on-brand: #FFFFFF;      /* label sobre fill brand: só >= 14px semibold */
+
+  /* Acentos v3 */
+  --cobalt: #1D4ED8;        /* texto/ícone/borda, 6.4:1 sobre #FAFAFA */
+  --cobalt-fill: #1D4ED8;
+  --on-cobalt: #FAFAFA;
+  --cobalt-rgb: 29, 78, 216;
+  --sun: #FFD60A;           /* fill; texto sempre --ink-fixed */
+  --sun-text: #8A5200;      /* amarelo como texto no light (6.4:1) */
+  --sun-rgb: 255, 214, 10;
+
+  /* Ink: borda + sombra dura dos stickers. Inverte por tema. */
+  --ink: #0F0F0F;
+  --ink-fixed: #0F0F0F;     /* nunca inverte: texto sobre sun */
+  --paper-fixed: #FFFFFF;   /* nunca inverte: QR mat, mats de imagem */
 
   /* Light mode */
   --background: #FAFAFA;
@@ -17,14 +44,12 @@
   --foreground: #0A0A0A;
   --secondary: #404040;
   --muted: #737373;
-  --faint: #A3A3A3;
+  --faint: #9A9A9A;         /* decorativo/disabled; texto legível usa --muted */
   --border-color: rgba(0,0,0,0.08);
   --border-subtle: rgba(0,0,0,0.04);
   --border-strong: rgba(0,0,0,0.15);
-  --shadow-card: 0 1px 3px rgba(0,0,0,0.04), 0 4px 12px rgba(0,0,0,0.03);
-  --shadow-card-hover: 0 12px 40px rgba(0,0,0,0.1), 0 2px 8px rgba(0,0,0,0.04);
-  --glass-bg: rgba(255,255,255,0.7);
-  --glass-border: rgba(0,0,0,0.06);
+  --shadow-card: 0 1px 3px rgba(40,20,5,0.05), 0 4px 12px rgba(40,20,5,0.04);
+  --shadow-card-hover: 0 12px 40px rgba(40,20,5,0.12), 0 2px 8px rgba(40,20,5,0.05);
   --scrollbar-track: #F0F0F0;
   --scrollbar-thumb: #D4D4D4;
   --scrollbar-hover: #A3A3A3;
@@ -40,14 +65,37 @@
   --marquee-glow: 0 0 6px rgba(var(--brand-rgb), 0.35);
   --noise-opacity: 0.025;
 
-  /* Semantic status */
-  --success: #16A34A;
-  --warning: #D97706;
-  --danger: #DC2626;
-  --info: #2563EB;
-  --success-rgb: 22, 163, 74;
+  /* Glass: 1 = chrome leve, 2 = estrutural */
+  --glass-bg: rgba(255,255,255,0.7);          /* legado (.glass) */
+  --glass-border: rgba(0,0,0,0.06);           /* legado (.glass) */
+  --glass-1-bg: rgba(255,255,255,0.55);
+  --glass-1-blur: 12px;
+  --glass-1-border: rgba(0,0,0,0.06);
+  --glass-1-edge: rgba(255,255,255,0.65);
+  --shadow-glass-1: 0 8px 24px rgba(40,20,5,0.08);
+  --glass-2-bg: rgba(250,250,250,0.82);
+  --glass-2-blur: 24px;
+  --glass-2-border: rgba(0,0,0,0.10);
+  --glass-2-edge: rgba(255,255,255,0.85);
+  --shadow-glass-2: 0 24px 64px rgba(40,20,5,0.16), 0 2px 8px rgba(40,20,5,0.06);
 
-  /* Glow scale — no light, glow vira sombra tingida */
+  /* Stickers */
+  --sticker-offset: 4px;
+  --sticker-border: 2px;
+  --shadow-sticker: var(--sticker-offset) var(--sticker-offset) 0 0 var(--ink);
+  --shadow-sticker-sm: 2px 2px 0 0 var(--ink);
+  --shadow-sticker-hover: calc(var(--sticker-offset) + 2px) calc(var(--sticker-offset) + 2px) 0 0 var(--ink);
+
+  /* Semantic status (AA no light) */
+  --success: #15803D;
+  --warning: #B45309;
+  --danger: #DC2626;
+  --info: var(--cobalt);
+  --success-rgb: 21, 128, 61;
+  --warning-rgb: 180, 83, 9;
+  --danger-rgb: 220, 38, 38;
+
+  /* Glow scale: no light vira sombra tingida */
   --glow-xs: 0 2px 12px rgba(var(--brand-rgb), 0.10);
   --glow-sm: 0 4px 20px rgba(var(--brand-rgb), 0.14);
   --glow-md: 0 8px 32px rgba(var(--brand-rgb), 0.18);
@@ -59,9 +107,60 @@
   --dur-3: 400ms;
   --dur-4: 700ms;
   --dur-reveal: 900ms;
+  --dur-snappy: 300ms;
+  --dur-smooth: 450ms;
+  --dur-bouncy: 500ms;
+  --dur-exit: 200ms;
+
+  /* Springs: fallback cubic-bezier; linear() real no @supports abaixo */
+  --ease-spring-snappy: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring-smooth: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring-bouncy: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-spring-exit: cubic-bezier(0.4, 0, 1, 1);
+
+  /* Tracking por tamanho */
+  --tracking-display: -0.035em;
+  --tracking-h1: -0.03em;
+  --tracking-h2: -0.02em;
+  --tracking-h3: -0.01em;
+  --tracking-body: 0em;
+  --tracking-label: 0.08em;
+  --tracking-mono: 0.12em;
+
+  /* Escala de z-index */
+  --z-raised: 10;
+  --z-sticky: 20;
+  --z-nav: 40;
+  --z-header: 50;
+  --z-overlay: 60;
+  --z-modal: 70;
+  --z-toast: 80;
+  --z-skip: 90;
+
+  /* Tema shiki (CodePanel) */
+  --shiki-foreground: var(--foreground);
+  --shiki-background: var(--inset);
+  --shiki-token-constant: var(--brand-ink);
+  --shiki-token-string: var(--sun-text);
+  --shiki-token-comment: var(--muted);
+  --shiki-token-keyword: var(--cobalt);
+  --shiki-token-parameter: var(--foreground);
+  --shiki-token-function: var(--foreground);
+  --shiki-token-string-expression: var(--sun-text);
+  --shiki-token-punctuation: var(--faint);
+  --shiki-token-link: var(--cobalt);
 }
 
 .dark {
+  color-scheme: dark;
+
+  --brand-ink: #FF7A3D;
+  --cobalt: #5B8CFF;
+  --cobalt-fill: #2F5BFF;
+  --cobalt-rgb: 91, 140, 255;
+  --sun-text: #FFD60A;
+  --ink: #ECECEC;
+
   --background: #050505;
   --surface: #0A0A0A;
   --elevated: #141414;
@@ -75,8 +174,6 @@
   --border-strong: rgba(255,255,255,0.14);
   --shadow-card: 0 1px 3px rgba(0,0,0,0.3);
   --shadow-card-hover: 0 24px 60px rgba(0,0,0,0.5);
-  --glass-bg: rgba(10,10,10,0.60);
-  --glass-border: rgba(255,255,255,0.08);
   --scrollbar-track: #050505;
   --scrollbar-thumb: #2a2a2a;
   --scrollbar-hover: #3a3a3a;
@@ -92,16 +189,41 @@
   --marquee-glow: 0 0 8px rgba(var(--brand-rgb), 0.7);
   --noise-opacity: 0.04;
 
+  --glass-bg: rgba(10,10,10,0.60);
+  --glass-border: rgba(255,255,255,0.08);
+  --glass-1-bg: rgba(20,20,20,0.55);
+  --glass-1-border: rgba(255,255,255,0.08);
+  --glass-1-edge: rgba(255,255,255,0.10);
+  --shadow-glass-1: 0 8px 24px rgba(0,0,0,0.35);
+  --glass-2-bg: rgba(10,10,10,0.78);
+  --glass-2-border: rgba(255,255,255,0.12);
+  --glass-2-edge: rgba(255,255,255,0.14);
+  --shadow-glass-2: 0 24px 64px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.04);
+
+  --sticker-offset: 3px;
+
   --success: #4ADE80;
   --warning: #FBBF24;
   --danger: #F87171;
-  --info: #60A5FA;
   --success-rgb: 74, 222, 128;
+  --warning-rgb: 251, 191, 36;
+  --danger-rgb: 248, 113, 113;
 
   --glow-xs: 0 0 12px rgba(var(--brand-rgb), 0.12);
   --glow-sm: 0 0 24px rgba(var(--brand-rgb), 0.18);
   --glow-md: 0 0 48px rgba(var(--brand-rgb), 0.22), 0 0 12px rgba(var(--brand-rgb), 0.15);
   --glow-lg: 0 0 80px rgba(var(--brand-rgb), 0.25), 0 0 160px rgba(var(--brand-rgb), 0.10);
+}
+
+/* Springs reais (simulação massa 1). Cada curva só é correta na sua duração par:
+   snappy 300ms | smooth 450ms | bouncy 500ms | exit 200ms. Nunca misturar. */
+@supports (transition-timing-function: linear(0, 1)) {
+  :root {
+    --ease-spring-snappy: linear(0, 0.065 6%, 0.2 13%, 0.351 19%, 0.491 25%, 0.611 31%, 0.708 38%, 0.783 44%, 0.841 50%, 0.885 56%, 0.917 63%, 0.941 69%, 0.958 75%, 0.97 81%, 0.979 88%, 0.985 94%, 1);
+    --ease-spring-smooth: linear(0, 0.053 6%, 0.168 11%, 0.302 17%, 0.432 22%, 0.548 28%, 0.646 33%, 0.727 39%, 0.792 44%, 0.842 50%, 0.881 56%, 0.911 61%, 0.934 67%, 0.951 72%, 0.964 78%, 0.974 83%, 0.981 89%, 0.986 94%, 1);
+    --ease-spring-bouncy: linear(0, 0.066 5%, 0.219 10%, 0.402 15%, 0.581 20%, 0.737 25%, 0.859 30%, 0.947 35%, 1.004 40%, 1.037 45%, 1.052 50%, 1.054 55%, 1.049 60%, 1.04 65%, 1.03 70%, 1.02 75%, 1.012 80%, 1.006 85%, 1.002 90%, 0.999 95%, 1);
+    --ease-spring-exit: linear(0, 0.09 8%, 0.264 17%, 0.442 25%, 0.594 33%, 0.713 42%, 0.801 50%, 0.864 58%, 0.908 67%, 0.939 75%, 0.96 83%, 0.973 92%, 1);
+  }
 }
 
 /* ─── Tailwind Theme ─────────────────────────────────────────── */
@@ -123,6 +245,16 @@
   --color-brand: var(--brand);
   --color-brand-hover: var(--brand-hover);
   --color-brand-light: var(--brand-light);
+  --color-brand-ink: var(--brand-ink);
+  --color-on-brand: var(--on-brand);
+  --color-cobalt: var(--cobalt);
+  --color-cobalt-fill: var(--cobalt-fill);
+  --color-on-cobalt: var(--on-cobalt);
+  --color-sun: var(--sun);
+  --color-sun-text: var(--sun-text);
+  --color-ink: var(--ink);
+  --color-ink-fixed: var(--ink-fixed);
+  --color-paper-fixed: var(--paper-fixed);
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-danger: var(--danger);
@@ -132,23 +264,42 @@
   --font-mono: var(--font-fira-code);
   --font-display: var(--font-space-grotesk), var(--font-geist-sans), sans-serif;
 
-  /* Glows como utilitários shadow-* */
+  /* Sombras */
   --shadow-glow-xs: var(--glow-xs);
   --shadow-glow-sm: var(--glow-sm);
   --shadow-glow-md: var(--glow-md);
   --shadow-glow-lg: var(--glow-lg);
   --shadow-card: var(--shadow-card);
   --shadow-card-hover: var(--shadow-card-hover);
+  --shadow-sticker: var(--shadow-sticker);
+  --shadow-sticker-sm: var(--shadow-sticker-sm);
+  --shadow-sticker-hover: var(--shadow-sticker-hover);
+  --shadow-glass-1: var(--shadow-glass-1);
+  --shadow-glass-2: var(--shadow-glass-2);
 
-  /* Radii — re-tuna todas as classes rounded-* existentes */
-  --radius-xl: 0.875rem;   /* 14px — botões, inputs, icon-tiles */
-  --radius-2xl: 1.25rem;   /* 20px — cards (unifica com .bento-card) */
-  --radius-3xl: 1.75rem;   /* 28px — painéis hero/CTA */
+  /* Radii: pill 9999 | sticker 4 | controle 14 | card 20 | painel 28 */
+  --radius-sticker: 4px;
+  --radius-xl: 0.875rem;
+  --radius-2xl: 1.25rem;
+  --radius-3xl: 1.75rem;
+
+  /* Tracking por tamanho */
+  --tracking-display: var(--tracking-display);
+  --tracking-h1: var(--tracking-h1);
+  --tracking-h2: var(--tracking-h2);
+  --tracking-h3: var(--tracking-h3);
+  --tracking-body: var(--tracking-body);
+  --tracking-label: var(--tracking-label);
+  --tracking-mono: var(--tracking-mono);
 
   /* Easings */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-swift: cubic-bezier(0.3, 0.7, 0, 1);
+  --ease-spring-snappy: var(--ease-spring-snappy);
+  --ease-spring-smooth: var(--ease-spring-smooth);
+  --ease-spring-bouncy: var(--ease-spring-bouncy);
+  --ease-spring-exit: var(--ease-spring-exit);
 }
 
 /* ─── Base ───────────────────────────────────────────────────── */
@@ -162,6 +313,7 @@ body {
   -moz-osx-font-smoothing: grayscale;
   overflow-x: hidden;
 }
+::placeholder { color: var(--muted); }
 
 /* ─── Focus & selection ─────────────────────────────────────── */
 :focus-visible {
@@ -180,14 +332,9 @@ body {
   .animate-float,
   .animate-float-rev,
   .animate-glow,
-  .animate-blob,
   .animate-spin-slow,
   .animate-marquee,
-  .discount-badge,
-  .discount-shimmer,
-  .urgency-dot,
   .btn-gradient-border::before,
-  .featured-card::after,
   .border-gradient-animated::after,
   .beam-track::after,
   .beam-track-y::after,
@@ -201,7 +348,8 @@ body {
   .animate-word-reveal,
   .animate-fade-up,
   .animate-fade-in,
-  .animate-pop-in {
+  .animate-pop-in,
+  .animate-sticker-in {
     animation-duration: 0.01ms !important;
     animation-delay: 0ms !important;
   }
@@ -212,6 +360,35 @@ body {
     filter: none;
     transition: none;
   }
+  .sticker, .press, .tilt, .bento-card, .card-spotlight::before {
+    transition: none !important;
+  }
+  .tilt:hover { rotate: 0deg; }
+  .motion-snappy, .motion-smooth, .motion-bouncy, .motion-exit {
+    transition-duration: 1ms !important;
+  }
+}
+
+/* ─── Transparência / contraste / forced colors ────────────── */
+@media (prefers-reduced-transparency: reduce) {
+  .glass, .glass-1, .glass-2 {
+    background: var(--surface) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+}
+@supports not (backdrop-filter: blur(1px)) {
+  .glass, .glass-1, .glass-2 { background: var(--surface); }
+}
+@media (prefers-contrast: more) {
+  .glass, .glass-1, .glass-2 {
+    background: var(--surface) !important;
+    border-color: var(--border-strong) !important;
+  }
+  .badge { border-color: currentColor; }
+}
+@media (forced-colors: active) {
+  .sticker { border: 2px solid ButtonText; box-shadow: none; }
 }
 
 /* ─── Theme Transition ──────────────────────────────────────── */
@@ -290,15 +467,6 @@ html.theme-transition *::after {
   50%       { opacity: 1; }
 }
 
-/* Mantido temporariamente — hero atual usa .animate-blob (remoção na Fase 3) */
-@keyframes blob-morph {
-  0%, 100% { border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%; }
-  25%       { border-radius: 30% 60% 70% 40% / 50% 60% 30% 60%; }
-  50%       { border-radius: 50% 60% 30% 40% / 40% 40% 60% 50%; }
-  75%       { border-radius: 40% 30% 60% 50% / 60% 50% 40% 30%; }
-}
-
-/* Novos — vocabulário v2 */
 @keyframes beam-x {
   from { transform: translateX(-100%); }
   to   { transform: translateX(400%); }
@@ -310,8 +478,8 @@ html.theme-transition *::after {
 }
 
 @keyframes pulse-ring {
-  0%   { box-shadow: 0 0 0 0 rgba(var(--success-rgb), 0.5); }
-  100% { box-shadow: 0 0 0 8px rgba(var(--success-rgb), 0); }
+  0%   { box-shadow: 0 0 0 0 rgba(var(--dot-rgb, var(--success-rgb)), 0.5); }
+  100% { box-shadow: 0 0 0 8px rgba(var(--dot-rgb, var(--success-rgb)), 0); }
 }
 
 @keyframes grid-pan {
@@ -329,16 +497,22 @@ html.theme-transition *::after {
   to   { opacity: 1; transform: translateY(0) scale(1); }
 }
 
+/* Sticker "colando" na tela: escala com leve overshoot (spring bouncy) */
+@keyframes sticker-in {
+  from { opacity: 0; transform: scale(0.8) rotate(var(--tilt, 0deg)); }
+  to   { opacity: 1; transform: scale(1) rotate(var(--tilt, 0deg)); }
+}
+
 /* ─── Animation Utilities ────────────────────────────────────── */
 .animate-fade-up   { animation: fade-up 0.7s var(--ease-out) both; }
 .animate-fade-in   { animation: fade-in 0.5s ease both; }
 .animate-float     { animation: float 7s ease-in-out infinite; }
 .animate-float-rev { animation: float-reverse 8s ease-in-out infinite; }
 .animate-glow      { animation: glow-pulse 4s ease-in-out infinite; }
-.animate-blob      { animation: blob-morph 14s ease-in-out infinite; }
 .animate-spin-slow { animation: spin-slow 20s linear infinite; }
 .animate-marquee   { animation: marquee 28s linear infinite; will-change: transform; }
 .animate-pop-in    { animation: pop-in 0.35s var(--ease-expo) both; }
+.animate-sticker-in { animation: sticker-in var(--dur-bouncy) var(--ease-spring-bouncy) both; }
 
 .animate-word-reveal {
   display: inline-block;
@@ -379,7 +553,6 @@ html.theme-transition *::after {
 .scroll-reveal.delay-sr-3 { transition-delay: 300ms; }
 .scroll-reveal.delay-sr-4 { transition-delay: 400ms; }
 
-/* Variantes */
 .scroll-reveal.sr-fade { transform: none; }
 .scroll-reveal.sr-fade.in-view { transform: none; }
 .scroll-reveal.sr-blur {
@@ -393,7 +566,6 @@ html.theme-transition *::after {
 .scroll-reveal.sr-scale { transform: translateY(24px) scale(0.96); }
 .scroll-reveal.sr-scale.in-view { transform: translateY(0) scale(1); }
 
-/* Stagger automático: UM observer no pai, filhos revelam em cascata */
 .sr-stagger > * {
   opacity: 0;
   transform: translateY(28px);
@@ -464,14 +636,14 @@ html.theme-transition *::after {
   background-size: 24px 24px;
 }
 
-/* Divider de seção com brilho central — substitui border-t plano */
+/* Divider de seção com brilho central */
 .hairline-glow {
   position: relative;
   height: 1px;
   background: linear-gradient(90deg, transparent, var(--border-strong) 30%, rgba(var(--brand-rgb), 0.4) 50%, var(--border-strong) 70%, transparent);
 }
 
-/* Corner brackets — usar em 2-3 elementos hero-level no máximo */
+/* Corner brackets: usar em 2-3 elementos hero-level no máximo */
 .corner-frame { position: relative; }
 .corner-frame::before, .corner-frame::after {
   content: '';
@@ -485,13 +657,13 @@ html.theme-transition *::after {
 .corner-frame::before { top: -1px; left: -1px; border-width: 1px 0 0 1px; }
 .corner-frame::after  { bottom: -1px; right: -1px; border-width: 0 1px 1px 0; }
 
-/* Eyebrow técnico numerado */
+/* Eyebrow técnico (máx. 1 a cada 3 seções) */
 .eyebrow {
   font-family: var(--font-fira-code), monospace;
   font-size: 0.75rem;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: var(--brand);
+  color: var(--brand-ink);
   display: inline-flex;
   align-items: center;
   gap: 0.6rem;
@@ -505,7 +677,6 @@ html.theme-transition *::after {
 }
 
 /* ─── Luz ────────────────────────────────────────────────────── */
-/* Beam: pulso de luz percorrendo uma hairline */
 .beam-track { position: relative; overflow: hidden; }
 .beam-track::after {
   content: '';
@@ -527,7 +698,7 @@ html.theme-transition *::after {
   animation: beam-y 5s var(--ease-out) infinite;
 }
 
-/* Spotlight de card no hover */
+/* Spotlight de card: segue o ponteiro via --mx/--my (SpotlightTracker) */
 .card-spotlight { position: relative; }
 .card-spotlight::before {
   content: '';
@@ -535,7 +706,7 @@ html.theme-transition *::after {
   inset: 0;
   border-radius: inherit;
   pointer-events: none;
-  background: radial-gradient(600px circle at 50% -10%, rgba(var(--brand-rgb), 0.08), transparent 55%);
+  background: radial-gradient(600px circle at var(--mx, 50%) var(--my, -10%), rgba(var(--brand-rgb), 0.08), transparent 55%);
   opacity: 0;
   transition: opacity var(--dur-3) var(--ease-out);
 }
@@ -557,16 +728,16 @@ html.theme-transition *::after {
 }
 .border-gradient-animated::after { animation: border-glow 3s ease-in-out infinite; }
 
-/* Dot "live" com anel pulsante */
+/* Dot "live" com anel pulsante (cor via --dot-rgb) */
 .dot-live {
   width: 8px;
   height: 8px;
   border-radius: 9999px;
-  background: var(--success);
+  background: rgb(var(--dot-rgb, var(--success-rgb)));
   animation: pulse-ring 2s var(--ease-out) infinite;
 }
 
-/* Parallax sutil do orb do hero — progressive enhancement, zero JS */
+/* Parallax sutil do orb do hero (scroll-driven, zero JS) */
 @supports (animation-timeline: view()) {
   @keyframes orb-drift {
     from { transform: translateY(4%); }
@@ -619,7 +790,7 @@ html.theme-transition *::after {
   animation: border-glow 3s ease-in-out infinite;
 }
 
-/* Sheen 1× no hover (CTAs primary) */
+/* Sheen 1x no hover (CTAs primary) */
 .btn-sheen { position: relative; overflow: hidden; }
 .btn-sheen::after {
   content: '';
@@ -634,7 +805,7 @@ html.theme-transition *::after {
 }
 .btn-sheen:hover::after { animation: sheen 0.8s var(--ease-out) 1; }
 
-/* Sheen automático periódico — chamariz de badges (varre 1x a cada ciclo) */
+/* Sheen periódico de badges */
 .badge-sheen { position: relative; overflow: hidden; }
 .badge-sheen::after {
   content: '';
@@ -649,34 +820,16 @@ html.theme-transition *::after {
   animation: sheen 3.5s var(--ease-out) 1.2s infinite;
 }
 
-/* ─── Glass card ─────────────────────────────────────────────── */
+/* ─── Glass (legado: alias de glass-1, remover após a landing v3) ── */
 .glass {
-  background: var(--glass-bg);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid var(--glass-border);
+  background: var(--glass-1-bg);
+  -webkit-backdrop-filter: blur(var(--glass-1-blur)) saturate(160%);
+  backdrop-filter: blur(var(--glass-1-blur)) saturate(160%);
+  border: 1px solid var(--glass-1-border);
+  box-shadow: inset 0 1px 0 var(--glass-1-edge), var(--shadow-glass-1);
 }
 
-/* ─── Inputs ─────────────────────────────────────────────────── */
-.input {
-  height: 2.75rem;
-  width: 100%;
-  border-radius: var(--radius-xl);
-  background: var(--inset);
-  border: 1px solid var(--border-color);
-  padding: 0 1rem;
-  font-size: 0.875rem;
-  color: var(--foreground);
-  transition: border-color var(--dur-2) var(--ease-swift), box-shadow var(--dur-2) var(--ease-swift);
-}
-.input::placeholder { color: var(--faint); }
-.input:focus {
-  outline: none;
-  border-color: rgba(var(--brand-rgb), 0.4);
-  box-shadow: 0 0 0 3px rgba(var(--brand-rgb), 0.12);
-}
-
-/* ─── Badges ─────────────────────────────────────────────────── */
+/* ─── Badges (legado: migrar para <Badge>/<Sticker>) ────────── */
 .badge {
   display: inline-flex;
   align-items: center;
@@ -690,7 +843,7 @@ html.theme-transition *::after {
 .badge-brand {
   background: rgba(var(--brand-rgb), 0.10);
   border-color: rgba(var(--brand-rgb), 0.25);
-  color: var(--brand);
+  color: var(--brand-ink);
 }
 .badge-success {
   background: rgba(var(--success-rgb), 0.10);
@@ -727,7 +880,6 @@ html.theme-transition *::after {
 .glow-brand { box-shadow: var(--glow-lg); }
 .glow-brand-sm { box-shadow: var(--glow-sm); }
 
-/* CTA primário: glow em camadas que intensifica no hover */
 .cta-glow {
   box-shadow:
     0 0 0 1px rgba(var(--brand-rgb), 0.25),
@@ -740,78 +892,6 @@ html.theme-transition *::after {
     var(--glow-md);
 }
 
-/* ─── Discount badge ────────────────────────────────────────── */
-@keyframes badge-pulse {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(var(--brand-rgb), 0.5), 0 4px 20px rgba(var(--brand-rgb), 0.3); }
-  50%      { box-shadow: 0 0 0 6px rgba(var(--brand-rgb), 0), 0 4px 24px rgba(var(--brand-rgb), 0.5); }
-}
-
-/* Mantidos temporariamente — SitesGrid/landing atuais usam (remoção na Fase 3) */
-@keyframes tag-shimmer {
-  0%   { background-position: -200% center; }
-  100% { background-position: 200% center; }
-}
-
-@keyframes urgency-pulse {
-  0%, 100% { opacity: 1; }
-  50%      { opacity: 0.6; }
-}
-
-.discount-badge {
-  animation: badge-pulse 2s ease-in-out infinite;
-}
-
-.discount-shimmer {
-  background: linear-gradient(
-    110deg,
-    var(--brand) 0%,
-    var(--brand) 35%,
-    var(--brand-light) 50%,
-    var(--brand) 65%,
-    var(--brand) 100%
-  );
-  background-size: 200% 100%;
-  animation: tag-shimmer 3s linear infinite;
-}
-
-.urgency-dot {
-  animation: urgency-pulse 1.5s ease-in-out infinite;
-}
-
-.price-slash {
-  position: relative;
-}
-.price-slash::after {
-  content: '';
-  position: absolute;
-  left: -2px;
-  right: -2px;
-  top: 50%;
-  height: 2px;
-  background: var(--danger);
-  transform: rotate(-8deg);
-  border-radius: 2px;
-}
-
-/* ─── Featured product card (deprecar na Fase 3 → .border-gradient) ── */
-.featured-card {
-  position: relative;
-  background: linear-gradient(160deg, rgba(var(--brand-rgb), 0.05) 0%, var(--surface) 45%);
-}
-.featured-card::after {
-  content: '';
-  position: absolute;
-  inset: -1px;
-  border-radius: inherit;
-  border: 1px solid transparent;
-  background: linear-gradient(135deg, rgba(var(--brand-rgb), 0.45), rgba(var(--brand-rgb), 0.05) 60%) border-box;
-  -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-  pointer-events: none;
-  animation: border-glow 3s ease-in-out infinite;
-}
-
 /* ─── Scrollbar hide ────────────────────────────────────────── */
 .scrollbar-hide {
   -ms-overflow-style: none;
@@ -821,7 +901,7 @@ html.theme-transition *::after {
   display: none;
 }
 
-/* ─── Comparison table ──────────────────────────────────────── */
+/* ─── Comparison table (landing) ────────────────────────────── */
 #comparacao table {
   border-collapse: separate;
   border-spacing: 0;
@@ -840,4 +920,282 @@ html.theme-transition *::after {
 #comparacao table tr:last-child td:nth-child(2) {
   border-bottom: 1px solid rgba(var(--brand-rgb), 0.2);
   border-radius: 0 0 12px 12px;
+}
+
+/* ─── Shiki (CodePanel) ─────────────────────────────────────── */
+.shiki {
+  background: var(--shiki-background) !important;
+  color: var(--shiki-foreground);
+  font-family: var(--font-fira-code), monospace;
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  counter-reset: line;
+}
+.shiki .line::before {
+  counter-increment: line;
+  content: counter(line);
+  display: inline-block;
+  width: 2.25rem;
+  margin-right: 1rem;
+  text-align: right;
+  color: var(--faint);
+  user-select: none;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   UTILITIES v3 (@utility: aceitam variantes md:/hover: etc.)
+   ═══════════════════════════════════════════════════════════════ */
+
+/* Sticker neo-brutal: borda ink 2px, sombra dura deslocada, press-in instantâneo */
+@utility sticker {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  border: var(--sticker-border) solid var(--ink);
+  border-radius: var(--radius-sticker);
+  background: var(--surface);
+  color: var(--foreground);
+  box-shadow: var(--shadow-sticker);
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  transition: transform var(--dur-1) var(--ease-spring-snappy), box-shadow var(--dur-1) var(--ease-spring-snappy);
+  &:where(a, button, [role="button"]):hover {
+    transform: translate(-2px, -2px);
+    box-shadow: var(--shadow-sticker-hover);
+  }
+  &:where(a, button, [role="button"]):active {
+    transform: translate(var(--sticker-offset), var(--sticker-offset));
+    box-shadow: 0 0 0 0 var(--ink);
+    transition-duration: 0ms;
+  }
+}
+@utility sticker-surface { background: var(--surface); color: var(--foreground); }
+@utility sticker-sun { background: var(--sun); color: var(--ink-fixed); }
+@utility sticker-cobalt { background: var(--cobalt-fill); color: var(--on-cobalt); }
+@utility sticker-brand { background: var(--brand); color: var(--on-brand); }
+@utility sticker-ink { background: var(--ink); color: var(--background); }
+@utility sticker-success { background: var(--success); color: var(--ink-fixed); }
+@utility sticker-danger { background: var(--danger); color: var(--paper-fixed); }
+
+@utility sticker-sm {
+  height: 1.5rem;
+  padding: 0 0.5rem;
+  font-family: var(--font-fira-code), monospace;
+  font-size: 0.6875rem;
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-label);
+  box-shadow: var(--shadow-sticker-sm);
+}
+@utility sticker-md {
+  height: 2rem;
+  padding: 0 0.75rem;
+  font-size: 0.8125rem;
+}
+@utility sticker-lg {
+  height: 2.75rem;
+  padding: 0 1rem;
+  font-size: 0.875rem;
+}
+@utility sticker-xl {
+  display: flex;
+  padding: 1.25rem;
+  font-size: 1rem;
+  white-space: normal;
+}
+
+/* Inclinação de sticker (máx. 1 por região) */
+@utility tilt-l { --tilt: -2deg; rotate: -2deg; }
+@utility tilt-r { --tilt: 2deg; rotate: 2deg; }
+@utility tilt {
+  transition: rotate var(--dur-snappy) var(--ease-spring-snappy);
+  &:hover { rotate: -1.5deg; }
+}
+
+/* Feedback físico no pointer-down */
+@utility press {
+  transition: transform var(--dur-2) var(--ease-spring-snappy);
+  &:active { transform: scale(0.97); transition-duration: 0ms; }
+}
+
+/* Glass 1: chrome leve (header capsule, toolbars, chips sobre imagem) */
+@utility glass-1 {
+  background: var(--glass-1-bg);
+  -webkit-backdrop-filter: blur(var(--glass-1-blur)) saturate(160%);
+  backdrop-filter: blur(var(--glass-1-blur)) saturate(160%);
+  border: 1px solid var(--glass-1-border);
+  box-shadow: inset 0 1px 0 var(--glass-1-edge), var(--shadow-glass-1);
+}
+/* Glass 2: estrutural (sidebars, modais, sheets, drawers) */
+@utility glass-2 {
+  background: var(--glass-2-bg);
+  -webkit-backdrop-filter: blur(var(--glass-2-blur)) saturate(180%);
+  backdrop-filter: blur(var(--glass-2-blur)) saturate(180%);
+  border: 1px solid var(--glass-2-border);
+  box-shadow: inset 0 1px 0 var(--glass-2-edge), var(--shadow-glass-2);
+}
+/* Texto sobre glass: peso e contraste um pouco maiores */
+@utility vibrancy {
+  color: var(--foreground);
+  font-weight: 500;
+  letter-spacing: 0.005em;
+}
+
+/* Chrome de janela (hero, demos, previews) */
+@utility hud-frame {
+  position: relative;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-2xl);
+  overflow: hidden;
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+}
+@utility hud-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  height: 2.25rem;
+  padding: 0 0.75rem;
+  border-bottom: 1px solid var(--border-color);
+  background: var(--elevated);
+}
+
+/* Scroll edge: fade sob header sticky, no lugar de borda 1px */
+@utility scroll-edge {
+  position: relative;
+  &::after {
+    content: '';
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    height: 24px;
+    background: linear-gradient(var(--background), transparent);
+    pointer-events: none;
+  }
+}
+@utility scroll-fade-x {
+  mask-image: linear-gradient(90deg, transparent, black 24px, black calc(100% - 24px), transparent);
+  -webkit-mask-image: linear-gradient(90deg, transparent, black 24px, black calc(100% - 24px), transparent);
+}
+
+/* Controle de formulário (Input/Select/Textarea) */
+@utility field-control {
+  height: 2.75rem;
+  width: 100%;
+  border-radius: var(--radius-xl);
+  background: var(--inset);
+  border: 1px solid var(--border-color);
+  padding: 0 1rem;
+  font-size: 0.875rem;
+  color: var(--foreground);
+  transition: border-color var(--dur-2) var(--ease-swift), box-shadow var(--dur-2) var(--ease-swift);
+  &:focus {
+    outline: none;
+    border-color: rgba(var(--brand-rgb), 0.4);
+    box-shadow: 0 0 0 3px rgba(var(--brand-rgb), 0.12);
+  }
+  &[aria-invalid="true"] {
+    border-color: rgba(var(--danger-rgb), 0.6);
+    box-shadow: 0 0 0 3px rgba(var(--danger-rgb), 0.12);
+  }
+  &:disabled { opacity: 0.6; cursor: not-allowed; }
+}
+@utility field-sm { height: 2.25rem; padding: 0 0.75rem; font-size: 0.8125rem; }
+@utility field-lg { height: 3rem; padding: 0 1.125rem; font-size: 1rem; }
+
+/* Tipografia: tracking e leading por tamanho */
+@utility type-display {
+  font-family: var(--font-space-grotesk), var(--font-geist-sans), sans-serif;
+  font-weight: 700;
+  font-size: clamp(2.75rem, 2rem + 4vw, 5.5rem);
+  line-height: 0.95;
+  letter-spacing: var(--tracking-display);
+  text-wrap: balance;
+}
+@utility type-h1 {
+  font-family: var(--font-space-grotesk), var(--font-geist-sans), sans-serif;
+  font-weight: 700;
+  font-size: clamp(2.25rem, 1.6rem + 2.5vw, 3.5rem);
+  line-height: 1.02;
+  letter-spacing: var(--tracking-h1);
+  text-wrap: balance;
+}
+@utility type-h2 {
+  font-family: var(--font-space-grotesk), var(--font-geist-sans), sans-serif;
+  font-weight: 700;
+  font-size: clamp(1.75rem, 1.3rem + 1.8vw, 2.75rem);
+  line-height: 1.08;
+  letter-spacing: var(--tracking-h2);
+  text-wrap: balance;
+}
+@utility type-h3 {
+  font-weight: 600;
+  font-size: 1.25rem;
+  line-height: 1.3;
+  letter-spacing: var(--tracking-h3);
+}
+@utility type-title {
+  font-weight: 600;
+  font-size: 1rem;
+  line-height: 1.4;
+  letter-spacing: -0.005em;
+}
+@utility type-body {
+  font-size: 1rem;
+  line-height: 1.6;
+  letter-spacing: var(--tracking-body);
+  text-wrap: pretty;
+}
+@utility type-body-sm {
+  font-size: 0.875rem;
+  line-height: 1.55;
+  letter-spacing: var(--tracking-body);
+  text-wrap: pretty;
+}
+@utility type-small {
+  font-size: 0.75rem;
+  line-height: 1.5;
+  letter-spacing: 0.005em;
+}
+@utility type-label {
+  font-family: var(--font-fira-code), monospace;
+  font-weight: 500;
+  font-size: 0.6875rem;
+  line-height: 1;
+  letter-spacing: var(--tracking-mono);
+  text-transform: uppercase;
+}
+@utility type-kpi {
+  font-family: var(--font-space-grotesk), var(--font-geist-sans), sans-serif;
+  font-weight: 700;
+  font-size: clamp(2rem, 1.5rem + 2vw, 3rem);
+  line-height: 1;
+  letter-spacing: var(--tracking-h1);
+  font-variant-numeric: tabular-nums;
+}
+@utility type-mono {
+  font-family: var(--font-fira-code), monospace;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  letter-spacing: 0.01em;
+}
+
+/* Motion: duração + easing pareados (nunca misturar) */
+@utility motion-snappy {
+  transition-duration: var(--dur-snappy);
+  transition-timing-function: var(--ease-spring-snappy);
+}
+@utility motion-smooth {
+  transition-duration: var(--dur-smooth);
+  transition-timing-function: var(--ease-spring-smooth);
+}
+@utility motion-bouncy {
+  transition-duration: var(--dur-bouncy);
+  transition-timing-function: var(--ease-spring-bouncy);
+}
+@utility motion-exit {
+  transition-duration: var(--dur-exit);
+  transition-timing-function: var(--ease-spring-exit);
 }

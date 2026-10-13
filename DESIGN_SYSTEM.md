@@ -1,135 +1,133 @@
-# Design System - Cowly
+# Crably Design System v3: "Deep Space Orange: Signal"
 
-## Brand Direction
+Base tech escura com grid técnico e glass em duas camadas, pontuada por **stickers neo-brutais** (bordas ink, sombra dura, cores chapadas) que marcam o que importa: preço, desconto, etapa, número. Vivo e colorido sem poluir: cada cor tem um papel, cada componente usa uma cor de acento.
 
-Cowly must feel modern, premium, bold, and high-conversion.
+Fonte de verdade: `app/globals.css` (tokens e utilities) e `components/ui/*`. Showcase local: `/ds` (404 em produção).
 
-The interface should create a strong first impression and feel visually impressive without becoming noisy or hard to use.
+---
 
-The experience should feel polished, fast, and memorable.
+## 1. Papéis de cor
 
-## Visual Style
+| Papel | Token | Uso | Nunca |
+|---|---|---|---|
+| **brand** (laranja) | `--brand` `#FF570E`, `--brand-ink` (texto pequeno no light), `--on-brand` | Ação: CTAs primários, links, nav ativa, etapa atual | Como sticker informativo, como fundo de seção |
+| **cobalt** (azul) | `--cobalt`, `--cobalt-fill`, `--on-cobalt` | Tech, dados, estado ao vivo, dev, deploy, DNS, "nossa vez" no projeto | Em CTAs |
+| **sun** (amarelo) | `--sun` (fill, texto `--ink-fixed`), `--sun-text` | Dinheiro, desconto, preço, atenção, "novo", countdown, "sua vez" no projeto | Como texto sobre branco (use `--sun-text`) |
+| **success / warning / danger** | `--success` `--warning` `--danger` | Estado final, bloqueio/pagamento pendente, erro | Como decoração |
+| **ink / paper** | `--ink` (inverte por tema), `--ink-fixed`, `--paper-fixed` | Borda e sombra de sticker; texto sobre sun; mat do QR Code | Paleta crua `black`/`white` |
 
-* Modern startup aesthetic
-* Premium dark mode support
-* Strong contrast
-* Spacious layouts
-* Clean typography
-* Bold visual hierarchy
+Regras:
+- **Uma cor de acento por componente.** Um card com sticker sun não ganha ícone cobalt.
+- **Etapas do projeto:** sun = sua vez (cliente), cobalt = nossa vez (Crably), success = concluído, warning = bloqueado. Mapas em `lib/status-styles.ts` (`PROJECT_STAGE_TONE`, `stageTone()`).
+- Sem roxo, sem `#000`/`#fff` puros, sombras tingidas no light (`rgba(40,20,5,…)`).
+- Paleta crua do Tailwind (`green-500`, `bg-black/75`, `text-white`…) é proibida. Gate: `npm run lint:tokens`. Exceções precisam do marcador `ds-allow` na linha (overlay sobre foto, QR mat).
 
-## Color Palette
+Contraste (AA): brand sobre branco é 3.17:1, por isso `--on-brand` branco só em botões ≥ 14px semibold e `--brand-ink` para texto pequeno. Cobalt 6.4:1, sun-text 6.4:1, success 4.5:1+, danger 4.6:1 (light).
 
-Primary (aligned to the crab logo — `public/images/icone-crably.png`):
+## 2. Superfícies
 
-* Orange: #FF570E — CSS var `--brand` / class `bg-brand`, `text-brand`
-* Orange Hover: #E84B05 — `--brand-hover`
-* Orange Light: #FF7A3D — `--brand-light` (gradients/accents)
-* RGB base for alphas: `--brand-rgb: 255, 87, 14`
+| Classe | Quando | Nunca |
+|---|---|---|
+| `.bento-card` / `<Card variant="bento">` | Card padrão de conteúdo | Empilhar cards dentro de cards |
+| `.glass-1` | Chrome leve: cápsula do header, toolbars, chips sobre imagem | Dentro de outro glass-1 |
+| `.glass-2` | Estrutural: sidebars, modais, sheets, drawers, barra do HudFrame no hero | Em cards de lista |
+| `.sticker` | Acentos (seção 3) | Chrome estrutural |
+| `.hud-frame` + `.hud-bar` / `<HudFrame>` | Janela de navegador para hero, demos e previews | Bolinhas coloridas de semáforo |
 
-Rule: NEVER hardcode brand orange. Solid color → `var(--brand)` or Tailwind `brand` classes. Transparency → `rgba(var(--brand-rgb), α)` (works in CSS, inline styles, and Tailwind arbitrary values). The only exception is SVG presentation attributes (stopColor/stroke/fill as JSX props), which don't support var() — use #FF570E directly there.
+Fallbacks automáticos: `prefers-reduced-transparency`, `@supports not (backdrop-filter)` e `prefers-contrast: more` tornam o glass sólido. `forced-colors` remove a sombra do sticker.
 
-Neutrals:
+Gotcha de build: declarar `-webkit-backdrop-filter` ANTES de `backdrop-filter`. O passe de CSS do Turbopack descarta a propriedade padrão quando ela aparece sozinha.
 
-* Black: #0B0B0B
-* White: #FFFFFF
+## 3. Stickers (neo-brutalismo em acentos)
 
-Support:
+`<Sticker tone size tilt icon>` ou classes `sticker sticker-{sun|cobalt|brand|ink|surface|success|danger} sticker-{sm|md|lg|xl}`.
 
-* Light background: #F9FAFB
-* Border: #E5E7EB
-* Dark card: #111111
-* Dark elevated card: #1A1A1A
+- Borda 2px `--ink`, raio 4px, sombra dura `--shadow-sticker` (4px no light, 3px no dark, porque o ink claro pesa mais).
+- Hover em `a`/`button`: sobe 2px e a sombra cresce. `:active`: afunda no offset com sombra zero, instantâneo; volta em spring.
+- Onde entra: chips de desconto e preço, números de KPI (`StatCard`), badges de etapa forte, "novo"/"express", countdown, estados vazios, botões secundários (`Button variant="sticker"`), callouts (`sticker-xl`).
+- Onde não entra: header, sidebar, modal, cards principais, tabelas.
+- Densidade: no máximo **um sticker inclinado** (`tilt-l`/`tilt-r`) por região da tela.
 
-## Dark Mode
+## 4. Trava de forma (raios)
 
-Dark mode is not optional. It must be supported from the beginning.
+| Elemento | Raio |
+|---|---|
+| Chips, pills, avatares | 9999px |
+| Stickers | 4px (`rounded-sticker`) |
+| Botões, inputs, icon tiles | 14px (`rounded-xl`) |
+| Cards, modais, popovers | 20px (`rounded-2xl`) |
+| Painéis hero/CTA, sheets | 28px (`rounded-3xl`) |
 
-Dark mode should feel premium, not just inverted.
-Use deep dark backgrounds, subtle contrast, and preserve orange as the action color.
+Raio interno = raio externo menos o padding, mínimo 4px.
 
-## Typography
+## 5. Tipografia
 
-* Use Inter or Geist
-* Strong headlines
-* Clean body text
-* Clear hierarchy
-* High readability
+Geist (corpo), Space Grotesk 700 (`font-display`: títulos e wordmark), Fira Code (`font-mono`: labels, números técnicos, código).
 
-## Motion Principles
+| Utility | Tamanho | Leading | Tracking |
+|---|---|---|---|
+| `type-display` | clamp(2.75rem, 2rem + 4vw, 5.5rem) | 0.95 | -0.035em |
+| `type-h1` | clamp(2.25rem, …, 3.5rem) | 1.02 | -0.03em |
+| `type-h2` | clamp(1.75rem, …, 2.75rem) | 1.08 | -0.02em |
+| `type-h3` | 1.25rem / 600 | 1.3 | -0.01em |
+| `type-title` | 1rem / 600 | 1.4 | -0.005em |
+| `type-body` / `type-body-sm` | 1rem / 0.875rem | 1.6 / 1.55 | 0 |
+| `type-small` | 0.75rem | 1.5 | +0.005em |
+| `type-label` | 0.6875rem mono uppercase | 1 | +0.12em |
+| `type-kpi` | clamp(2rem, …, 3rem) display tabular | 1 | -0.03em |
+| `type-mono` | 0.8125rem mono | 1.5 | +0.01em |
 
-Animations must feel premium and intentional.
+Tracking negativo cresce com o tamanho; mono labels têm tracking positivo. `text-wrap: balance` em display/h1/h2, `pretty` no corpo.
 
-Use:
+## 6. Motion
 
-* smooth entrance animations
-* fade + slide combinations
-* subtle scale effects
-* hover transitions
-* soft parallax when appropriate
-* staggered reveal for lists/cards
-* smooth page transitions if possible
+Política híbrida:
+- **CSS por padrão.** Só `transform` e `opacity`. Utilities pareadas `motion-snappy` (300ms) / `motion-smooth` (450ms) / `motion-bouncy` (500ms, overshoot 5%) / `motion-exit` (200ms), cada uma com sua curva `linear()` de spring (fallback `cubic-bezier` fora do `@supports`). Nunca misturar duração de uma com easing de outra.
+- **`motion` (motion/react) só em ilhas:** `Modal`, `Sheet`, `ToastViewport`, demos interativos, accordion de etapas, springs one-shot de sucesso, pill ativo da sidebar. Sempre `import * as m from 'motion/react-m'` dentro de `<MotionIsland>` (LazyMotion `domMax` + `strict` + `MotionConfig reducedMotion="user"`). Nunca `motion.div` (lint bloqueia). Nunca no root layout.
+- Presets em `lib/motion.ts`: `springs.snappy|smooth|bouncy|exit`, `materialize` (glass entra com opacidade + escala + blur juntos e sai pelo mesmo caminho), `fadeOnly`, `projectDismiss(offset, velocity)`.
 
-Avoid:
+Princípios (Apple, traduzidos para a web):
+1. Feedback no pointer-down (`.press`), não no release.
+2. Spring criticamente amortecido por padrão; bounce só depois de momentum real (release de drag).
+3. Animações interrompíveis: Sheet pode ser arrastado de volta enquanto fecha.
+4. Entrada e saída pelo mesmo caminho; popovers e modais partem do gatilho (`originRef`).
+5. Reduced motion = cross-fade, nunca "sem feedback".
 
-* random animations
-* excessive bouncing
-* distracting motion
-* animations that slow down usability
+Loops infinitos permitidos: aurora do hero, marquee do ticker, shimmer de skeleton, `Dot pulse` com estado real. Nada mais.
 
-## Desired Experience
+## 7. Componentes (`components/ui/`)
 
-The UI should feel “jaw-dropping” on first impression while still being usable and conversion-focused.
+| Componente | Substitui |
+|---|---|
+| `Button` (`variant` primary/secondary/ghost/outline/danger/sticker, `size` sm..xl/icon, `tone`, `loading`, `iconLeft/Right`, `href`) | botões crus, `<Link><Button/></Link>` |
+| `Badge` (pill suave), `Sticker` (acento), `StatusBadge` (`stage`/`status`/`tone`) | `.badge*`, mapas locais de cor |
+| `Card` + `CardHeader` (`variant`, `accent`, `badge`, `spotlight`, `interactive`), `IconTile`, `Dot` | blocos `bento-card` manuais, tiles repetidos |
+| `Modal`, `Sheet`, `Toast` (`ToastProvider` + `useToast`) | 16 modais `fixed inset-0`, toasts ad-hoc |
+| `Skeleton` (+ `SkeletonTable`), `Spinner`, `EmptyState`, `PageHeader` | `animate-pulse` locais, `<h1>` manuais |
+| `StatCard`, `Tabs` (CSS, sem motion), `ProgressSteps`, `ProjectStageStrip` | KPIs locais, chips de filtro, `StatusTimeline` |
+| `Field`, `Input`, `Select`, `Textarea`, `PasswordInput` | `inputCls` locais |
+| `Table`/`THead`/`TBody`/`TR`/`TH`/`TD` + `ResponsiveList` | `<table>` manuais |
+| `Avatar`, `HudFrame`, `ThemeToggle`, `ScrollReveal` | avatares locais, barras de navegador falsas |
 
-It should feel closer to a premium SaaS landing page than a generic corporate website.
+`cn()` (`lib/cn.ts`) para compor classes. `SpotlightTracker` (1 por layout) alimenta `card-spotlight`.
 
-## Components
+## 8. Acessibilidade
 
-### Buttons
+- Foco visível: anel brand em `:focus-visible`. Modal/Sheet: focus trap, Escape, retorno de foco ao gatilho, `aria-modal`, `aria-labelledby`.
+- Toasts em `aria-live="polite"`; erro em `role="alert"`.
+- `Tabs`: `role="tablist"`, setas, Home/End. `ProjectStageStrip`: `aria-current="step"`.
+- `color-scheme` por tema (inputs nativos, scrollbars).
+- Contraste AA mínimo no corpo; ver tabela da seção 1.
 
-* Orange primary button
-* Strong hover state
-* Slight scale or lift on hover
-* Rounded corners
-* Smooth transitions
+## 9. Copy
 
-### Cards
+pt-BR, sentence case. **Sem travessão (`—` ou `–`)**: use vírgula, ponto ou dois-pontos. Sem cadeias de `·`. Sem emoji na UI. Labels mono em caixa alta. Uma label por intenção de CTA (`lib/cta.ts`). Números com `tabular-nums`.
 
-* Soft shadow
-* Rounded corners
-* Clean spacing
-* Subtle hover motion
-* Elevated feel in dark mode
+## 10. Faça / não faça
 
-### Sections
+- Faça: token em tudo; um acento por componente; glass só em superfícies flutuantes; sticker para atenção; spring crítico; feedback no press.
+- Não faça: paleta crua; `transition-all`; glass sobre glass; sticker em chrome; `motion.div`; loops decorativos; eyebrow em toda seção (máx. 1 a cada 3); 3 cards iguais em linha; UI falsa feita de divs.
 
-* Large spacing
-* Strong headings
-* Clear visual separation
-* Optional gradient or glow accents used sparingly
+## 11. Migração
 
-## Hero Section
-
-The hero must be visually strong.
-
-It should include:
-
-* bold headline
-* strong CTA
-* animated visual area
-* premium spacing
-* motion that makes the first screen feel alive
-
-## UX Rules
-
-* Keep flows simple
-* Always prioritize clarity
-* Animation should enhance, not confuse
-* Design must remain responsive and mobile-friendly
-
-## Do Not
-
-* Do not make the interface look generic
-* Do not use too many colors
-* Do not overuse glassmorphism
-* Do not create cluttered layouts
-* Do not sacrifice usability for visual effects
+Status: fundações prontas (v3). Páginas públicas, catálogo, demos, área do cliente e admin migram em fases (ver `docs/superpowers/specs/2026-10-13-design-v3-signal.md`). Quando `npm run lint:tokens` zerar, adicionar a trava `@theme { --color-*: initial }` em `globals.css` para a paleta crua parar de compilar.
