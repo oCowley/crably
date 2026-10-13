@@ -37,7 +37,7 @@ export default function TermosPage() {
           title: 'Preço e pagamento',
           items: [
             'O preço de cada modelo é exibido na página do produto antes da contratação — sem taxas escondidas nem cobranças surpresa.',
-            'Os pagamentos são processados pela Stripe, com parcelamento em até 3x sem juros quando disponível.',
+            'Os pagamentos são processados pelo Asaas: PIX à vista ou cartão de crédito em até 3x sem juros.',
             'Promoções — como o desconto de lançamento na primeira compra — têm condições próprias e podem ser alteradas ou encerradas a qualquer momento, sem afetar compras já concluídas.',
           ],
         },

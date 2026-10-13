@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createCheckout, getCallbackBaseUrl } from '@/lib/asaas'
+import { MAX_INSTALLMENTS } from '@/lib/constants'
 import { db } from '@/lib/firebase'
 import { doc, getDoc, updateDoc, serverTimestamp } from 'firebase/firestore'
 
@@ -13,6 +14,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     const appUrl = getCallbackBaseUrl()
     const checkout = await createCheckout({
       items: [{ name: 'Revisão do projeto', quantity: 1, value: 297 }],
+      maxInstallments: MAX_INSTALLMENTS,
       successUrl: `${appUrl}/dashboard/projetos/${id}?revisao=paga`,
       cancelUrl: `${appUrl}/dashboard/projetos/${id}`,
       externalReference: `revision:${id}`,

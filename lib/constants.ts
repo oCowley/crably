@@ -13,3 +13,9 @@ export const whatsappUrl = (message: string = WHATSAPP_DEFAULT_MESSAGE) =>
   `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`
 
 export const WHATSAPP_URL = whatsappUrl()
+
+/**
+ * Máximo de parcelas no cartão (checkout do Asaas). Sem juros para o cliente —
+ * a taxa do parcelamento fica com a Crably. Os termos de uso citam este limite.
+ */
+export const MAX_INSTALLMENTS = 3

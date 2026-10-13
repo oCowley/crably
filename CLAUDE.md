@@ -24,7 +24,7 @@ The internal team manages projects and assigns work to developers.
 * Tailwind CSS
 * Firebase Auth
 * Firestore
-* Stripe
+* Asaas (gateway de pagamento — PIX + cartão)
 * Vercel
 
 ## MVP Features
@@ -33,7 +33,7 @@ The internal team manages projects and assigns work to developers.
 * Product catalog
 * Product detail page
 * Authentication (Firebase)
-* Stripe checkout
+* Checkout Asaas (PIX + cartão)
 * Orders system
 * Customer dashboard
 * Admin dashboard

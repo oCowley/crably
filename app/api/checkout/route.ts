@@ -1,11 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server'
 import {
+  AsaasError,
   createCheckout,
   createPixPayment,
   getOrCreateCustomer,
   getPixQrCode,
   getCallbackBaseUrl,
 } from '@/lib/asaas'
+import { MAX_INSTALLMENTS } from '@/lib/constants'
 import { db } from '@/lib/firebase'
 import {
   collection,
@@ -91,11 +93,13 @@ export async function POST(req: NextRequest) {
           },
         })
       } catch (err) {
-        // Conta ainda sem permissão para emitir cobrança avulsa via API:
-        // cai para o checkout hospedado com PIX (o cliente paga na página do Asaas)
-        const msg = err instanceof Error ? err.message : ''
-        if (!msg.includes('não será possível emitir')) throw err
-        console.warn('[checkout] Emissão de cobrança bloqueada na conta Asaas — usando checkout hospedado como fallback.')
+        // Qualquer falha no PIX transparente (conta sem permissão para cobrança avulsa,
+        // CPF recusado, QR Code indisponível...) cai para o checkout hospedado,
+        // onde o cliente também paga com PIX. O erro fica no log para investigação.
+        console.error(
+          '[checkout] PIX transparente falhou — usando checkout hospedado:',
+          err instanceof Error ? err.message : err
+        )
       }
     }
 
@@ -110,6 +114,8 @@ export async function POST(req: NextRequest) {
         value: item.finalPrice,
       })),
       billingTypes: method === 'pix' ? ['PIX', 'CREDIT_CARD'] : ['CREDIT_CARD'],
+      // Parcelamento só no fluxo de cartão; o fallback do PIX fica à vista
+      maxInstallments: method === 'card' ? MAX_INSTALLMENTS : 1,
       successUrl: `${appUrl}/dashboard/projetos?success=true`,
       cancelUrl: `${appUrl}/dashboard/carrinho`,
       externalReference: orderIds,
@@ -125,6 +131,11 @@ export async function POST(req: NextRequest) {
   } catch (error) {
     const msg = error instanceof Error ? error.message : String(error)
     console.error('[checkout] ERRO:', msg)
-    return NextResponse.json({ error: `Erro no checkout: ${msg}` }, { status: 500 })
+    // O texto do Asaas (ex.: "O CPF informado é inválido.") ajuda o cliente; detalhes técnicos ficam no log
+    const userMessage =
+      error instanceof AsaasError && error.description
+        ? error.description
+        : 'Não foi possível iniciar o pagamento. Tente novamente.'
+    return NextResponse.json({ error: userMessage }, { status: 500 })
   }
 }

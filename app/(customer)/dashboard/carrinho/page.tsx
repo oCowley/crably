@@ -7,6 +7,7 @@ import { useCart } from '@/contexts/CartContext'
 import { useAuth } from '@/contexts/AuthContext'
 import ConfigurarPedidoModal from '@/components/dashboard/ConfigurarPedidoModal'
 import PixPaymentModal from '@/components/dashboard/PixPaymentModal'
+import { MAX_INSTALLMENTS } from '@/lib/constants'
 import {
   collection,
   query,
@@ -143,7 +144,8 @@ export default function CarrinhoPage() {
       })
 
       if (!res.ok) {
-        setCheckoutError('Erro ao iniciar o pagamento. Tente novamente.')
+        const failure = (await res.json().catch(() => null)) as { error?: string } | null
+        setCheckoutError(failure?.error ?? 'Erro ao iniciar o pagamento. Tente novamente.')
         return
       }
 
@@ -371,7 +373,7 @@ export default function CarrinhoPage() {
             <div className="grid grid-cols-2 gap-2 mt-5">
               {([
                 { value: 'pix', icon: QrCode, title: 'PIX', sub: 'Aprovação na hora' },
-                { value: 'card', icon: CreditCard, title: 'Cartão', sub: 'Site do Asaas' },
+                { value: 'card', icon: CreditCard, title: 'Cartão', sub: `Até ${MAX_INSTALLMENTS}x sem juros` },
               ] as const).map((opt) => (
                 <button
                   key={opt.value}

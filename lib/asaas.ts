@@ -1,16 +1,40 @@
-const BASE_URL = 'https://api.asaas.com/v3'
-
 function getApiKey(): string {
   const key = process.env.ASAAS_API_KEY
-  if (!key) throw new Error('ASAAS_API_KEY is not set')
+  // O Next expande "$var" em arquivos .env: sem escape, "$aact_..." vira string vazia.
+  // No .env escreva ASAAS_API_KEY=\$aact_... (na Vercel, sem a barra).
+  if (!key?.startsWith('$aact_')) {
+    throw new Error('ASAAS_API_KEY ausente ou inválida — no .env, escape o "$" inicial (\\$aact_...)')
+  }
   return key
 }
 
+/** Chaves de sandbox começam com $aact_hmlg_; as de produção com $aact_prod_. */
+function getBaseUrl(key: string): string {
+  return key.startsWith('$aact_hmlg_')
+    ? 'https://api-sandbox.asaas.com/v3'
+    : 'https://api.asaas.com/v3'
+}
+
+/**
+ * Erro devolvido pela API do Asaas. `message` é técnico (vai para o log);
+ * `description` é o texto do próprio Asaas, em português, seguro para exibir ao cliente.
+ */
+export class AsaasError extends Error {
+  readonly description?: string
+
+  constructor(message: string, description?: string) {
+    super(message)
+    this.name = 'AsaasError'
+    this.description = description
+  }
+}
+
 async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
-  const res = await fetch(`${BASE_URL}${path}`, {
+  const apiKey = getApiKey()
+  const res = await fetch(`${getBaseUrl(apiKey)}${path}`, {
     method,
     headers: {
-      access_token: getApiKey(),
+      access_token: apiKey,
       'Content-Type': 'application/json',
       accept: 'application/json',
     },
@@ -33,7 +57,10 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
           .filter(Boolean)
           .join('; ')
       : undefined
-    throw new Error(`Asaas [${res.status}] ${method} ${path}: ${errors || text.slice(0, 200)}`)
+    throw new AsaasError(
+      `Asaas [${res.status}] ${method} ${path}: ${errors || text.slice(0, 200)}`,
+      errors || undefined
+    )
   }
 
   return json as T
@@ -46,8 +73,9 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
  */
 export function getCallbackBaseUrl(): string {
   const appUrl = process.env.NEXT_PUBLIC_APP_URL || ''
-  if (appUrl.startsWith('https://')) return appUrl
-  return 'https://crably.com.br'
+  if (appUrl.startsWith('https://')) return appUrl.replace(/\/$/, '')
+  // O domínio raiz (sem www) não tem registro DNS — só o www aponta para a Vercel
+  return 'https://www.crably.com.br'
 }
 
 // --- Checkouts ---
@@ -75,6 +103,8 @@ interface AsaasCheckoutOptions {
   externalReference?: string // máx. 200 chars
   customerData?: AsaasCustomerData
   billingTypes?: ('PIX' | 'CREDIT_CARD')[]
+  /** > 1 libera o parcelamento no cartão (o cliente escolhe à vista ou de 2 até N vezes). Máx. 21. */
+  maxInstallments?: number
 }
 
 export interface AsaasCheckout {
@@ -85,38 +115,49 @@ export interface AsaasCheckout {
 }
 
 export async function createCheckout(options: AsaasCheckoutOptions): Promise<AsaasCheckout> {
-  const payload = {
-    billingTypes: options.billingTypes ?? ['PIX', 'CREDIT_CARD'],
-    chargeTypes: ['DETACHED'],
-    minutesToExpire: 60,
-    items: options.items.map((item) => ({
-      ...item,
-      name: item.name.slice(0, 30),
-      ...(item.description ? { description: item.description.slice(0, 150) } : {}),
-    })),
-    callback: {
-      successUrl: options.successUrl,
-      cancelUrl: options.cancelUrl,
-      ...(options.expiredUrl ? { expiredUrl: options.expiredUrl } : {}),
-    },
-    ...(options.externalReference ? { externalReference: options.externalReference } : {}),
-    ...(options.customerData ? { customerData: options.customerData } : {}),
-  }
+  const billingTypes = options.billingTypes ?? ['PIX', 'CREDIT_CARD']
+  const installments = Math.min(Math.max(options.maxInstallments ?? 1, 1), 21)
+
+  const post = (billing: string[], maxInstallments: number) =>
+    request<AsaasCheckout>('POST', '/checkouts', {
+      billingTypes: billing,
+      // DETACHED = à vista; INSTALLMENT = parcelado (exige o objeto installment)
+      chargeTypes: maxInstallments > 1 ? ['DETACHED', 'INSTALLMENT'] : ['DETACHED'],
+      ...(maxInstallments > 1 ? { installment: { maxInstallmentCount: maxInstallments } } : {}),
+      minutesToExpire: 60,
+      items: options.items.map((item) => ({
+        ...item,
+        name: item.name.slice(0, 30),
+        ...(item.description ? { description: item.description.slice(0, 150) } : {}),
+      })),
+      callback: {
+        successUrl: options.successUrl,
+        cancelUrl: options.cancelUrl,
+        ...(options.expiredUrl ? { expiredUrl: options.expiredUrl } : {}),
+      },
+      ...(options.externalReference ? { externalReference: options.externalReference } : {}),
+      ...(options.customerData ? { customerData: options.customerData } : {}),
+    })
 
   try {
-    return await request<AsaasCheckout>('POST', '/checkouts', payload)
+    return await post(billingTypes, installments)
   } catch (err) {
-    // Conta sem chave Pix cadastrada não pode gerar cobrança PIX.
-    // Cai para cartão até a chave ser criada no painel do Asaas.
     const msg = err instanceof Error ? err.message : ''
-    const wantsPix = (payload.billingTypes as string[]).includes('PIX')
+    const wantsPix = billingTypes.includes('PIX')
+
+    // Conta sem chave Pix cadastrada não pode gerar cobrança PIX: cai para cartão.
     if (wantsPix && msg.includes('chave Pix')) {
       console.warn('[asaas] Conta sem chave Pix — checkout criado só com cartão. Cadastre uma chave Pix no painel do Asaas.')
-      return request<AsaasCheckout>('POST', '/checkouts', {
-        ...payload,
-        billingTypes: ['CREDIT_CARD'],
-      })
+      return post(['CREDIT_CARD'], installments)
     }
+
+    // A doc do Asaas só garante parcelamento com CREDIT_CARD sozinho. Se recusar
+    // PIX + parcelamento no mesmo checkout, mantém o PIX e cobra à vista.
+    if (wantsPix && installments > 1) {
+      console.warn('[asaas] Checkout PIX + parcelamento recusado — criando à vista:', msg)
+      return post(billingTypes, 1)
+    }
+
     throw err
   }
 }

@@ -1,15 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { db } from '@/lib/firebase'
-import {
-  doc,
-  setDoc,
-  updateDoc,
-  getDocs,
-  query,
-  collection,
-  where,
-  serverTimestamp,
-} from 'firebase/firestore'
+import { markOrdersPaid } from '@/lib/fulfillment'
 
 interface AsaasWebhookPayload {
   id: string
@@ -19,53 +9,11 @@ interface AsaasWebhookPayload {
 }
 
 /**
- * Marca como pagos os pedidos vinculados a um id do gateway
- * (checkoutId = sessão hospedada ou cobrança PIX pay_...).
+ * Webhook do Asaas. Configure em Integrações > Webhooks apontando para
+ * /api/webhook, com o mesmo token de ASAAS_WEBHOOK_TOKEN. Eventos usados:
+ * - CHECKOUT_PAID                        → checkout hospedado (cartão / PIX fallback / revisão)
+ * - PAYMENT_RECEIVED / PAYMENT_CONFIRMED → cobrança avulsa (PIX transparente)
  */
-async function markOrdersPaid(gatewayId: string) {
-  // Fluxo principal
-  const ordersSnap = await getDocs(
-    query(collection(db, 'orders'), where('checkoutId', '==', gatewayId))
-  )
-
-  if (!ordersSnap.empty) {
-    await Promise.all(
-      ordersSnap.docs.map((d) =>
-        updateDoc(d.ref, {
-          status: 'aguardando',
-          projectStage: 'briefing',
-          updatedAt: serverTimestamp(),
-        })
-      )
-    )
-
-    // Marca primeira compra como concluída
-    const userId = ordersSnap.docs[0].data().userId as string | undefined
-    if (userId) {
-      await setDoc(
-        doc(db, 'users', userId),
-        { firstPurchaseDone: true, updatedAt: serverTimestamp() },
-        { merge: true }
-      )
-    }
-    return
-  }
-
-  // Fluxo de revisão
-  const revisionSnap = await getDocs(
-    query(collection(db, 'orders'), where('revisionCheckoutId', '==', gatewayId))
-  )
-  await Promise.all(
-    revisionSnap.docs.map((d) =>
-      updateDoc(d.ref, {
-        projectStage: 'em_revisao',
-        revisionPaid: true,
-        updatedAt: serverTimestamp(),
-      })
-    )
-  )
-}
-
 export async function POST(req: NextRequest) {
   // O Asaas envia de volta o token de autenticação definido ao configurar o webhook
   const token = req.headers.get('asaas-access-token')
@@ -91,6 +39,7 @@ export async function POST(req: NextRequest) {
     }
   } catch (err) {
     console.error('[webhook] Erro no Firestore', err)
+    // 500 faz o Asaas reenviar o evento (a fila pausa após falhas seguidas)
     return NextResponse.json({ error: 'DB error' }, { status: 500 })
   }
 

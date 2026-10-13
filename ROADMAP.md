@@ -4,7 +4,7 @@
 
 * Landing page
 * Product catalog
-* Stripe checkout
+* Checkout Asaas (PIX + cartão)
 * Firebase auth
 * Orders system
 * Admin panel

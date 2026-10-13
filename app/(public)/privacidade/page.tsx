@@ -16,7 +16,7 @@ export default function PrivacidadePage() {
       summaryTitle="Resumo em linguagem simples"
       summary={[
         'Coletamos apenas o necessário para criar sua conta, processar o pedido e produzir o seu site.',
-        'Pagamentos são processados pela Stripe — não armazenamos os dados do seu cartão.',
+        'Pagamentos são processados pelo Asaas — não armazenamos os dados do seu cartão.',
         'Não vendemos seus dados e não enviamos spam.',
         'Você pode pedir acesso, correção ou exclusão dos seus dados a qualquer momento.',
       ]}
@@ -32,7 +32,7 @@ export default function PrivacidadePage() {
           paragraphs: ['Coletamos dados em quatro momentos diferentes da sua relação com a Crably:'],
           items: [
             'Conta — nome e e-mail, usados para autenticação (via Google Firebase) e comunicação sobre o seu pedido.',
-            'Pedido e pagamento — o pagamento é processado pela Stripe. Não armazenamos números de cartão nos nossos servidores; recebemos da Stripe apenas a confirmação da transação e identificadores do pedido.',
+            'Pedido e pagamento — CPF ou CNPJ e data de nascimento, exigidos para emitir a cobrança. O pagamento é processado pelo Asaas, com quem compartilhamos esses dados. Não armazenamos números de cartão nos nossos servidores; recebemos do Asaas apenas a confirmação da transação e identificadores do pedido.',
             'Projeto — as informações que você envia para a produção do site: textos, imagens, logotipo e dados de contato da sua empresa.',
             'Dados técnicos — cookies e armazenamento local necessários ao funcionamento do site, como sessão de login e preferência de tema (claro/escuro).',
           ],
@@ -54,7 +54,7 @@ export default function PrivacidadePage() {
             'Compartilhamos dados apenas com os serviços essenciais à operação da plataforma, e somente o necessário para cada um cumprir a sua função:',
           ],
           items: [
-            'Stripe — processamento de pagamentos.',
+            'Asaas — processamento de pagamentos (PIX e cartão).',
             'Google Firebase — autenticação de usuários e banco de dados.',
             'Vercel — hospedagem da plataforma.',
             'WhatsApp — comunicação, quando você opta por falar com a gente por esse canal.',

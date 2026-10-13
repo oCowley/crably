@@ -174,9 +174,9 @@ export default function HomePage() {
             '@context': 'https://schema.org',
             '@type': 'Organization',
             name: 'Crably',
-            url: 'https://crably.com.br',
+            url: 'https://www.crably.com.br',
             description: 'Sites premium prontos para lancar',
-            logo: 'https://crably.com.br/images/icone-crably.png',
+            logo: 'https://www.crably.com.br/images/icone-crably.png',
           }),
         }}
       />

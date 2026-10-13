@@ -8,6 +8,7 @@ import Link from 'next/link'
 import Button from '@/components/ui/Button'
 import AuthModal from '@/components/auth/AuthModal'
 import { useAuth } from '@/contexts/AuthContext'
+import { MAX_INSTALLMENTS } from '@/lib/constants'
 
 type Product = {
   id: string
@@ -82,10 +83,9 @@ export default function ProductDetailPage() {
     )
   }
 
-  const price = new Intl.NumberFormat('pt-BR', {
-    style: 'currency',
-    currency: 'BRL',
-  }).format(product.price / 100)
+  const brl = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' })
+  const price = brl.format(product.price / 100)
+  const installmentPrice = brl.format(product.price / 100 / MAX_INSTALLMENTS)
 
   return (
     <div className="pt-20 sm:pt-24 pb-16 sm:pb-32 px-4 sm:px-6">
@@ -175,6 +175,9 @@ export default function ProductDetailPage() {
                 <div>
                   <p className="text-sm text-muted mb-1">Preço fixo</p>
                   <p className="text-3xl sm:text-4xl font-bold text-foreground">{price}</p>
+                  <p className="text-sm text-muted mt-1">
+                    ou {MAX_INSTALLMENTS}x de {installmentPrice} sem juros
+                  </p>
                 </div>
                 <div className="text-right">
                   <p className="text-sm text-muted mb-1">Pagamento único</p>
@@ -185,7 +188,7 @@ export default function ProductDetailPage() {
                 Comprar — {price}
               </Button>
               <p className="text-xs text-faint text-center mt-4">
-                Checkout seguro via Asaas. Confirmação imediata.
+                Checkout seguro via Asaas. PIX com confirmação imediata ou cartão em até {MAX_INSTALLMENTS}x.
               </p>
             </div>
           </div>

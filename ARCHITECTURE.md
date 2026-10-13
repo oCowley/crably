@@ -26,7 +26,7 @@ Admin:
 
 ### Purchase
 
-User → Product → Login → Stripe → Order created
+User → Product → Login → Asaas (PIX ou cartão) → Order created
 
 ### Customer
 
