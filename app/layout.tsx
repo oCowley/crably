@@ -24,26 +24,26 @@ const spaceGrotesk = Space_Grotesk({
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? 'https://www.crably.com.br'),
   title: {
-    default: 'Crably — Sites premium prontos para lançar',
+    default: 'Crably | Sites profissionais com preço fixo',
     template: '%s | Crably',
   },
   description:
-    'A Crably entrega sites premium prontos para produção com design, desenvolvimento e entrega garantidos. Escolha um site, pague e acompanhe seu projeto.',
+    'Modelos de site prontos para empresas B2B: preço fixo, 15% de desconto na primeira compra e entrega em até 14 dias úteis. Escolha, contrate e acompanhe cada etapa pelo painel.',
   icons: {
     icon: '/images/icone-crably.png',
     apple: '/images/icone-crably.png',
   },
   openGraph: {
-    title: 'Crably — Sites premium prontos para lançar',
+    title: 'Crably | Sites profissionais com preço fixo',
     description:
-      'Sites premium com design, desenvolvimento e entrega garantidos.',
+      'Modelos de site com preço fixo e entrega em até 14 dias úteis.',
     type: 'website',
-    images: [{ url: '/images/og-image.png', width: 1200, height: 630, alt: 'Crably — Sites premium prontos para lançar' }],
+    images: [{ url: '/images/og-image.png', width: 1200, height: 630, alt: 'Crably: sites profissionais com preço fixo' }],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Crably — Sites premium prontos para lançar',
-    description: 'Sites premium com design, desenvolvimento e entrega garantidos.',
+    title: 'Crably | Sites profissionais com preço fixo',
+    description: 'Modelos de site com preço fixo e entrega em até 14 dias úteis.',
     images: ['/images/og-image.png'],
   },
 }

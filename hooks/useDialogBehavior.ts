@@ -33,9 +33,16 @@ export function useDialogBehavior({ open, onClose, containerRef, initialFocusRef
     if (gutter > 0) body.style.paddingRight = `${gutter}px`
 
     const focusables = () => Array.from(container.querySelectorAll<HTMLElement>(FOCUSABLE))
-    const raf = requestAnimationFrame(() => {
+    const focusInside = () => {
       const target = initialFocusRef?.current ?? focusables()[0] ?? container
       target.focus({ preventScroll: true })
+      return container.contains(document.activeElement)
+    }
+    // Segunda tentativa: painéis que entram via transição de visibility ainda
+    // estão "hidden" no primeiro frame e recusam foco.
+    let retry: ReturnType<typeof setTimeout> | undefined
+    const raf = requestAnimationFrame(() => {
+      if (!focusInside()) retry = setTimeout(focusInside, 80)
     })
 
     const isTopmost = () => {
@@ -73,6 +80,7 @@ export function useDialogBehavior({ open, onClose, containerRef, initialFocusRef
     document.addEventListener('keydown', onKey)
     return () => {
       cancelAnimationFrame(raf)
+      if (retry) clearTimeout(retry)
       document.removeEventListener('keydown', onKey)
       body.style.overflow = prevOverflow
       body.style.paddingRight = prevPadding

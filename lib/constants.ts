@@ -19,3 +19,6 @@ export const WHATSAPP_URL = whatsappUrl()
  * a taxa do parcelamento fica com a Crably. Os termos de uso citam este limite.
  */
 export const MAX_INSTALLMENTS = 3
+
+/** Desconto da primeira compra, em porcentagem. Única fonte para landing, catálogo e checkout. */
+export const DISCOUNT_PCT = 15

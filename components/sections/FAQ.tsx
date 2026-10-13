@@ -1,134 +1,80 @@
 'use client'
 
-import { useState, useCallback } from 'react'
+import { useId, useState } from 'react'
 import Image from 'next/image'
 import { Plus } from 'lucide-react'
 import ScrollReveal from '@/components/ui/ScrollReveal'
-import Button from '@/components/ui/Button'
+import { Button } from '@/components/ui/Button'
+import { Card } from '@/components/ui/Card'
+import { FAQ_ITEMS } from '@/content/landing'
 import { WHATSAPP_URL } from '@/lib/constants'
+import { CTA } from '@/lib/cta'
+import { cn } from '@/lib/cn'
 
-const ITEMS = [
-  {
-    q: 'Não sei qual modelo escolher. O que faço?',
-    a: 'Você pode usar nosso chat para responder algumas perguntas rápidas e encontrar o modelo mais indicado para sua empresa.',
-  },
-  {
-    q: 'O que está incluso no valor?',
-    a: 'O valor inclui a criação do site dentro do modelo escolhido, personalização de textos, cores, imagens, logo e ajustes dentro do escopo contratado.',
-  },
-  {
-    q: 'Como funciona o pagamento?',
-    a: 'Você escolhe o modelo de site, visualiza o valor antes de contratar e finaliza o pagamento de forma segura. Na primeira compra, o desconto de 15% é aplicado conforme a oferta disponível.',
-  },
-  {
-    q: 'O que preciso enviar para começar?',
-    a: 'Após a contratação, você envia as informações da empresa, logo, textos, imagens, referências e dados de contato. Com isso, iniciamos a produção do site.',
-  },
-  {
-    q: 'Quando começa a contar o prazo de entrega?',
-    a: 'O prazo começa após a confirmação do pagamento e o envio das informações necessárias para iniciar o projeto.',
-  },
-  {
-    q: 'Quanto tempo leva para meu site ficar pronto?',
-    a: 'O prazo padrão é de até 14 dias úteis após o envio de todas as informações necessárias para iniciar o projeto. Com o pacote Express, a entrega pode ser feita em até 7 dias úteis.',
-  },
-  {
-    q: 'Posso personalizar o modelo?',
-    a: 'Sim. Personalizações dentro do escopo contratado estão incluídas, como cores, textos, imagens, logo e ajustes de conteúdo. Mudanças estruturais ou funcionalidades extras podem ser adicionadas como opcionais.',
-  },
-  {
-    q: 'Posso pedir ajustes antes da entrega final?',
-    a: 'Sim. Você pode solicitar ajustes dentro do escopo contratado para deixar o site alinhado com as informações enviadas e com o modelo escolhido.',
-  },
-  {
-    q: 'Vocês oferecem suporte após a entrega?',
-    a: 'Sim. Após a entrega, oferecemos suporte para dúvidas sobre o site e pequenos ajustes relacionados ao projeto entregue. Manutenções recorrentes, novas páginas ou alterações maiores podem ser contratadas à parte.',
-  },
-  {
-    q: 'O site funciona no celular?',
-    a: 'Sim. Todos os sites são responsivos e adaptados para desktop, tablet e celular.',
-  },
-  {
-    q: 'Qual a diferença para um site feito do zero?',
-    a: 'Nossos modelos têm estrutura pronta, escopo claro e preço fixo. Isso permite entregar mais rápido, com menos burocracia e sem orçamento surpresa. Um site feito do zero costuma ter prazo maior, mais etapas e investimento mais alto.',
-  },
-]
-
+/** Accordion com animação de grid-rows (sem maxHeight mágico), aria-expanded/controls. */
 export default function FAQ() {
   const [openIdx, setOpenIdx] = useState<number | null>(null)
-
-  const toggle = useCallback((i: number) => {
-    setOpenIdx((prev) => (prev === i ? null : i))
-  }, [])
+  const baseId = useId()
 
   return (
-    <section id="faq" className="py-16 sm:py-24 lg:py-32 px-4 sm:px-6">
-      <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-[1fr_1.6fr] gap-10 lg:gap-16 items-start">
-
-        {/* Coluna esquerda — sticky */}
+    <section id="faq" className="px-4 py-16 sm:px-6 sm:py-24 lg:py-32">
+      <div className="mx-auto grid max-w-6xl grid-cols-1 items-start gap-10 lg:grid-cols-[1fr_1.6fr] lg:gap-16">
         <ScrollReveal className="lg:sticky lg:top-28">
-          <p className="eyebrow mb-4">07 — FAQ</p>
-          <h2 className="font-display text-3xl sm:text-4xl md:text-[2.75rem] font-bold text-foreground tracking-tight leading-tight mb-4">
-            Perguntas frequentes
-          </h2>
-          <p className="text-secondary leading-relaxed mb-8">
-            Tudo o que você precisa saber antes de colocar seu site no ar.
-          </p>
+          <h2 className="type-h2 mb-4 text-foreground">Perguntas frequentes</h2>
+          <p className="type-body mb-8 text-secondary">Tudo o que você precisa saber antes de colocar seu site no ar.</p>
 
-          <div className="bento-card card-spotlight p-6">
-            <div className="w-11 h-11 rounded-xl bg-elevated border border-border shadow-glow-xs flex items-center justify-center mb-4">
+          <Card spotlight>
+            <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl border border-border bg-elevated">
               <Image src="/images/whatsapp.png" alt="" width={22} height={22} />
             </div>
-            <h3 className="font-semibold text-foreground mb-1">Ainda com dúvida?</h3>
-            <p className="text-sm text-muted leading-relaxed mb-5">
-              Fale com a gente no WhatsApp e receba ajuda para escolher o modelo ideal.
-            </p>
-            <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer">
-              <Button variant="secondary" size="sm" className="w-full">
-                Chamar no WhatsApp
-              </Button>
-            </a>
-          </div>
+            <h3 className="type-title mb-1 text-foreground">Ainda com dúvida?</h3>
+            <p className="type-body-sm mb-5 text-muted">Fale com a gente no WhatsApp e receba ajuda para escolher o modelo ideal.</p>
+            <Button variant="secondary" size="sm" href={WHATSAPP_URL} external className="w-full">
+              {CTA.whatsapp}
+            </Button>
+          </Card>
         </ScrollReveal>
 
-        {/* Coluna direita — accordion contido */}
         <div className="bento-card overflow-hidden">
           <ScrollReveal stagger className="divide-y divide-border-subtle">
-            {ITEMS.map((item, i) => {
+            {FAQ_ITEMS.map((item, i) => {
               const isOpen = openIdx === i
+              const panelId = `${baseId}-panel-${i}`
+              const buttonId = `${baseId}-button-${i}`
               return (
-                <div key={i} className="relative">
-                  {/* Rail brand quando aberto */}
+                <div key={item.q} className="relative">
                   <span
-                    className={`absolute left-0 top-0 bottom-0 w-0.5 bg-brand transition-opacity duration-300 ${
-                      isOpen ? 'opacity-100 shadow-glow-xs' : 'opacity-0'
-                    }`}
+                    className={cn('absolute bottom-0 left-0 top-0 w-0.5 bg-brand transition-opacity duration-300', isOpen ? 'opacity-100' : 'opacity-0')}
                     aria-hidden="true"
                   />
-                  <button
-                    onClick={() => toggle(i)}
-                    className="w-full flex items-center justify-between gap-4 px-5 sm:px-6 py-5 text-left group"
-                    aria-expanded={isOpen}
-                  >
-                    <span
-                      className={`text-sm font-semibold transition-colors duration-200 ${
-                        isOpen ? 'text-brand' : 'text-foreground group-hover:text-brand'
-                      }`}
+                  <h3>
+                    <button
+                      type="button"
+                      id={buttonId}
+                      onClick={() => setOpenIdx(isOpen ? null : i)}
+                      className="press group flex w-full items-center justify-between gap-4 px-5 py-5 text-left sm:px-6"
+                      aria-expanded={isOpen}
+                      aria-controls={panelId}
                     >
-                      {item.q}
-                    </span>
-                    <Plus
-                      size={16}
-                      className={`shrink-0 transition-all duration-300 ${
-                        isOpen ? 'rotate-45 text-brand' : 'text-muted'
-                      }`}
-                    />
-                  </button>
+                      <span className={cn('text-sm font-semibold transition-colors duration-200', isOpen ? 'text-brand-ink' : 'text-foreground group-hover:text-brand-ink')}>
+                        {item.q}
+                      </span>
+                      <Plus
+                        size={16}
+                        className={cn('shrink-0 transition-[transform,color] motion-snappy', isOpen ? 'rotate-45 text-brand' : 'text-muted')}
+                        aria-hidden="true"
+                      />
+                    </button>
+                  </h3>
                   <div
-                    className="overflow-hidden transition-all duration-300 ease-out"
-                    style={{ maxHeight: isOpen ? '500px' : '0px', opacity: isOpen ? 1 : 0 }}
+                    id={panelId}
+                    role="region"
+                    aria-labelledby={buttonId}
+                    className={cn('grid transition-[grid-template-rows,opacity] motion-smooth', isOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0')}
                   >
-                    <p className="px-5 sm:px-6 pb-6 text-sm text-secondary leading-relaxed max-w-xl">{item.a}</p>
+                    <div className="min-h-0 overflow-hidden">
+                      <p className="type-body-sm max-w-xl px-5 pb-6 text-secondary sm:px-6">{item.a}</p>
+                    </div>
                   </div>
                 </div>
               )

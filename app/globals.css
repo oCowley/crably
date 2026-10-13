@@ -341,8 +341,7 @@ body {
   .dot-live,
   .tech-grid-pan,
   .hero-orb-drift,
-  .btn-sheen::after,
-  .badge-sheen::after {
+  .btn-sheen::after {
     animation: none !important;
   }
   .animate-word-reveal,
@@ -385,7 +384,6 @@ body {
     background: var(--surface) !important;
     border-color: var(--border-strong) !important;
   }
-  .badge { border-color: currentColor; }
 }
 @media (forced-colors: active) {
   .sticker { border: 2px solid ButtonText; box-shadow: none; }
@@ -805,21 +803,6 @@ html.theme-transition *::after {
 }
 .btn-sheen:hover::after { animation: sheen 0.8s var(--ease-out) 1; }
 
-/* Sheen periódico de badges */
-.badge-sheen { position: relative; overflow: hidden; }
-.badge-sheen::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  height: 100%;
-  width: 40%;
-  background: linear-gradient(90deg, transparent, rgba(var(--brand-rgb), 0.22), transparent);
-  transform: translateX(-150%) skewX(-20deg);
-  pointer-events: none;
-  animation: sheen 3.5s var(--ease-out) 1.2s infinite;
-}
-
 /* ─── Glass (legado: alias de glass-1, remover após a landing v3) ── */
 .glass {
   background: var(--glass-1-bg);
@@ -827,40 +810,6 @@ html.theme-transition *::after {
   backdrop-filter: blur(var(--glass-1-blur)) saturate(160%);
   border: 1px solid var(--glass-1-border);
   box-shadow: inset 0 1px 0 var(--glass-1-edge), var(--shadow-glass-1);
-}
-
-/* ─── Badges (legado: migrar para <Badge>/<Sticker>) ────────── */
-.badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.375rem;
-  padding: 0.25rem 0.75rem;
-  border-radius: 9999px;
-  font-size: 0.75rem;
-  font-weight: 600;
-  border: 1px solid transparent;
-}
-.badge-brand {
-  background: rgba(var(--brand-rgb), 0.10);
-  border-color: rgba(var(--brand-rgb), 0.25);
-  color: var(--brand-ink);
-}
-.badge-success {
-  background: rgba(var(--success-rgb), 0.10);
-  border-color: rgba(var(--success-rgb), 0.25);
-  color: var(--success);
-}
-.badge-outline {
-  background: var(--elevated);
-  border-color: var(--border-color);
-  color: var(--secondary);
-}
-.badge-tech {
-  font-family: var(--font-fira-code), monospace;
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
-  font-size: 10px;
-  font-weight: 500;
 }
 
 /* ─── Custom scrollbar ───────────────────────────────────────── */

@@ -7,9 +7,11 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
   return (
     <ToastProvider>
       <SpotlightTracker />
-      <div className="flex flex-col min-h-screen bg-background">
+      <div className="relative flex min-h-screen flex-col overflow-x-hidden bg-background">
         <Header />
-        <main className="flex-1">{children}</main>
+        <main id="main" className="flex-1">
+          {children}
+        </main>
         <Footer />
       </div>
     </ToastProvider>
