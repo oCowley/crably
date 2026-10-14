@@ -1,15 +1,19 @@
 'use client'
 
-import { createContext, useContext, useEffect, useState, useCallback } from 'react'
+import { createContext, useCallback, useContext, useEffect, useSyncExternalStore } from 'react'
 
 type Theme = 'light' | 'dark' | 'system'
+type Resolved = 'light' | 'dark'
 
 interface ThemeContextValue {
   theme: Theme
-  resolvedTheme: 'light' | 'dark'
+  resolvedTheme: Resolved
   setTheme: (theme: Theme) => void
   toggleTheme: () => void
 }
+
+const STORAGE_KEY = 'theme'
+const CHANGE_EVENT = 'crably:theme'
 
 const ThemeContext = createContext<ThemeContextValue>({
   theme: 'dark',
@@ -18,35 +22,51 @@ const ThemeContext = createContext<ThemeContextValue>({
   toggleTheme: () => {},
 })
 
-function getSystemTheme(): 'light' | 'dark' {
-  if (typeof window === 'undefined') return 'dark'
+/* O tema guardado é uma fonte externa (localStorage): lido com useSyncExternalStore,
+   com 'dark' como snapshot do servidor para a hidratação bater com o HTML. */
+function subscribeTheme(cb: () => void) {
+  window.addEventListener('storage', cb)
+  window.addEventListener(CHANGE_EVENT, cb)
+  return () => {
+    window.removeEventListener('storage', cb)
+    window.removeEventListener(CHANGE_EVENT, cb)
+  }
+}
+function readTheme(): Theme {
+  try {
+    const v = localStorage.getItem(STORAGE_KEY)
+    return v === 'light' || v === 'dark' || v === 'system' ? v : 'dark'
+  } catch {
+    return 'dark'
+  }
+}
+
+function subscribeSystem(cb: () => void) {
+  const mq = window.matchMedia('(prefers-color-scheme: dark)')
+  mq.addEventListener('change', cb)
+  return () => mq.removeEventListener('change', cb)
+}
+function readSystem(): Resolved {
   return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
 }
 
-function applyTheme(resolved: 'light' | 'dark') {
-  document.documentElement.classList.toggle('dark', resolved === 'dark')
-}
-
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [theme, setThemeState] = useState<Theme>('dark')
-  const [resolvedTheme, setResolvedTheme] = useState<'light' | 'dark'>('dark')
+  const theme = useSyncExternalStore(subscribeTheme, readTheme, () => 'dark' as Theme)
+  const system = useSyncExternalStore(subscribeSystem, readSystem, () => 'dark' as Resolved)
+  const resolvedTheme: Resolved = theme === 'system' ? system : theme
 
   useEffect(() => {
-    const stored = localStorage.getItem('theme') as Theme | null
-    const initial = stored || 'dark'
-    setThemeState(initial)
-    const resolved = initial === 'system' ? getSystemTheme() : initial
-    setResolvedTheme(resolved)
-    applyTheme(resolved)
-  }, [])
+    document.documentElement.classList.toggle('dark', resolvedTheme === 'dark')
+  }, [resolvedTheme])
 
-  const setTheme = useCallback((newTheme: Theme) => {
+  const setTheme = useCallback((next: Theme) => {
     document.documentElement.classList.add('theme-transition')
-    setThemeState(newTheme)
-    localStorage.setItem('theme', newTheme)
-    const resolved = newTheme === 'system' ? getSystemTheme() : newTheme
-    setResolvedTheme(resolved)
-    applyTheme(resolved)
+    try {
+      localStorage.setItem(STORAGE_KEY, next)
+    } catch {
+      /* storage indisponível: o tema vale só até o reload */
+    }
+    window.dispatchEvent(new Event(CHANGE_EVENT))
     setTimeout(() => document.documentElement.classList.remove('theme-transition'), 500)
   }, [])
 
@@ -54,23 +74,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     setTheme(resolvedTheme === 'dark' ? 'light' : 'dark')
   }, [resolvedTheme, setTheme])
 
-  useEffect(() => {
-    if (theme !== 'system') return
-    const mq = window.matchMedia('(prefers-color-scheme: dark)')
-    const handler = (e: MediaQueryListEvent) => {
-      const resolved = e.matches ? 'dark' : 'light'
-      setResolvedTheme(resolved)
-      applyTheme(resolved)
-    }
-    mq.addEventListener('change', handler)
-    return () => mq.removeEventListener('change', handler)
-  }, [theme])
-
-  return (
-    <ThemeContext.Provider value={{ theme, resolvedTheme, setTheme, toggleTheme }}>
-      {children}
-    </ThemeContext.Provider>
-  )
+  return <ThemeContext.Provider value={{ theme, resolvedTheme, setTheme, toggleTheme }}>{children}</ThemeContext.Provider>
 }
 
 export const useTheme = () => useContext(ThemeContext)

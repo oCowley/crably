@@ -64,12 +64,14 @@ export function TicketDetailModal({ open, onClose, ticket, showCustomer = false,
             )}
           </div>
 
-          <div>
-            <p className="type-label mb-1.5 text-muted">Mensagem</p>
-            <div className="rounded-xl border border-border bg-elevated p-4">
-              <p className="type-body-sm whitespace-pre-wrap text-secondary">{ticket.description}</p>
+          {ticket.description && (
+            <div>
+              <p className="type-label mb-1.5 text-muted">Mensagem</p>
+              <div className="rounded-xl border border-border bg-elevated p-4">
+                <p className="type-body-sm whitespace-pre-wrap text-secondary">{ticket.description}</p>
+              </div>
             </div>
-          </div>
+          )}
 
           <div className="grid grid-cols-2 gap-3">
             <Meta label="Categoria">{CATEGORY_LABELS[ticket.category]}</Meta>

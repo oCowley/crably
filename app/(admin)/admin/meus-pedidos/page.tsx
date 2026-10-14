@@ -1,22 +1,20 @@
 'use client'
 
-import { useState, useEffect, useCallback } from 'react'
-import { collection, getDocs, query, where, Timestamp } from 'firebase/firestore'
+import { useCallback, useEffect, useState } from 'react'
+import { collection, getDocs, query, where } from 'firebase/firestore'
+import { Briefcase } from 'lucide-react'
 import { db } from '@/lib/firebase'
 import { useAuth } from '@/contexts/AuthContext'
+import { EmptyState } from '@/components/ui/EmptyState'
+import { PageHeader } from '@/components/ui/PageHeader'
+import { Skeleton } from '@/components/ui/Skeleton'
+import { DevOrderCard } from '@/components/admin/DevOrderCard'
+import { toDate } from '@/lib/dates'
 import type { DashboardOrder, ProjectStage } from '@/types'
-import { Briefcase, Loader2 } from 'lucide-react'
-import DevOrderCard from './DevOrderCard'
-
-function toDate(value: unknown): Date {
-  if (value instanceof Timestamp) return value.toDate()
-  if (value instanceof Date) return value
-  return new Date(value as string)
-}
 
 export default function MeusPedidosPage() {
   const { user, loading: authLoading } = useAuth()
-  const [orders, setOrders]   = useState<DashboardOrder[]>([])
+  const [orders, setOrders] = useState<DashboardOrder[]>([])
   const [loading, setLoading] = useState(true)
 
   const fetchOrders = useCallback(async () => {
@@ -24,41 +22,35 @@ export default function MeusPedidosPage() {
       setLoading(false)
       return
     }
-    setLoading(true)
     try {
-      const snap = await getDocs(
-        query(collection(db, 'orders'), where('assignedDevId', '==', user.uid))
-      )
+      const snap = await getDocs(query(collection(db, 'orders'), where('assignedDevId', '==', user.uid)))
       const rows: DashboardOrder[] = snap.docs.map((d) => {
         const data = d.data()
         return {
-          id:                   d.id,
-          userId:               data.userId ?? '',
-          assignedDevId:        data.assignedDevId ?? null,
-          productName:          data.productName ?? '',
-          productType:          data.productType ?? '',
-          projectName:          data.projectName ?? data.productName ?? '',
-          briefing:             data.briefing ?? '',
-          reference:            data.reference ?? '',
-          prazo:                data.prazo ?? '14dias',
-          price:                data.price ?? 0,
-          checkoutId:           data.checkoutId ?? '',
-          deliveryUrl:          data.deliveryUrl ?? null,
-          createdAt:            toDate(data.createdAt),
-          projectStage:         (data.projectStage ?? 'em_desenvolvimento') as ProjectStage,
-          meetLink:             data.meetLink ?? null,
-          meetDate:             data.meetDate ?? null,
-          deployUrl:            data.deployUrl ?? null,
-          devProgress:          data.devProgress ?? 0,
-          revisionPaid:         data.revisionPaid ?? false,
+          id: d.id,
+          userId: data.userId ?? '',
+          assignedDevId: data.assignedDevId ?? null,
+          productName: data.productName ?? '',
+          productType: data.productType ?? '',
+          projectName: data.projectName ?? data.productName ?? '',
+          briefing: data.briefing ?? '',
+          reference: data.reference ?? '',
+          prazo: data.prazo ?? '14dias',
+          price: data.price ?? 0,
+          checkoutId: data.checkoutId ?? '',
+          deliveryUrl: data.deliveryUrl ?? null,
+          createdAt: toDate(data.createdAt),
+          projectStage: (data.projectStage ?? 'em_desenvolvimento') as ProjectStage,
+          meetLink: data.meetLink ?? null,
+          meetDate: data.meetDate ?? null,
+          deployUrl: data.deployUrl ?? null,
+          devProgress: data.devProgress ?? 0,
+          revisionPaid: data.revisionPaid ?? false,
           developmentStartedAt: data.developmentStartedAt ? toDate(data.developmentStartedAt) : null,
-          briefingNotes:        data.briefingNotes,
-          references:           data.references,
-          meetSlotId:           data.meetSlotId,
-          domainHost:           data.domainHost,
-          domainUser:           data.domainUser,
-          domainPass:           data.domainPass,
-          domainNotes:          data.domainNotes,
+          briefingNotes: data.briefingNotes,
+          references: data.references,
+          meetSlotId: data.meetSlotId,
+          domainName: data.domainName,
         }
       })
       rows.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
@@ -74,32 +66,26 @@ export default function MeusPedidosPage() {
     if (!authLoading) fetchOrders()
   }, [authLoading, fetchOrders])
 
-  if (authLoading || loading) {
-    return (
-      <div className="flex justify-center items-center py-24">
-        <Loader2 size={24} className="animate-spin text-faint" />
-      </div>
-    )
-  }
+  const busy = authLoading || loading
+  const count = orders.length
 
   return (
     <div className="space-y-8">
-      <div>
-        <h1 className="text-2xl font-bold text-foreground mb-1">Meus Pedidos</h1>
-        <p className="text-muted text-sm">
-          {orders.length === 0
-            ? 'Nenhum pedido atribuído a você ainda.'
-            : `${orders.length} pedido${orders.length !== 1 ? 's' : ''} atribuído${orders.length !== 1 ? 's' : ''} a você.`}
-        </p>
-      </div>
+      <PageHeader
+        title="Meus pedidos"
+        description={busy ? 'Carregando os projetos atribuídos a você.' : count === 0 ? 'Nenhum pedido atribuído a você ainda.' : `${count} ${count === 1 ? 'pedido atribuído' : 'pedidos atribuídos'} a você.`}
+      />
 
-      {orders.length === 0 ? (
-        <div className="flex flex-col items-center justify-center py-24 gap-3 text-faint">
-          <Briefcase size={36} strokeWidth={1.5} />
-          <p className="text-sm">Nenhum pedido atribuído a você ainda.</p>
+      {busy ? (
+        <div className="grid grid-cols-1 gap-5 xl:grid-cols-2" aria-busy="true">
+          {Array.from({ length: 2 }).map((_, i) => (
+            <Skeleton key={i} className="h-[480px] rounded-2xl" />
+          ))}
         </div>
+      ) : count === 0 ? (
+        <EmptyState icon={Briefcase} tone="cobalt" title="Nenhum pedido atribuído" description="Quando o admin atribuir um projeto a você, ele aparece aqui." />
       ) : (
-        <div className="grid grid-cols-1 xl:grid-cols-2 gap-5">
+        <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
           {orders.map((order) => (
             <DevOrderCard key={order.id} order={order} onRefresh={fetchOrders} />
           ))}

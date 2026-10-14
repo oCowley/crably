@@ -9,7 +9,7 @@
  * The primary auth instance (admin session) is never touched.
  */
 
-import { initializeApp, getApps, getApp } from 'firebase/app'
+import { initializeApp, getApps } from 'firebase/app'
 import {
   getAuth,
   createUserWithEmailAndPassword,

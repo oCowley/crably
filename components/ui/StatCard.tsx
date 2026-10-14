@@ -105,7 +105,7 @@ export function StatCard({ label, value, format = 'number', delta, tone = 'neutr
             {delta.value >= 0 ? '+' : ''}
             {num.format(delta.value)}%
           </Badge>
-          {delta.label && <span className="type-small text-muted">{delta.label}</span>}
+          {delta.label && <span className="type-small hidden text-muted sm:inline">{delta.label}</span>}
         </div>
       )}
     </>

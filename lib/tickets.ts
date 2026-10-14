@@ -16,6 +16,7 @@ export interface Ticket {
   userId?: string
   userName?: string
   userEmail?: string
+  messageCount?: number
   date: Date
 }
 

@@ -1,10 +1,19 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { collection, query, where, getDocs, Timestamp } from 'firebase/firestore'
-import { Search, Users } from 'lucide-react'
+import { collection, getDocs, query, where } from 'firebase/firestore'
+import { Search, ShoppingBag, Users, Wallet } from 'lucide-react'
 import { db } from '@/lib/firebase'
-import type { UserProfile, Product, Order } from '@/types'
+import { Avatar } from '@/components/ui/Avatar'
+import { Card } from '@/components/ui/Card'
+import { EmptyState } from '@/components/ui/EmptyState'
+import { Input } from '@/components/ui/Input'
+import { PageHeader } from '@/components/ui/PageHeader'
+import { StatCard } from '@/components/ui/StatCard'
+import { ResponsiveList, TD, TH, TR } from '@/components/ui/Table'
+import { formatDate, toDate } from '@/lib/dates'
+import { formatBRL } from '@/lib/money'
+import type { Order, Product, UserProfile } from '@/types'
 
 type ClientRow = {
   id: string
@@ -12,33 +21,12 @@ type ClientRow = {
   email: string
   createdAt: Date
   orders: number
+  /** Em reais. */
   totalSpent: number
   lastOrder: Date | null
 }
 
-function toDate(value: unknown): Date {
-  if (value instanceof Timestamp) return value.toDate()
-  if (value instanceof Date) return value
-  return new Date(value as string)
-}
-
-function formatDate(date: Date) {
-  return date.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' })
-}
-
-function Avatar({ name }: { name: string }) {
-  const initials = name
-    .split(' ')
-    .slice(0, 2)
-    .map((n) => n[0])
-    .join('')
-    .toUpperCase()
-  return (
-    <div className="w-8 h-8 rounded-full bg-brand/20 border border-brand/30 flex items-center justify-center shrink-0">
-      <span className="text-xs font-semibold text-brand">{initials}</span>
-    </div>
-  )
-}
+type PaidOrder = Order & { price?: number }
 
 export default function ClientesPage() {
   const [clientes, setClientes] = useState<ClientRow[]>([])
@@ -54,20 +42,19 @@ export default function ClientesPage() {
           getDocs(collection(db, 'products')),
         ])
 
-        const priceMap = new Map<string, number>()
+        const priceCents = new Map<string, number>()
         productsSnap.docs.forEach((d) => {
-          priceMap.set(d.id, (d.data() as Product).price)
+          priceCents.set(d.id, (d.data() as Product).price)
         })
 
-        const paidOrders = ordersSnap.docs.map((d) => ({ id: d.id, ...d.data() } as Order))
+        const paidOrders = ordersSnap.docs.map((d) => ({ id: d.id, ...d.data() }) as PaidOrder)
 
         const rows: ClientRow[] = usersSnap.docs.map((d) => {
           const user = { id: d.id, ...d.data() } as UserProfile
           const userOrders = paidOrders.filter((o) => o.userId === user.id)
-          const totalSpent = userOrders.reduce((sum, o) => sum + (priceMap.get(o.productId) ?? 0), 0)
-          const dates = userOrders
-            .map((o) => toDate(o.createdAt))
-            .sort((a, b) => b.getTime() - a.getTime())
+          // pedidos do checkout guardam reais; produtos guardam centavos
+          const totalSpent = userOrders.reduce((sum, o) => sum + (o.price ?? (priceCents.get(o.productId) ?? 0) / 100), 0)
+          const dates = userOrders.map((o) => toDate(o.createdAt)).sort((a, b) => b.getTime() - a.getTime())
 
           return {
             id: user.id,
@@ -90,137 +77,75 @@ export default function ClientesPage() {
     fetchData()
   }, [])
 
-  const filtered = search
-    ? clientes.filter(
-        (c) =>
-          c.name.toLowerCase().includes(search.toLowerCase()) ||
-          c.email.toLowerCase().includes(search.toLowerCase())
-      )
-    : clientes
+  const q = search.trim().toLowerCase()
+  const filtered = q ? clientes.filter((c) => c.name.toLowerCase().includes(q) || c.email.toLowerCase().includes(q)) : clientes
 
   const totalSpent = clientes.reduce((s, c) => s + c.totalSpent, 0)
   const comPedidos = clientes.filter((c) => c.orders > 0).length
+  const ticketMedio = comPedidos > 0 ? Math.round(totalSpent / comPedidos) : 0
 
   return (
     <div className="space-y-8">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <h1 className="text-2xl lg:text-3xl font-bold text-foreground mb-1">Clientes</h1>
-          <p className="text-muted text-sm">Histórico e informações dos clientes cadastrados.</p>
-        </div>
+      <PageHeader title="Clientes" description="Histórico e informações dos clientes cadastrados." />
+
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <StatCard label="Total de clientes" value={clientes.length} tone="neutral" icon={Users} loading={loading} />
+        <StatCard label="Com pedidos" value={comPedidos} tone="cobalt" icon={ShoppingBag} loading={loading} />
+        <StatCard label="Receita gerada" value={totalSpent} format="currency" tone="sun" icon={Wallet} loading={loading} />
+        <StatCard label="Ticket médio" value={ticketMedio} format="currency" tone="success" loading={loading} />
       </div>
 
-      {/* Stats */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        {[
-          { label: 'Total de clientes', value: loading ? '—' : clientes.length },
-          { label: 'Com pedidos', value: loading ? '—' : comPedidos },
-          {
-            label: 'Receita gerada',
-            value: loading ? '—' : `R$ ${(totalSpent / 1000).toFixed(1)}k`,
-          },
-          {
-            label: 'Ticket médio',
-            value:
-              loading || comPedidos === 0
-                ? '—'
-                : `R$ ${Math.round(totalSpent / comPedidos).toLocaleString('pt-BR')}`,
-          },
-        ].map((s) => (
-          <div key={s.label} className="bento-card p-5">
-            <p className="text-2xl font-bold text-foreground">{s.value}</p>
-            <p className="text-xs text-muted mt-1">{s.label}</p>
-          </div>
-        ))}
-      </div>
-
-      {/* Table */}
-      <div className="bento-card overflow-hidden">
-        <div className="px-6 py-4 border-b border-border flex flex-col sm:flex-row sm:items-center gap-3">
-          <h2 className="text-sm font-semibold text-foreground flex-1">Todos os clientes</h2>
-          <div className="relative">
-            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
-            <input
-              type="search"
-              placeholder="Buscar cliente..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="pl-8 pr-4 py-2 text-xs bg-elevated border border-border rounded-lg text-foreground placeholder:text-faint focus:outline-none focus:border-brand/40 w-full sm:w-48"
-            />
-          </div>
+      <Card padding="none" className="p-5">
+        <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center">
+          <h2 className="flex-1 font-display text-base font-bold text-foreground">Todos os clientes</h2>
+          <Input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Buscar por nome ou e-mail" iconLeft={Search} size="sm" wrapperClassName="sm:w-72" aria-label="Buscar cliente" />
         </div>
 
-        {loading ? (
-          <div className="divide-y divide-border">
-            {[1, 2, 3, 4].map((i) => (
-              <div key={i} className="px-6 py-4 h-14 animate-pulse bg-elevated" />
-            ))}
-          </div>
-        ) : filtered.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-16 text-center">
-            <Users size={32} className="text-faint mb-3" />
-            <p className="text-sm text-muted">
-              {search ? 'Nenhum cliente encontrado.' : 'Nenhum cliente cadastrado ainda.'}
-            </p>
-          </div>
-        ) : (
-          <>
-            {/* Desktop */}
-            <div className="hidden md:block overflow-x-auto">
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="border-b border-border">
-                    {['Cliente', 'Email', 'Cadastro', 'Pedidos', 'Total gasto', 'Último pedido'].map((h) => (
-                      <th key={h} className="px-6 py-3 text-left text-xs font-medium text-muted">{h}</th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-border">
-                  {filtered.map((c) => (
-                    <tr key={c.id} className="hover:bg-elevated transition-colors">
-                      <td className="px-6 py-4">
-                        <div className="flex items-center gap-3">
-                          <Avatar name={c.name} />
-                          <span className="font-medium text-foreground text-sm">{c.name}</span>
-                        </div>
-                      </td>
-                      <td className="px-6 py-4 text-sm text-secondary">{c.email}</td>
-                      <td className="px-6 py-4 text-xs text-muted">{formatDate(c.createdAt)}</td>
-                      <td className="px-6 py-4 text-sm text-secondary text-center">{c.orders}</td>
-                      <td className="px-6 py-4 text-sm text-secondary">
-                        {c.totalSpent > 0
-                          ? `R$ ${c.totalSpent.toLocaleString('pt-BR')}`
-                          : <span className="text-faint">—</span>}
-                      </td>
-                      <td className="px-6 py-4 text-xs text-muted">
-                        {c.lastOrder ? formatDate(c.lastOrder) : <span className="text-faint">Sem pedidos</span>}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-
-            {/* Mobile */}
-            <div className="md:hidden divide-y divide-border">
-              {filtered.map((c) => (
-                <div key={c.id} className="px-5 py-4 flex items-center gap-3">
-                  <Avatar name={c.name} />
-                  <div className="flex-1 min-w-0">
-                    <p className="font-medium text-foreground text-sm truncate">{c.name}</p>
-                    <p className="text-xs text-muted truncate">{c.email}</p>
-                    <p className="text-xs text-faint mt-0.5">
-                      {c.orders} {c.orders === 1 ? 'pedido' : 'pedidos'} ·{' '}
-                      {c.totalSpent > 0 ? `R$ ${c.totalSpent.toLocaleString('pt-BR')}` : 'Sem compras'}
-                    </p>
-                  </div>
+        <ResponsiveList
+          rows={filtered}
+          keyOf={(c) => c.id}
+          loading={loading}
+          cols={6}
+          emptyState={<EmptyState icon={Users} size="sm" title={search ? 'Nenhum cliente encontrado' : 'Nenhum cliente cadastrado ainda'} />}
+          head={
+            <TR>
+              <TH>Cliente</TH>
+              <TH>E-mail</TH>
+              <TH>Cadastro</TH>
+              <TH className="text-center">Pedidos</TH>
+              <TH>Total gasto</TH>
+              <TH>Último pedido</TH>
+            </TR>
+          }
+          renderRow={(c) => (
+            <TR key={c.id}>
+              <TD>
+                <div className="flex items-center gap-2.5">
+                  <Avatar name={c.name} size="sm" />
+                  <span className="font-medium text-foreground">{c.name}</span>
                 </div>
-              ))}
+              </TD>
+              <TD className="text-secondary">{c.email}</TD>
+              <TD className="type-small text-muted">{formatDate(c.createdAt)}</TD>
+              <TD className="text-center text-secondary">{c.orders}</TD>
+              <TD className="font-medium text-foreground">{c.totalSpent > 0 ? formatBRL(c.totalSpent) : <span className="font-normal text-muted">Sem compras</span>}</TD>
+              <TD className="type-small text-muted">{c.lastOrder ? formatDate(c.lastOrder) : 'Sem pedidos'}</TD>
+            </TR>
+          )}
+          renderCard={(c) => (
+            <div className="bento-card flex items-center gap-3 p-4">
+              <Avatar name={c.name} size="md" />
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-medium text-foreground">{c.name}</p>
+                <p className="truncate type-small text-muted">{c.email}</p>
+                <p className="type-small mt-0.5 text-muted">
+                  {c.orders} {c.orders === 1 ? 'pedido' : 'pedidos'}, {c.totalSpent > 0 ? formatBRL(c.totalSpent) : 'sem compras'}
+                </p>
+              </div>
             </div>
-          </>
-        )}
-      </div>
+          )}
+        />
+      </Card>
     </div>
   )
 }
