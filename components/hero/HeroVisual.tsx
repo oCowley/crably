@@ -31,13 +31,13 @@ export function HeroVisual({ className }: Props) {
         url="app.crably.com.br/dashboard"
         glass
         className="relative shadow-glass-2"
-        bodyClassName="relative aspect-[1241/820] bg-inset"
+        bodyClassName="relative aspect-[8/5] bg-inset"
       >
         <Image
           src="/images/dashboard-dark.png"
           alt="Painel da Crably mostrando as etapas de um projeto de site em andamento"
-          width={1241}
-          height={820}
+          width={1600}
+          height={1000}
           quality={80}
           priority
           fetchPriority="high"
@@ -47,8 +47,8 @@ export function HeroVisual({ className }: Props) {
         <Image
           src="/images/dashboard-light.png"
           alt="Painel da Crably mostrando as etapas de um projeto de site em andamento"
-          width={1281}
-          height={844}
+          width={1600}
+          height={1000}
           quality={80}
           sizes={sizes}
           className="block dark:hidden h-full w-full object-cover object-top"

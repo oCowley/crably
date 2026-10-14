@@ -108,8 +108,32 @@ Loops infinitos permitidos: aurora do hero, marquee do ticker, shimmer de skelet
 | `Field`, `Input`, `Select`, `Textarea`, `PasswordInput` | `inputCls` locais |
 | `Table`/`THead`/`TBody`/`TR`/`TH`/`TD` + `ResponsiveList` | `<table>` manuais |
 | `Avatar`, `HudFrame`, `ThemeToggle`, `ScrollReveal` | avatares locais, barras de navegador falsas |
+| `ConfirmModal` (`tone` danger/brand, `loading`, `error`) | confirmações `fixed inset-0` |
 
 `cn()` (`lib/cn.ts`) para compor classes. `SpotlightTracker` (1 por layout) alimenta `card-spotlight`.
+
+### Compostos por área
+
+| Pasta | O que tem |
+|---|---|
+| `components/shell/` | `AppShell` (sidebar glass-2 recolhível, header glass-1 com breadcrumbs via `useCrumbs`, drawer mobile), `nav.customer.ts`/`nav.admin.ts`, `ShellSkeleton`/`PageSkeleton` |
+| `components/projects/` | `OrderCard`, `PendingOrderRow`, `ProgressRing`, `StageFlow` (accordion motion) + `stages/*`, `StageSummary`, `DevProgress`, `DeployPreviewCard`, `DnsRecordsTable` |
+| `components/dashboard/` | `CartButton`, `CartItemCard`, `OrderSummaryCard`, `PortfolioSheet`, `ConfigurarPedidoModal`, `PixPaymentModal` |
+| `components/tickets/` | `TicketRow`, `NewTicketModal` (`mode` customer/admin), `TicketDetailModal` (`actions` para o admin) |
+| `components/admin/` | `OrderViewModal`, `OrderEditSheet`, `ProductSheet`, `DevCard`, `SlotCard`, `DevOrderCard`, `types.ts` |
+| `components/charts/` | `AreaChart` e `DistributionBars`, 100% em tokens (tema claro/escuro), com tabela oculta para leitores de tela |
+| `components/product/` | `IframePreview` (site externo escalado dentro de `HudFrame`) |
+| `components/demos/` | registry dos 6 demos por tipo de site, `DemoFrame`, `DemoModal`, `CodePanel`, primitives |
+
+Regra de etapa (`lib/status-styles.ts`): **sun = sua vez** (briefing, agendamento, revisão, domínio), **cobalt = nossa vez** (meet confirmado, desenvolvimento, revisão paga), **success = entregue**, **warning = pagamento pendente**.
+
+### Pré-visualizações (só fora de produção)
+
+- `/ds`: todos os primitivos em todos os tons, modal/sheet/toast.
+- `/ds/app`: shell do cliente com pedidos, fluxo de etapas, carrinho, tickets e todos os modais com dados de exemplo. `?hero=1` renderiza só a lista de projetos (fonte da captura do hero).
+- `/ds/admin`: shell admin com dashboard, pedidos, devs, agenda, meus pedidos e tickets.
+
+Use essas páginas para QA visual (Playwright) sem depender de credenciais.
 
 ## 8. Acessibilidade
 
@@ -130,4 +154,8 @@ pt-BR, sentence case. **Sem travessão (`—` ou `–`)**: use vírgula, ponto o
 
 ## 11. Migração
 
-Status: fundações prontas (v3). Páginas públicas, catálogo, demos, área do cliente e admin migram em fases (ver `docs/superpowers/specs/2026-10-13-design-v3-signal.md`). Quando `npm run lint:tokens` zerar, adicionar a trava `@theme { --color-*: initial }` em `globals.css` para a paleta crua parar de compilar.
+Status: **concluída** (v3 em todo o sistema: landing, catálogo, demos, auth, área do cliente e admin). `npm run lint:tokens` está em zero e a trava `@theme { --color-*: initial }` está ativa em `globals.css`: classes da paleta crua do Tailwind (`red-500`, `zinc-800`, `bg-white`...) **não compilam mais**; use os tokens. O alias `.glass` foi removido (`glass-1`/`glass-2`).
+
+Capturas do painel (`public/images/dashboard-{dark,light}.png`, 1600x1000) vêm de `/ds/app?hero=1` a 1440x900 @2x, passadas por `node scripts/optimize-images.mjs`. Refaça as duas quando o shell ou o `OrderCard` mudarem.
+
+Pendências que não são visuais estão em `docs/FOLLOW-UPS.md`.

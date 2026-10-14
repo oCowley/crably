@@ -131,9 +131,9 @@ export default function OrderDetailPage() {
               <div key={status} className="flex items-center flex-shrink-0">
                 <div className="flex flex-col items-center">
                   <div
-                    className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold transition-all ${
+                    className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold transition-colors ${
                       active
-                        ? 'bg-brand text-white ring-4 ring-brand/20'
+                        ? 'bg-brand text-on-brand ring-4 ring-brand/20'
                         : done
                         ? 'bg-brand/20 text-brand'
                         : 'bg-elevated text-faint'

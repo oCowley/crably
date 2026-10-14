@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { useSearchParams } from 'next/navigation'
 import { AlertCircle, CheckCircle2, Clock, Plus, ShoppingBag } from 'lucide-react'
 import { CartProvider } from '@/contexts/CartContext'
 import { AppShell } from '@/components/shell/AppShell'
@@ -100,7 +101,9 @@ const FLOW_STAGES: { value: ProjectStage; label: string }[] = [
 const FAKE_QR = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII='
 
 function Preview() {
-  useCrumbs([{ label: 'Meus projetos', href: '/ds/app' }, { label: 'Construtora Prisma' }])
+  /* ?hero=1: só a lista de projetos, limpa, para a captura da imagem do hero. */
+  const hero = useSearchParams().get('hero') === '1'
+  useCrumbs(hero ? [{ label: 'Meus projetos' }] : [{ label: 'Meus projetos', href: '/ds/app' }, { label: 'Construtora Prisma' }])
   const [flowStage, setFlowStage] = useState<ProjectStage>('em_desenvolvimento')
   const [method, setMethod] = useState<PaymentMethod>('pix')
   const [configOpen, setConfigOpen] = useState(false)
@@ -118,6 +121,31 @@ function Preview() {
     deliveryUrl: flowStage === 'entregue' ? 'https://construtoraprisma.com.br' : null,
     meetDate: flowStage !== 'briefing' ? 'Terça, 14/10 às 10:00' : null,
   })
+
+  if (hero) {
+    return (
+      <div className="space-y-8">
+        <PageHeader
+          title="Meus projetos"
+          description="Acompanhe o andamento dos seus pedidos em tempo real."
+          actions={
+            <Button variant="secondary" iconLeft={ShoppingBag}>
+              Contratar outro site
+            </Button>
+          }
+        />
+        <section className="space-y-3" aria-label="Aguardando confirmação de pagamento">
+          <p className="type-label text-muted">Aguardando confirmação de pagamento</p>
+          <PendingOrderRow order={PENDING} verifying={false} onVerify={() => undefined} />
+        </section>
+        <div className="space-y-4">
+          {ORDERS.map((o) => (
+            <OrderCard key={o.id} order={o} />
+          ))}
+        </div>
+      </div>
+    )
+  }
 
   return (
     <div className="space-y-12">

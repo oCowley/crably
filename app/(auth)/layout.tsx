@@ -24,9 +24,9 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
 
           <div className="relative z-(--z-raised) my-10">
             <div className="relative mx-auto max-w-md">
-              <HudFrame title="Painel do cliente" url="app.crably.com.br/dashboard" glass bodyClassName="relative aspect-[1241/820] bg-inset">
-                <Image src="/images/dashboard-dark.png" alt="" width={1241} height={820} quality={70} sizes="40vw" className="hidden dark:block h-full w-full object-cover object-top" />
-                <Image src="/images/dashboard-light.png" alt="" width={1281} height={844} quality={70} sizes="40vw" className="block dark:hidden h-full w-full object-cover object-top" />
+              <HudFrame title="Painel do cliente" url="app.crably.com.br/dashboard" glass bodyClassName="relative aspect-[8/5] bg-inset">
+                <Image src="/images/dashboard-dark.png" alt="" width={1600} height={1000} quality={70} sizes="40vw" className="hidden dark:block h-full w-full object-cover object-top" />
+                <Image src="/images/dashboard-light.png" alt="" width={1600} height={1000} quality={70} sizes="40vw" className="block dark:hidden h-full w-full object-cover object-top" />
               </HudFrame>
               <Sticker tone="sun" size="sm" tilt={-2} icon={Sparkles} className="absolute -right-3 -top-3">
                 {DISCOUNT_PCT}% OFF na 1ª compra
