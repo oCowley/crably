@@ -21,7 +21,7 @@ function isActive(pathname: string, item: ShellNavItem) {
   return item.exact ? pathname === item.href : pathname.startsWith(item.href)
 }
 
-/** Navegação do shell: pill ativo deslizante (layoutId) e filtro por papel. */
+/** Navegação do shell: o item ativo é um bloco laranja com sombra dura que desliza (layoutId). */
 export function SidebarNav({ sections, footerItems, collapsed = false, layoutScope, onNavigate }: Props) {
   const pathname = usePathname()
   const { profile } = useAuth()
@@ -39,20 +39,20 @@ export function SidebarNav({ sections, footerItems, collapsed = false, layoutSco
         title={collapsed ? item.label : undefined}
         aria-current={active ? 'page' : undefined}
         className={cn(
-          'press relative flex h-10 items-center gap-3 rounded-xl px-3 text-sm transition-colors',
+          'press relative flex h-10 items-center gap-3 px-3 text-sm font-semibold transition-colors',
           collapsed && 'justify-center px-0',
-          active ? 'font-semibold text-brand-ink' : 'text-secondary hover:bg-foreground/5 hover:text-foreground'
+          active ? 'text-on-brand' : 'text-secondary hover:bg-ink/10 hover:text-foreground'
         )}
       >
         {active && (
           <m.span
             layoutId={`${layoutScope}-active`}
-            className="absolute inset-0 rounded-xl border border-brand/20 bg-brand/10"
+            className="absolute inset-0 border-2 border-ink bg-brand shadow-sticker-sm"
             transition={springs.snappy}
             aria-hidden="true"
           />
         )}
-        <item.icon size={18} className="relative shrink-0" aria-hidden="true" />
+        <item.icon size={18} strokeWidth={active ? 2.5 : 2} className="relative shrink-0" aria-hidden="true" />
         {!collapsed && <span className="relative truncate">{item.label}</span>}
       </Link>
     )
@@ -64,14 +64,14 @@ export function SidebarNav({ sections, footerItems, collapsed = false, layoutSco
         const items = visible(section.items)
         if (items.length === 0) return null
         return (
-          <div key={section.label ?? i} className="flex flex-col gap-0.5">
+          <div key={section.label ?? i} className="flex flex-col gap-1">
             {section.label && !collapsed && <p className="type-label mb-1.5 px-3 text-muted">{section.label}</p>}
             {items.map(renderItem)}
           </div>
         )
       })}
       {footerItems && visible(footerItems).length > 0 && (
-        <div className="mt-auto flex flex-col gap-0.5 border-t border-border pt-4">{visible(footerItems).map(renderItem)}</div>
+        <div className="mt-auto flex flex-col gap-1 border-t-2 border-ink pt-4">{visible(footerItems).map(renderItem)}</div>
       )}
     </nav>
   )

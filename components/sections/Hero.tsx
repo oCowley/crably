@@ -8,7 +8,7 @@ function WordReveal({ words, baseDelay = 0 }: { words: string[]; baseDelay?: num
     <>
       {words.map((word, i) => (
         <span key={i}>
-          <span className="animate-word-reveal inline-block" style={{ animationDelay: `${baseDelay + i * 90}ms` }}>
+          <span className="animate-word-reveal inline-block" style={{ animationDelay: `${baseDelay + i * 80}ms` }}>
             {word}
           </span>
           {i < words.length - 1 && ' '}
@@ -19,58 +19,46 @@ function WordReveal({ words, baseDelay = 0 }: { words: string[]; baseDelay?: num
 }
 
 /**
- * Hero: 4 elementos de texto (H1, sub, 2 CTAs). Stats e promoções vivem nos
- * stickers do visual e na faixa logo abaixo, não na coluna de texto.
+ * Hero: manchete gigante de ponta a ponta, depois uma linha assimétrica com o
+ * texto à esquerda e o painel real à direita. Quatro elementos de texto.
  */
 export function Hero() {
   return (
-    <section className="relative flex items-center overflow-hidden aurora-bg lg:min-h-[min(100svh,900px)]">
-      <div
-        className="pointer-events-none absolute inset-0 tech-grid tech-grid-fade"
-        style={{ '--grid-focus': '30% 45%' } as React.CSSProperties}
-        aria-hidden="true"
-      />
-      <div className="pointer-events-none absolute inset-0 hero-orb-drift" aria-hidden="true">
-        <div
-          className="absolute left-1/2 top-1/2 h-[900px] w-[900px] -translate-x-1/2 -translate-y-1/2"
-          style={{
-            background:
-              'radial-gradient(ellipse at center, rgba(var(--brand-rgb),0.10) 0%, rgba(var(--brand-rgb),0.04) 40%, transparent 70%)',
-            filter: 'blur(24px)',
-          }}
-        />
-      </div>
-      <div className="pointer-events-none absolute inset-0 noise-overlay" aria-hidden="true" />
+    <section className="relative overflow-hidden border-b-2 border-ink">
+      <div className="pointer-events-none absolute inset-0 tech-grid" style={{ '--grid-size': '80px' } as React.CSSProperties} aria-hidden="true" />
 
-      <div className="relative mx-auto grid w-full max-w-7xl grid-cols-1 items-center gap-12 px-6 pb-20 pt-28 lg:grid-cols-[1fr_1.05fr] lg:gap-10 lg:pb-24 lg:pt-24 xl:gap-16">
-        <div className="z-(--z-raised)">
-          <h1 className="type-display text-foreground mb-7">
-            <span className="block overflow-hidden">
-              <WordReveal words={['Seu', 'site', 'no', 'ar', 'em', 'até']} baseDelay={150} />
+      <div className="relative mx-auto w-full max-w-7xl px-6 pb-20 pt-32 lg:pb-28 lg:pt-40">
+        <h1 className="type-display text-foreground">
+          <span className="block overflow-hidden pb-[0.08em]">
+            <WordReveal words={['Seu', 'site', 'no', 'ar', 'em']} baseDelay={120} />
+          </span>
+          <span className="block overflow-hidden pb-[0.08em]">
+            <WordReveal words={['até']} baseDelay={520} />{' '}
+            <span className="animate-word-reveal inline-block text-brand" style={{ animationDelay: '600ms' }}>
+              2 semanas.
             </span>
-            <span className="block overflow-hidden mt-1">
-              <span className="animate-word-reveal inline-block gradient-text-subtle pb-1" style={{ animationDelay: '600ms' }}>
-                2 semanas.
-              </span>
-            </span>
-          </h1>
+            <span className="cursor-blink ml-[0.12em] inline-block h-[0.78em] w-[0.09em] translate-y-[0.08em] bg-brand" aria-hidden="true" />
+          </span>
+        </h1>
 
-          <p className="type-body mb-9 max-w-lg text-secondary lg:text-lg animate-fade-up" style={{ animationDelay: '600ms' }}>
-            Modelos prontos para empresas B2B. Preço fixo, sem reunião de orçamento, entrega em até 14 dias úteis.
-          </p>
-
-          <div className="flex flex-col gap-4 sm:flex-row animate-fade-up" style={{ animationDelay: '720ms' }}>
-            <Button size="lg" href="#sites" iconRight={ArrowRight} className="cta-glow w-full sm:w-auto">
-              {CTA.verModelos}
-            </Button>
-            <Button size="lg" variant="outline" href="#como-funciona" className="w-full sm:w-auto">
-              {CTA.comoFunciona}
-            </Button>
+        <div className="mt-12 grid grid-cols-1 items-start gap-12 lg:mt-14 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-16">
+          <div className="animate-fade-up lg:pt-4" style={{ animationDelay: '650ms' }}>
+            <p className="type-body max-w-md text-secondary lg:text-lg">
+              Modelos prontos para empresas B2B. Preço fixo, sem reunião de orçamento, entrega em até 14 dias úteis.
+            </p>
+            <div className="mt-8 flex flex-col gap-4 sm:flex-row">
+              <Button size="lg" href="#sites" iconRight={ArrowRight} className="w-full sm:w-auto">
+                {CTA.verModelos}
+              </Button>
+              <Button size="lg" variant="outline" href="#como-funciona" className="w-full sm:w-auto">
+                {CTA.comoFunciona}
+              </Button>
+            </div>
           </div>
-        </div>
 
-        <div className="animate-fade-up px-2 sm:px-5 lg:px-0" style={{ animationDelay: '500ms' }}>
-          <HeroVisual />
+          <div className="animate-fade-up px-2 sm:px-4 lg:px-0" style={{ animationDelay: '500ms' }}>
+            <HeroVisual />
+          </div>
         </div>
       </div>
     </section>

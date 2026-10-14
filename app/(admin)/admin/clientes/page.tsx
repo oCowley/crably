@@ -90,9 +90,9 @@ export default function ClientesPage() {
 
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <StatCard label="Total de clientes" value={clientes.length} tone="neutral" icon={Users} loading={loading} />
-        <StatCard label="Com pedidos" value={comPedidos} tone="cobalt" icon={ShoppingBag} loading={loading} />
-        <StatCard label="Receita gerada" value={totalSpent} format="currency" tone="sun" icon={Wallet} loading={loading} />
-        <StatCard label="Ticket médio" value={ticketMedio} format="currency" tone="success" loading={loading} />
+        <StatCard label="Com pedidos" value={comPedidos} tone="ink" icon={ShoppingBag} loading={loading} />
+        <StatCard label="Receita gerada" value={totalSpent} format="currency" tone="brand" icon={Wallet} loading={loading} />
+        <StatCard label="Ticket médio" value={ticketMedio} format="currency" tone="ink" loading={loading} />
       </div>
 
       <Card padding="none" className="p-5">

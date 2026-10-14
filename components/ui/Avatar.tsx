@@ -9,7 +9,8 @@ const SIZE = {
   xl: { box: 'w-20 h-20 text-xl', dot: 10 as const },
 }
 
-const TONES = ['bg-brand/15 text-brand-ink', 'bg-cobalt/15 text-cobalt', 'bg-sun/25 text-sun-text']
+/* Três tintas, nada de arco-íris: laranja, tinta e papel. */
+const TONES = ['bg-brand text-on-brand', 'bg-ink text-background', 'bg-surface text-foreground']
 
 function initialsOf(name: string) {
   const parts = name.trim().split(/\s+/).filter(Boolean)
@@ -33,22 +34,17 @@ interface Props {
   className?: string
 }
 
-/** Avatar com foto ou iniciais (tom por hash do nome). `status` adiciona dot de presença. */
+/** Avatar redondo com borda de tinta; iniciais em laranja, tinta ou papel (hash do nome). */
 export function Avatar({ name, src, size = 'md', status, className }: Props) {
   const s = SIZE[size]
   return (
     <span className={cn('relative inline-flex shrink-0', className)}>
       {src ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img
-          src={src}
-          alt={name}
-          className={cn('rounded-full object-cover border border-border', s.box)}
-          referrerPolicy="no-referrer"
-        />
+        <img src={src} alt={name} className={cn('rounded-full border-2 border-ink object-cover', s.box)} referrerPolicy="no-referrer" />
       ) : (
         <span
-          className={cn('inline-flex items-center justify-center rounded-full font-semibold select-none', s.box, toneOf(name))}
+          className={cn('inline-flex select-none items-center justify-center rounded-full border-2 border-ink font-display font-bold', s.box, toneOf(name))}
           aria-label={name}
           role="img"
         >

@@ -58,37 +58,42 @@ export default function HomePage() {
       <TickerStrip />
       <Vantagens />
 
-      <div className="hairline-glow" />
+      <div className="rule" />
 
-      <section id="sites" className="px-4 py-16 sm:px-6 sm:py-24 lg:py-32">
+      <section id="sites" className="px-4 py-20 sm:px-6 sm:py-28 lg:py-36">
         <div className="mx-auto max-w-6xl">
-          <ScrollReveal className="mb-12 max-w-2xl">
-            <p className="eyebrow mb-4">Modelos de site</p>
-            <h2 className="type-h2 text-foreground">Escolha o site ideal para sua empresa</h2>
-            <p className="type-body mt-5 text-secondary lg:text-lg">
-              Modelos prontos para empresas B2B, com preço visível antes de contratar e entrega em até 14 dias úteis após o envio das informações.
-            </p>
-            <p className="type-body-sm mt-2 text-muted">
-              Não sabe qual escolher?{' '}
-              <a href={WHATSAPP_HELP_URL} target="_blank" rel="noopener noreferrer" className="font-semibold text-brand-ink hover:underline">
-                Chame a gente no WhatsApp.
-              </a>
-            </p>
+          <ScrollReveal className="mb-12 flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
+            <div className="max-w-2xl">
+              <p className="eyebrow mb-4">Modelos de site</p>
+              <h2 className="type-h2 text-foreground">Escolha o site ideal para sua empresa</h2>
+              <p className="type-body mt-5 text-secondary lg:text-lg">
+                Modelos prontos para empresas B2B, com preço visível antes de contratar e entrega em até 14 dias úteis após o envio das informações.
+              </p>
+            </div>
+            <div className="shrink-0 lg:max-w-xs lg:text-right">
+              <span className="tech-index">02 / modelos</span>
+              <p className="type-body-sm mt-3 text-muted">
+                Não sabe qual escolher?{' '}
+                <a href={WHATSAPP_HELP_URL} target="_blank" rel="noopener noreferrer" className="underline-sweep font-bold text-brand-ink">
+                  Chame a gente no WhatsApp.
+                </a>
+              </p>
+            </div>
           </ScrollReveal>
 
           <CatalogGrid mode="landing" />
         </div>
       </section>
 
-      <div className="hairline-glow" />
+      <div className="rule" />
       <ComoFunciona />
-      <div className="hairline-glow" />
+      <div className="rule" />
       <Comparacao />
-      <div className="hairline-glow" />
+      <div className="rule" />
       <Avaliacoes />
-      <div className="hairline-glow" />
+      <div className="rule" />
       <Sobre />
-      <div className="hairline-glow" />
+      <div className="rule" />
       <FAQ />
       <FinalCta />
     </>

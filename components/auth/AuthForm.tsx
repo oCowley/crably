@@ -194,7 +194,7 @@ export default function AuthForm({ initialMode = 'login', subtitle, onSuccess }:
             </div>
           )}
 
-          <Button type="submit" size="lg" className="cta-glow mt-2 w-full" loading={loading} disabled={mode === 'register' && !passwordsMatch}>
+          <Button type="submit" size="lg" className=" mt-2 w-full" loading={loading} disabled={mode === 'register' && !passwordsMatch}>
             {mode === 'login' && 'Entrar'}
             {mode === 'register' && 'Criar conta'}
             {mode === 'reset' && 'Enviar link de recuperação'}

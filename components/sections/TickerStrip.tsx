@@ -1,43 +1,45 @@
 import Link from 'next/link'
 import { ArrowRight } from 'lucide-react'
-import { Sticker } from '@/components/ui/Sticker'
 import { TICKER_ITEMS } from '@/content/landing'
 import { CTA } from '@/lib/cta'
+import { cn } from '@/lib/cn'
 
 function Track({ hidden }: { hidden?: boolean }) {
   return (
     <div
-      className={`flex shrink-0 items-center gap-8 pr-8 animate-marquee motion-reduce:animate-none ${hidden ? 'motion-reduce:hidden' : 'motion-reduce:flex-wrap motion-reduce:justify-center motion-reduce:gap-y-3 motion-reduce:pr-0'}`}
+      className={cn(
+        'flex shrink-0 items-center animate-marquee motion-reduce:animate-none',
+        hidden ? 'motion-reduce:hidden' : 'motion-reduce:flex-wrap motion-reduce:justify-center motion-reduce:gap-y-2'
+      )}
       aria-hidden={hidden || undefined}
     >
       {TICKER_ITEMS.map((item) => (
-        <Sticker key={item.label} tone={item.tone} size="sm">
-          {item.label}
-        </Sticker>
+        <span key={item.label} className="flex items-center gap-7 pr-7">
+          <span className="whitespace-nowrap font-mono text-sm font-bold uppercase tracking-label text-ink-fixed">{item.label}</span>
+          <span className="h-2 w-2 shrink-0 bg-ink-fixed" aria-hidden="true" />
+        </span>
       ))}
     </div>
   )
 }
 
-/** O único marquee da página: a faixa de condições, agora em stickers. */
+/** O único marquee da página: faixa laranja com as condições em mono. */
 export function TickerStrip() {
   return (
-    <section className="relative overflow-hidden bg-inset" aria-label="Condições">
-      <div className="hairline-glow" />
-      <div className="group flex items-center">
-        <div className="flex min-h-[60px] flex-1 items-center overflow-hidden py-3 [&>div]:group-hover:[animation-play-state:paused]">
+    <section className="relative overflow-hidden border-b-2 border-ink bg-brand" aria-label="Condições">
+      <div className="group flex items-stretch">
+        <div className="flex min-h-[56px] flex-1 items-center overflow-hidden py-4 [&>div]:group-hover:[animation-play-state:paused]">
           <Track />
           <Track hidden />
         </div>
         <Link
           href="#sites"
-          className="press hidden h-[60px] shrink-0 items-center gap-1.5 border-l border-border bg-inset px-6 font-mono text-xs uppercase tracking-mono text-brand-ink transition-colors hover:text-brand sm:flex"
+          className="press hidden shrink-0 items-center gap-2 border-l-2 border-ink-fixed bg-ink-fixed px-7 font-mono text-xs font-bold uppercase tracking-label text-paper-fixed transition-colors hover:text-brand sm:flex"
         >
           {CTA.verModelos}
-          <ArrowRight size={12} aria-hidden="true" />
+          <ArrowRight size={13} strokeWidth={3} aria-hidden="true" />
         </Link>
       </div>
-      <div className="hairline-glow" />
     </section>
   )
 }

@@ -58,13 +58,13 @@ export function DemoFrame({ demo, variant = 'inline', defaultDevice = 'desktop',
         style={{ '--demo-accent': meta.accent } as CSSProperties}
         data-demo={demo}
       >
-        <div className="hud-bar glass-1 rounded-none border-x-0 border-t-0 shadow-none">
+        <div className="hud-bar">
           <span className="flex items-center gap-1.5" aria-hidden="true">
-            <span className="h-2 w-2 rounded-full bg-border-strong" />
-            <span className="h-2 w-2 rounded-full bg-border-strong" />
-            <span className="h-2 w-2 rounded-full bg-border-strong" />
+            <span className="h-2.5 w-2.5 border-2 border-ink bg-brand" />
+            <span className="h-2.5 w-2.5 border-2 border-ink" />
+            <span className="h-2.5 w-2.5 border-2 border-ink" />
           </span>
-          <span className="hidden min-w-0 items-center gap-1.5 rounded-full border border-border bg-inset px-3 py-1 font-mono text-[11px] text-muted sm:flex">
+          <span className="hidden h-6 min-w-0 items-center gap-1.5 border-2 border-ink bg-surface px-2.5 font-mono text-[11px] text-muted sm:flex">
             <Lock size={10} aria-hidden="true" />
             <span className="truncate">{meta.url}</span>
             <Badge tone="neutral" size="sm" mono className="ml-1">
@@ -92,8 +92,8 @@ export function DemoFrame({ demo, variant = 'inline', defaultDevice = 'desktop',
                 onClick={() => setCodeOpen((v) => !v)}
                 aria-pressed={codeOpen}
                 className={cn(
-                  'press inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition-colors',
-                  codeOpen ? 'border-cobalt/40 bg-cobalt/10 text-cobalt' : 'border-border bg-surface text-secondary hover:text-foreground'
+                  'press inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap border-2 border-ink px-3 text-xs font-bold transition-colors',
+                  codeOpen ? 'bg-brand text-on-brand shadow-sticker-sm' : 'bg-surface text-secondary hover:text-foreground'
                 )}
               >
                 <Code2 size={14} aria-hidden="true" />
@@ -103,7 +103,7 @@ export function DemoFrame({ demo, variant = 'inline', defaultDevice = 'desktop',
             <button
               type="button"
               onClick={reset}
-              className="press inline-flex h-8 w-8 items-center justify-center rounded-full border border-border bg-surface text-muted transition-colors hover:text-foreground"
+              className="press inline-flex h-8 w-8 items-center justify-center border-2 border-ink bg-surface text-muted transition-colors hover:text-foreground"
               aria-label="Reiniciar demo"
               title="Reiniciar demo"
             >
@@ -114,8 +114,8 @@ export function DemoFrame({ demo, variant = 'inline', defaultDevice = 'desktop',
 
         <div className={cn('relative flex min-h-0 bg-background', frameHeight)}>
           <div className={cn('relative min-h-0 min-w-0 flex-1 overflow-auto', codeOpen && 'hidden md:block')}>
-            <div className={cn('mx-auto h-full transition-[max-width] motion-smooth', device === 'mobile' ? 'max-w-[390px] border-x border-border bg-surface' : 'max-w-none')}>
-              <div className="@container h-full" key={resetKey}>
+            <div className={cn('mx-auto h-full transition-[max-width] motion-smooth', device === 'mobile' ? 'max-w-[390px] border-x-2 border-ink bg-surface' : 'max-w-none')}>
+              <div className="demo-root @container h-full" key={resetKey}>
                 <DemoLoader demo={demo} device={device} />
               </div>
             </div>
@@ -127,7 +127,7 @@ export function DemoFrame({ demo, variant = 'inline', defaultDevice = 'desktop',
                 initial={{ x: 40, opacity: 0 }}
                 animate={{ x: 0, opacity: 1, transition: springs.smooth }}
                 exit={{ x: 40, opacity: 0, transition: springs.exit }}
-                className="min-h-0 w-full border-l border-border md:w-[45%] md:shrink-0"
+                className="min-h-0 w-full border-l-2 border-ink md:w-[45%] md:shrink-0"
                 aria-label="Código do demo"
               >
                 <CodePanel snippet={snippet} />
@@ -136,7 +136,7 @@ export function DemoFrame({ demo, variant = 'inline', defaultDevice = 'desktop',
           </AnimatePresence>
         </div>
 
-        <p className="border-t border-border bg-elevated px-4 py-2 type-small text-muted">
+        <p className="border-t-2 border-ink bg-elevated px-4 py-2 type-small text-muted">
           Dados de exemplo. Este demo é um recorte real do código que entregamos.
         </p>
       </div>

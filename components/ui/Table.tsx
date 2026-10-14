@@ -2,10 +2,11 @@ import type { ComponentProps, ReactNode } from 'react'
 import { cn } from '@/lib/cn'
 import { SkeletonTable, Skeleton } from './Skeleton'
 
+/** Tabela brutal: moldura de 2px, cabeçalho em tinta (faixa preta/branca), linhas divididas por 1px. */
 export function Table({ className, children, ...rest }: ComponentProps<'table'>) {
   return (
-    <div className="overflow-x-auto rounded-2xl border border-border bg-surface">
-      <table className={cn('w-full text-left text-sm border-collapse', className)} {...rest}>
+    <div className="overflow-x-auto border-2 border-ink bg-surface">
+      <table className={cn('w-full border-collapse text-left text-sm', className)} {...rest}>
         {children}
       </table>
     </div>
@@ -14,7 +15,7 @@ export function Table({ className, children, ...rest }: ComponentProps<'table'>)
 
 export function THead({ className, children, ...rest }: ComponentProps<'thead'>) {
   return (
-    <thead className={cn('sticky top-0 z-(--z-raised) bg-elevated/95 backdrop-blur-sm', className)} {...rest}>
+    <thead className={cn('sticky top-0 z-(--z-raised) bg-ink text-background', className)} {...rest}>
       {children}
     </thead>
   )
@@ -22,7 +23,7 @@ export function THead({ className, children, ...rest }: ComponentProps<'thead'>)
 
 export function TBody({ className, children, ...rest }: ComponentProps<'tbody'>) {
   return (
-    <tbody className={cn('divide-y divide-border', className)} {...rest}>
+    <tbody className={cn('divide-y divide-border-subtle', className)} {...rest}>
       {children}
     </tbody>
   )
@@ -30,7 +31,7 @@ export function TBody({ className, children, ...rest }: ComponentProps<'tbody'>)
 
 export function TR({ className, children, ...rest }: ComponentProps<'tr'>) {
   return (
-    <tr className={cn('transition-colors hover:bg-elevated/60', className)} {...rest}>
+    <tr className={cn('transition-colors hover:bg-elevated', className)} {...rest}>
       {children}
     </tr>
   )
@@ -38,7 +39,7 @@ export function TR({ className, children, ...rest }: ComponentProps<'tr'>) {
 
 export function TH({ className, children, ...rest }: ComponentProps<'th'>) {
   return (
-    <th scope="col" className={cn('type-label text-muted px-4 py-3 font-medium whitespace-nowrap', className)} {...rest}>
+    <th scope="col" className={cn('type-label whitespace-nowrap px-4 py-3 text-background', className)} {...rest}>
       {children}
     </th>
   )
@@ -70,10 +71,10 @@ export function ResponsiveList<T>({ rows, keyOf, head, renderRow, renderCard, lo
   if (loading) {
     return (
       <div className={className}>
-        <div className="hidden md:block rounded-2xl border border-border bg-surface p-4">
+        <div className="hidden border-2 border-ink bg-surface p-4 md:block">
           <SkeletonTable rows={5} cols={cols} />
         </div>
-        <div className="md:hidden space-y-3">
+        <div className="space-y-3 md:hidden">
           {Array.from({ length: 3 }).map((_, i) => (
             <Skeleton key={i} variant="card" className="h-28" />
           ))}
@@ -90,7 +91,7 @@ export function ResponsiveList<T>({ rows, keyOf, head, renderRow, renderCard, lo
           <TBody>{rows.map((row) => renderRow(row))}</TBody>
         </Table>
       </div>
-      <ul className="md:hidden space-y-3">
+      <ul className="space-y-3 md:hidden">
         {rows.map((row) => (
           <li key={keyOf(row)}>{renderCard(row)}</li>
         ))}

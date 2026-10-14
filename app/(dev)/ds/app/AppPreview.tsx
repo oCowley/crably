@@ -232,7 +232,7 @@ function Preview() {
         />
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <StatCard label="Abertos" value={1} tone="brand" icon={AlertCircle} />
-          <StatCard label="Em andamento" value={1} tone="cobalt" icon={Clock} />
+          <StatCard label="Em andamento" value={1} tone="ink" icon={Clock} />
           <StatCard label="Resolvidos" value={1} tone="success" icon={CheckCircle2} />
         </div>
         <Card padding="none" className="overflow-hidden">

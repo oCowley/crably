@@ -179,13 +179,13 @@ export default function AdminDashboardPage() {
             <StatCard
               label="Pedidos"
               value={stats.totalOrders}
-              tone="brand"
+              tone="ink"
               icon={Package}
               sparkline={stats.ordersByMonth.map((m) => m.value)}
               delta={{ value: deltaPct(stats.ordersByMonth.map((m) => m.value)), label: 'novos vs. mês anterior' }}
               href="/admin/pedidos"
             />
-            <StatCard label="Projetos ativos" value={stats.activeProjects} tone="cobalt" icon={TrendingUp} />
+            <StatCard label="Projetos ativos" value={stats.activeProjects} tone="neutral" icon={TrendingUp} />
             <StatCard
               label="Clientes"
               value={stats.totalCustomers}
@@ -198,7 +198,7 @@ export default function AdminDashboardPage() {
               label="Receita"
               value={stats.totalRevenue}
               format="currency"
-              tone="sun"
+              tone="brand"
               icon={DollarSign}
               sparkline={stats.revenueByMonth}
               delta={{ value: deltaPct(stats.revenueByMonth), label: 'vs. mês anterior' }}

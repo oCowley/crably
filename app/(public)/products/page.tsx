@@ -15,10 +15,10 @@ export default function ProductsPage() {
       <div className="mx-auto max-w-6xl">
         <div className="mb-12 max-w-2xl">
           <div className="mb-5 flex flex-wrap items-center gap-2">
-            <Sticker tone="sun" size="sm">{DISCOUNT_PCT}% OFF na 1ª compra</Sticker>
-            <Sticker tone="cobalt" size="sm">Entrega em até 14 dias úteis</Sticker>
+            <Sticker tone="brand" size="sm" tilt={-1}>{DISCOUNT_PCT}% OFF na 1ª compra</Sticker>
+            <Sticker tone="surface" size="sm">Entrega em até 14 dias úteis</Sticker>
           </div>
-          <h1 className="type-h1 text-foreground">Todos os modelos</h1>
+          <h1 className="type-display text-foreground">Todos os modelos</h1>
           <p className="type-body mt-4 text-secondary lg:text-lg">
             Preço fixo, demo interativo de cada tipo de site e entrega em até 14 dias úteis após o envio das informações.
           </p>

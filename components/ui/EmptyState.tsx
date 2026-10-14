@@ -14,25 +14,25 @@ interface Props {
 }
 
 const TONE: Record<NonNullable<Props['tone']>, IconTileTone> = {
-  neutral: 'neutral',
-  sun: 'sun',
-  cobalt: 'cobalt',
+  neutral: 'ink',
+  sun: 'brand',
+  cobalt: 'ink',
   danger: 'danger',
 }
 
-/** Estado vazio em estilo sticker: ícone inclinado em tile ink + moldura tracejada. */
+/** Estado vazio: moldura tracejada de 2px com hachura, ícone em sticker inclinado. */
 export function EmptyState({ icon, title, description, action, tone = 'neutral', size = 'md', className }: Props) {
   return (
     <div
       className={cn(
-        'flex flex-col items-center justify-center text-center rounded-2xl border-2 border-dashed border-ink/15',
-        size === 'md' ? 'py-16 px-6' : 'py-10 px-5',
+        'hatch flex flex-col items-center justify-center border-2 border-dashed border-ink text-center',
+        size === 'md' ? 'px-6 py-16' : 'px-5 py-10',
         className
       )}
     >
       <IconTile icon={icon} tone={TONE[tone]} size={size === 'md' ? 'lg' : 'md'} sticker className="tilt-l mb-5" />
-      <h3 className="type-title text-foreground">{title}</h3>
-      {description && <p className="type-body-sm text-muted mt-1 max-w-sm">{description}</p>}
+      <h3 className="type-h3 text-foreground">{title}</h3>
+      {description && <p className="type-body-sm mt-1.5 max-w-sm text-muted">{description}</p>}
       {action && <div className="mt-5">{action}</div>}
     </div>
   )

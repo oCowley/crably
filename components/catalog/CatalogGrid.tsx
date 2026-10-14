@@ -26,15 +26,18 @@ interface Props {
   mode?: 'landing' | 'catalog'
 }
 
+/* A coluna do meio desce 40px em lg: o grid deixa de ser três cards iguais em linha. */
+const GRID = 'grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 lg:gap-7 lg:[&>*:nth-child(3n+2)]:mt-10'
+
 function CardSkeleton() {
   return (
-    <div className="overflow-hidden rounded-2xl border border-border bg-surface">
-      <div className="flex h-8 items-center gap-1.5 border-b border-border bg-elevated px-4">
+    <div className="w-full overflow-hidden border-2 border-ink bg-surface">
+      <div className="flex h-9 items-center gap-1.5 border-b-2 border-ink bg-elevated px-4">
         <Skeleton className="h-2 w-24" />
       </div>
       <Skeleton className="aspect-[16/10] rounded-none" />
       <div className="space-y-3 p-5">
-        <Skeleton className="h-4 w-1/2" />
+        <Skeleton className="h-5 w-1/2" />
         <Skeleton variant="text" lines={2} />
         <Skeleton className="mt-4 h-9 w-full" />
       </div>
@@ -81,7 +84,7 @@ export function CatalogGrid({ mode = 'landing' }: Props) {
 
   return (
     <>
-      <div className="mb-8 flex items-center gap-3 overflow-x-auto pb-2 scrollbar-hide scroll-fade-x -mx-1 px-1">
+      <div className="-mx-1 mb-10 flex items-center gap-3 overflow-x-auto px-1 pb-2 scrollbar-hide scroll-fade-x">
         <Tabs
           value={filter}
           onChange={setFilter}
@@ -95,13 +98,13 @@ export function CatalogGrid({ mode = 'landing' }: Props) {
           href={WHATSAPP_HELP_URL}
           target="_blank"
           rel="noopener noreferrer"
-          className="press inline-flex shrink-0 items-center gap-1.5 rounded-full border border-border px-4 py-2 text-sm font-medium text-brand-ink transition-colors hover:border-brand/30"
+          className="press inline-flex h-10 shrink-0 items-center gap-2 border-2 border-ink bg-surface px-4 text-sm font-bold text-foreground shadow-sticker-sm transition-colors hover:bg-brand hover:text-on-brand"
         >
           <Image src="/images/whatsapp.png" alt="" width={16} height={16} className="shrink-0" />
           Não sei qual escolher
         </a>
         {!loading && (
-          <span className="ml-auto hidden shrink-0 font-mono text-xs uppercase tracking-mono text-muted lg:block">
+          <span className="tech-index ml-auto hidden shrink-0 lg:inline-flex">
             {String(filtered.length).padStart(2, '0')} {filtered.length === 1 ? 'modelo' : 'modelos'}
           </span>
         )}
@@ -110,7 +113,7 @@ export function CatalogGrid({ mode = 'landing' }: Props) {
       {error ? (
         <EmptyState icon={LayoutGrid} title="Não foi possível carregar os modelos" description={error} tone="danger" />
       ) : loading ? (
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
+        <div className={GRID}>
           {Array.from({ length: mode === 'catalog' ? 6 : 3 }).map((_, i) => (
             <CardSkeleton key={i} />
           ))}
@@ -123,28 +126,22 @@ export function CatalogGrid({ mode = 'landing' }: Props) {
           tone="sun"
         />
       ) : (
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
+        <div className={GRID}>
           {filtered.map((product, i) => (
             <ScrollReveal key={product.id} delay={((i % 3) + 1) as 1 | 2 | 3} className="flex">
-              <ProductCard
-                product={product}
-                variant={mode}
-                onDemo={setDemoProduct}
-                onChoose={handleChoose}
-                onDemoIntent={handleDemoIntent}
-              />
+              <ProductCard product={product} variant={mode} onDemo={setDemoProduct} onChoose={handleChoose} onDemoIntent={handleDemoIntent} />
             </ScrollReveal>
           ))}
         </div>
       )}
 
       {!loading && !error && filtered.length > 0 && (
-        <ScrollReveal className="mt-10">
-          <div className="flex flex-wrap items-center justify-center gap-x-7 gap-y-2.5 rounded-2xl border border-border-subtle bg-surface/50 px-6 py-4">
-            <span className="type-label text-muted">Todos os modelos incluem</span>
+        <ScrollReveal className="mt-12">
+          <div className="flex flex-wrap items-center justify-center gap-x-7 gap-y-3 border-2 border-ink bg-surface px-6 py-4">
+            <span className="eyebrow">Todos os modelos incluem</span>
             {INCLUDED_IN_ALL.map((item) => (
-              <span key={item} className="flex items-center gap-1.5 text-xs text-secondary">
-                <Check size={12} className="shrink-0 text-brand" aria-hidden="true" />
+              <span key={item} className="flex items-center gap-1.5 text-sm font-medium text-secondary">
+                <Check size={13} strokeWidth={3} className="shrink-0 text-brand" aria-hidden="true" />
                 {item}
               </span>
             ))}

@@ -15,25 +15,25 @@ interface Props {
   onToggle: () => void
 }
 
-/** Sidebar desktop em glass-2 (conteúdo rola por baixo), recolhível. */
+/** Sidebar desktop: sólida, 2px de tinta à direita, recolhível. */
 export function Sidebar({ config, collapsed, onToggle }: Props) {
   return (
     <aside
       className={cn(
-        'glass-2 fixed inset-y-0 left-0 z-(--z-nav) hidden flex-col rounded-none border-y-0 border-l-0 transition-[width] motion-smooth lg:flex',
+        'fixed inset-y-0 left-0 z-(--z-nav) hidden flex-col border-r-2 border-ink bg-background transition-[width] motion-smooth lg:flex',
         collapsed ? 'w-[4.5rem]' : 'w-64'
       )}
       aria-label="Menu lateral"
     >
-      <div className={cn('flex h-16 shrink-0 items-center gap-3 border-b border-border px-4', collapsed && 'justify-center px-0')}>
+      <div className={cn('flex h-16 shrink-0 items-center gap-3 border-b-2 border-ink px-4', collapsed && 'justify-center px-0')}>
         <Link href="/" className="press flex items-center gap-2.5" aria-label="Crably, página inicial">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-brand/25 bg-brand/15">
-            <Image src="/images/icone-crably.png" alt="" width={22} height={22} className="rounded-md" />
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center border-2 border-ink bg-brand shadow-sticker-sm">
+            <Image src="/images/icone-crably.png" alt="" width={22} height={22} />
           </span>
           {!collapsed && (
             <span className="min-w-0 leading-none">
-              <span className="block font-display text-base font-bold tracking-tight text-foreground">crably</span>
-              {config.brandSub && <span className="type-label mt-1 block text-muted">{config.brandSub}</span>}
+              <span className="block font-display text-lg font-bold tracking-tight text-foreground">crably</span>
+              {config.brandSub && <span className="type-label mt-1 block text-brand-ink">{config.brandSub}</span>}
             </span>
           )}
         </Link>
@@ -41,16 +41,16 @@ export function Sidebar({ config, collapsed, onToggle }: Props) {
 
       <SidebarNav sections={config.sections} footerItems={config.footerItems} collapsed={collapsed} layoutScope="sidebar" />
 
-      <div className={cn('flex items-center gap-2 border-t border-border px-3 py-2', collapsed ? 'flex-col' : 'justify-between')}>
+      <div className={cn('flex items-center gap-2 border-t-2 border-ink px-3 py-3', collapsed ? 'flex-col' : 'justify-between')}>
         <ThemeToggle />
         <button
           type="button"
           onClick={onToggle}
-          className="press flex h-9 w-9 items-center justify-center rounded-xl text-muted transition-colors hover:bg-foreground/5 hover:text-foreground"
+          className="press flex h-9 w-9 items-center justify-center border-2 border-transparent text-muted transition-colors hover:border-ink hover:text-foreground"
           aria-label={collapsed ? 'Expandir menu' : 'Recolher menu'}
           aria-pressed={collapsed}
         >
-          {collapsed ? <PanelLeftOpen size={17} aria-hidden="true" /> : <PanelLeftClose size={17} aria-hidden="true" />}
+          {collapsed ? <PanelLeftOpen size={17} strokeWidth={2.5} aria-hidden="true" /> : <PanelLeftClose size={17} strokeWidth={2.5} aria-hidden="true" />}
         </button>
       </div>
 

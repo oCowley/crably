@@ -17,6 +17,7 @@ interface Props<V extends string> {
   value: V
   onChange: (value: V) => void
   items: TabItem<V>[]
+  /** underline: sublinhado de 3px. pill: controle segmentado com borda de 2px e bloco laranja. */
   variant?: 'underline' | 'pill'
   size?: 'sm' | 'md'
   /** Estica os itens para ocupar a largura (segmented control). */
@@ -89,7 +90,7 @@ export function Tabs<V extends string>({
       onKeyDown={onKeyDown}
       className={cn(
         'relative flex items-stretch',
-        pill ? 'gap-1 rounded-full bg-inset border border-border p-1' : 'gap-1 border-b border-border',
+        pill ? 'gap-1 border-2 border-ink bg-surface p-1' : 'gap-1 border-b-2 border-ink',
         fill && '[&>[role=tab]]:flex-1',
         className
       )}
@@ -98,7 +99,7 @@ export function Tabs<V extends string>({
         aria-hidden="true"
         className={cn(
           'absolute transition-[transform,width,opacity] motion-snappy will-change-transform',
-          pill ? 'top-1 bottom-1 rounded-full bg-brand shadow-glow-sm' : 'bottom-[-1px] h-0.5 rounded-full bg-brand',
+          pill ? 'bottom-1 top-1 bg-brand' : 'bottom-[-2px] h-[3px] bg-brand',
           indicator.ready ? 'opacity-100' : 'opacity-0'
         )}
         style={{ transform: `translateX(${indicator.x}px)`, width: indicator.w, left: 0 }}
@@ -117,36 +118,28 @@ export function Tabs<V extends string>({
             tabIndex={selected ? 0 : -1}
             onClick={() => onChange(item.value)}
             className={cn(
-              'press relative z-(--z-raised) inline-flex items-center justify-center gap-2 whitespace-nowrap font-medium transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60 rounded-full',
+              'press relative z-(--z-raised) inline-flex items-center justify-center gap-2 whitespace-nowrap font-bold transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand',
               size === 'sm' ? 'px-3 text-xs' : 'px-4 text-sm',
-              pill ? (size === 'sm' ? 'h-8' : 'h-10') : cn('rounded-none pb-3', size === 'sm' ? 'pt-1' : 'pt-2'),
-              pill
-                ? selected
-                  ? 'text-on-brand'
-                  : 'text-secondary hover:text-foreground'
-                : selected
-                  ? 'text-foreground'
-                  : 'text-muted hover:text-foreground',
-              item.sublabel && 'flex-col gap-0 leading-tight py-2 h-auto'
+              pill ? (size === 'sm' ? 'h-8' : 'h-10') : cn('pb-3', size === 'sm' ? 'pt-1' : 'pt-2'),
+              pill ? (selected ? 'text-on-brand' : 'text-secondary hover:text-foreground') : selected ? 'text-foreground' : 'text-muted hover:text-foreground',
+              item.sublabel && 'h-auto flex-col gap-0 py-2 leading-tight'
             )}
           >
             <span className="inline-flex items-center gap-2">
-              {Icon && <Icon size={size === 'sm' ? 14 : 16} aria-hidden="true" />}
+              {Icon && <Icon size={size === 'sm' ? 14 : 16} strokeWidth={2.5} aria-hidden="true" />}
               {item.label}
               {typeof item.count === 'number' && (
                 <span
                   className={cn(
-                    'inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 font-mono text-[10px] tabular-nums',
-                    pill && selected ? 'bg-paper-fixed/20 text-on-brand' : 'bg-elevated text-muted'
+                    'inline-flex h-5 min-w-5 items-center justify-center border px-1 font-mono text-[10px] tabular-nums',
+                    pill && selected ? 'border-ink-fixed/40 text-on-brand' : 'border-ink text-foreground'
                   )}
                 >
                   {item.count}
                 </span>
               )}
             </span>
-            {item.sublabel && (
-              <span className={cn('type-small font-normal', pill && selected ? 'text-on-brand/80' : 'text-muted')}>{item.sublabel}</span>
-            )}
+            {item.sublabel && <span className={cn('type-small font-medium', pill && selected ? 'text-on-brand/80' : 'text-muted')}>{item.sublabel}</span>}
           </button>
         )
       })}

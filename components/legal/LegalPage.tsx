@@ -31,7 +31,7 @@ export default function LegalPage({ eyebrow, title, intro, updated, summaryTitle
         <p className="type-body max-w-2xl text-secondary lg:text-lg">{intro}</p>
         <p className="type-label mt-5 text-muted">Atualizado em {updated}</p>
 
-        <Card spotlight className="mt-10" badge={<Sticker tone="ink" size="sm">Resumo</Sticker>}>
+        <Card className="mt-10" badge={<Sticker tone="ink" size="sm">Resumo</Sticker>}>
           <p className="type-label mb-4 text-muted">{summaryTitle}</p>
           <ul className="space-y-2.5">
             {summary.map((item) => (
@@ -70,7 +70,7 @@ export default function LegalPage({ eyebrow, title, intro, updated, summaryTitle
           ))}
         </div>
 
-        <div className="hairline-glow mt-16" />
+        <div className="rule mt-16" />
         <div className="mt-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <p className="text-sm text-muted">
             Dúvidas? Fale com a gente em{' '}

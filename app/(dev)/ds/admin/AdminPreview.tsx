@@ -98,9 +98,9 @@ function Preview() {
         <PageHeader eyebrow="Preview. Boa tarde, Oliver" title="Visão geral da operação" />
         <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
           <StatCard label="Pedidos" value={28} tone="brand" icon={Package} sparkline={MONTHLY.map((m) => m.value)} delta={{ value: 60, label: 'novos vs. mês anterior' }} href="#" />
-          <StatCard label="Projetos ativos" value={9} tone="cobalt" icon={TrendingUp} />
+          <StatCard label="Projetos ativos" value={9} tone="ink" icon={TrendingUp} />
           <StatCard label="Clientes" value={41} tone="neutral" icon={Users} delta={{ value: -12, label: 'cadastros vs. mês anterior' }} />
-          <StatCard label="Receita" value={61240} format="currency" tone="sun" icon={DollarSign} sparkline={[3, 5, 4, 8, 7, 11]} delta={{ value: 24, label: 'vs. mês anterior' }} />
+          <StatCard label="Receita" value={61240} format="currency" tone="brand" icon={DollarSign} sparkline={[3, 5, 4, 8, 7, 11]} delta={{ value: 24, label: 'vs. mês anterior' }} />
         </div>
         <div className="grid grid-cols-1 gap-4 xl:grid-cols-5">
           <Card padding="none" className="overflow-hidden xl:col-span-3">

@@ -40,7 +40,7 @@ export interface ModalProps {
 }
 
 /**
- * Modal v3: portal, scrim, painel glass-2 que "materializa" (opacidade + escala +
+ * Modal v3: portal, scrim, painel panel que "materializa" (opacidade + escala +
  * blur) e sai pelo mesmo caminho, focus trap, Escape, scroll lock. Carregue via
  * next/dynamic({ ssr:false }) em páginas estáticas para não puxar o motion.
  */
@@ -89,7 +89,7 @@ function ModalInner({
   return (
     <div className="fixed inset-0 z-(--z-modal) flex items-end justify-center p-0 sm:items-center sm:p-4">
       <m.div
-        className="absolute inset-0 bg-overlay backdrop-blur-sm"
+        className="absolute inset-0 bg-overlay"
         variants={fadeOnly}
         initial="initial"
         animate="animate"
@@ -110,7 +110,7 @@ function ModalInner({
         exit="exit"
         style={{ transformOrigin: origin }}
         className={cn(
-          'relative flex w-full max-h-[92dvh] flex-col glass-2 rounded-t-3xl sm:rounded-2xl outline-none',
+          'relative flex w-full max-h-[92dvh] flex-col panel rounded-t-3xl sm:rounded-2xl outline-none',
           SIZES[size],
           panelClassName
         )}

@@ -153,7 +153,7 @@ export default function AdminTicketsPage() {
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <StatCard label="Abertos" value={abertos} tone="brand" icon={AlertCircle} loading={loading} />
-        <StatCard label="Em andamento" value={emAndamento} tone="cobalt" icon={Clock} loading={loading} />
+        <StatCard label="Em andamento" value={emAndamento} tone="ink" icon={Clock} loading={loading} />
         <StatCard label="Resolvidos" value={resolvidos} tone="success" icon={CheckCircle2} loading={loading} />
       </div>
 

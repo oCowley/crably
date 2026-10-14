@@ -118,7 +118,7 @@ export default function DesignSystemPage() {
             <Button size="sm" iconLeft={Rocket}>Pequeno</Button>
             <Button size="md" iconRight={Rocket}>Médio</Button>
             <Button size="lg">Grande</Button>
-            <Button size="xl" className="cta-glow">Extra grande</Button>
+            <Button size="xl" className="">Extra grande</Button>
             <Button size="icon" variant="secondary" aria-label="Ícone"><Rocket size={18} /></Button>
             <Button loading>Carregando</Button>
             <Button disabled>Desabilitado</Button>
@@ -158,9 +158,9 @@ export default function DesignSystemPage() {
           </div>
         </Section>
 
-        <Section title="Cards e glass" note="bento por padrão; glass-2 só em superfícies flutuantes; spotlight segue o ponteiro.">
+        <Section title="Cards e glass" note="bento por padrão; panel só em superfícies flutuantes; segue o ponteiro.">
           <div className="grid gap-4 md:grid-cols-3">
-            <Card spotlight>
+            <Card>
               <CardHeader icon={Rocket} title="Bento com spotlight" description="Hover revela o brilho que segue o ponteiro." />
             </Card>
             <Card accent="cobalt" badge={<Sticker tone="cobalt" size="sm">Dev</Sticker>}>
@@ -170,13 +170,13 @@ export default function DesignSystemPage() {
               <CardHeader icon={Sparkles} iconTone="sun" title="Interativo" description="Press no clique, lift no hover." />
             </Card>
           </div>
-          <div className="relative overflow-hidden rounded-3xl aurora-bg tech-grid tech-grid-fade p-8">
+          <div className="relative overflow-hidden rounded-3xl tech-grid tech-grid-fade p-8">
             <div className="grid gap-4 md:grid-cols-2">
-              <Card variant="glass" padding="md">
+              <Card variant="panel" padding="md">
                 <CardHeader title="Glass 2 (estrutural)" description="Blur 24px, edge clara, sombra profunda. Sidebars, modais, sheets." />
               </Card>
-              <div className="glass-1 rounded-2xl p-6">
-                <p className="type-title vibrancy">Glass 1 (chrome leve)</p>
+              <div className="panel p-6">
+                <p className="type-title">Glass 1 (chrome leve)</p>
                 <p className="type-body-sm text-secondary mt-1">Header capsule, toolbars, chips sobre imagem.</p>
               </div>
             </div>

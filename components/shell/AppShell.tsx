@@ -3,7 +3,6 @@
 import { useState, type CSSProperties, type ReactNode } from 'react'
 import { usePathname } from 'next/navigation'
 import { MotionIsland } from '@/components/motion/MotionIsland'
-import { SpotlightTracker } from '@/components/motion/SpotlightTracker'
 import { ToastProvider } from '@/components/ui/Toast'
 import { Header } from './Header'
 import { NavDrawer } from './NavDrawer'
@@ -20,8 +19,8 @@ interface Props {
 }
 
 /**
- * Shell único das áreas logadas (cliente e admin): sidebar glass-2 recolhível,
- * header glass-1, drawer mobile e providers de toast/motion/spotlight.
+ * Shell único das áreas logadas (cliente e admin): sidebar panel recolhível,
+ * header bar, drawer mobile e providers de toast/motion/spotlight.
  */
 export function AppShell({ config, headerRight, children }: Props) {
   const [collapsed, toggle] = useSidebarCollapsed(config.storageKey)
@@ -39,7 +38,6 @@ export function AppShell({ config, headerRight, children }: Props) {
     <ToastProvider>
       <MotionIsland>
         <ShellHeaderProvider>
-          <SpotlightTracker />
           <div className="min-h-screen bg-background" style={{ '--sidebar-w': collapsed ? '4.5rem' : '16rem' } as CSSProperties}>
             <Sidebar config={config} collapsed={collapsed} onToggle={toggle} />
             <NavDrawer config={config} open={drawerOpen} onClose={() => setDrawerOpen(false)} />

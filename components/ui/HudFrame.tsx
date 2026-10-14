@@ -8,26 +8,26 @@ interface Props {
   title?: string
   /** Slot à direita da barra (toggles, botões). */
   actions?: ReactNode
-  /** Barra em glass-2 (sobre imagem/hero). */
+  /** Mantido por compatibilidade; a barra é sempre sólida no v4. */
   glass?: boolean
   className?: string
   bodyClassName?: string
   children: ReactNode
 }
 
-/** Chrome de janela de navegador para hero, demos e previews. Sem bolinhas coloridas. */
-export function HudFrame({ url, title, actions, glass = false, className, bodyClassName, children }: Props) {
+/** Chrome de janela para hero, demos e previews: 2px de tinta, barra sólida, três quadrados. */
+export function HudFrame({ url, title, actions, className, bodyClassName, children }: Props) {
   return (
     <div className={cn('hud-frame', className)}>
-      <div className={cn('hud-bar', glass && 'glass-2 border-x-0 border-t-0 rounded-none shadow-none')}>
+      <div className="hud-bar">
         <span className="flex items-center gap-1.5" aria-hidden="true">
-          <span className="w-2 h-2 rounded-full bg-border-strong" />
-          <span className="w-2 h-2 rounded-full bg-border-strong" />
-          <span className="w-2 h-2 rounded-full bg-border-strong" />
+          <span className="h-2.5 w-2.5 border-2 border-ink bg-brand" />
+          <span className="h-2.5 w-2.5 border-2 border-ink" />
+          <span className="h-2.5 w-2.5 border-2 border-ink" />
         </span>
-        {title && <span className="type-small font-medium text-secondary truncate">{title}</span>}
+        {title && <span className="truncate font-mono text-[11px] font-semibold uppercase tracking-label text-secondary">{title}</span>}
         {url && (
-          <span className="ml-auto flex min-w-0 max-w-[60%] items-center gap-1.5 h-6 px-3 rounded-full bg-inset border border-border font-mono text-[11px] text-muted">
+          <span className="ml-auto flex h-6 min-w-0 max-w-[60%] items-center gap-1.5 border-2 border-ink bg-surface px-2.5 font-mono text-[11px] text-muted">
             <Lock size={10} aria-hidden="true" />
             <span className="truncate">{url}</span>
           </span>

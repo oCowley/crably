@@ -33,7 +33,7 @@ export function MobileDrawer({ open, onClose, links }: Props) {
       data-open={open || undefined}
       aria-hidden={!open}
       className={cn(
-        'md:hidden fixed inset-0 z-(--z-nav) flex flex-col pt-28 px-8 pb-10 glass-2 rounded-none border-0 outline-none',
+        'md:hidden fixed inset-0 z-(--z-nav) flex flex-col pt-28 px-8 pb-10 panel rounded-none border-0 outline-none',
         'invisible pointer-events-none opacity-0 translate-y-2',
         'data-open:visible data-open:pointer-events-auto data-open:opacity-100 data-open:translate-y-0',
         'transition-[opacity,translate,visibility] motion-smooth'
@@ -69,7 +69,7 @@ export function MobileDrawer({ open, onClose, links }: Props) {
           <span className="type-label text-muted">Tema</span>
           <ThemeToggle />
         </div>
-        <Button size="lg" href="/login?mode=register" onClick={onClose} className="w-full cta-glow">
+        <Button size="lg" href="/login?mode=register" onClick={onClose} className="w-full">
           {CTA.comecar}
         </Button>
       </div>

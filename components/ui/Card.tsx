@@ -3,13 +3,20 @@ import type { LucideIcon } from 'lucide-react'
 import { cn } from '@/lib/cn'
 import { IconTile, type IconTileTone } from './IconTile'
 
-export type CardVariant = 'bento' | 'glass' | 'inset'
+export type CardVariant = 'bento' | 'panel' | 'inset' | 'inverted' | 'brand'
 export type CardAccent = 'brand' | 'cobalt' | 'sun' | 'success' | 'danger'
 
 const VARIANT: Record<CardVariant, string> = {
+  /** Card canônico: 2px de tinta, sombra dura, levanta no hover. */
   bento: 'bento-card',
-  glass: 'glass-2 rounded-2xl overflow-hidden',
-  inset: 'bg-inset border border-border rounded-2xl overflow-hidden',
+  /** Painel estrutural: sombra maior, sem hover. */
+  panel: 'panel overflow-hidden',
+  /** Bloco rebaixado, sem sombra. */
+  inset: 'bg-inset border-2 border-ink overflow-hidden',
+  /** Tinta como fundo (preto no claro, branco no escuro); tokens invertidos por dentro. */
+  inverted: 'inverted overflow-hidden',
+  /** Laranja chapado com texto e tinta pretos por dentro. */
+  brand: 'brand-block overflow-hidden',
 }
 
 const ACCENT: Record<CardAccent, string> = {
@@ -24,25 +31,25 @@ const PADDING = { none: '', sm: 'p-4', md: 'p-6', lg: 'p-8' }
 
 interface Props extends Omit<ComponentProps<'div'>, 'children'> {
   variant?: CardVariant
-  /** Faixa de 3px no topo. Uma cor de acento por componente. */
+  /** Faixa de 4px no topo. Uma cor de acento por componente. */
   accent?: CardAccent
   /** Slot absoluto no canto superior direito (sticker/badge). */
   badge?: ReactNode
-  /** Spotlight que segue o ponteiro (precisa do SpotlightTracker no layout). */
-  spotlight?: boolean
-  /** Hover lift + press. Use quando o card inteiro é clicável. */
+  /** Índice técnico no canto ("01"). */
+  index?: string
+  /** Press no card inteiro clicável. */
   interactive?: boolean
   padding?: keyof typeof PADDING
   as?: ElementType
   children: ReactNode
 }
 
-/** Card canônico v3. `bento` por padrão; `glass` só para superfícies flutuantes. */
+/** Card canônico v4. `bento` por padrão; `inverted`/`brand` para blocos de destaque. */
 export function Card({
   variant = 'bento',
   accent,
   badge,
-  spotlight = false,
+  index,
   interactive = false,
   padding = 'md',
   as,
@@ -56,16 +63,19 @@ export function Card({
       className={cn(
         'relative',
         VARIANT[variant],
-        accent && cn('before:absolute before:inset-x-0 before:top-0 before:h-[3px] before:content-[""]', ACCENT[accent]),
-        spotlight && 'card-spotlight',
+        accent && cn('before:absolute before:inset-x-0 before:top-0 before:h-1 before:content-[""]', ACCENT[accent]),
         interactive && 'press cursor-pointer',
         PADDING[padding],
         className
       )}
-      data-spotlight={spotlight ? '' : undefined}
       {...rest}
     >
-      {badge && <div className="absolute top-3 right-3 z-(--z-raised)">{badge}</div>}
+      {index && !badge && (
+        <span className="tech-index absolute right-5 top-5 z-(--z-raised)" aria-hidden="true">
+          {index}
+        </span>
+      )}
+      {badge && <div className="absolute right-3 top-3 z-(--z-raised)">{badge}</div>}
       {children}
     </Comp>
   )

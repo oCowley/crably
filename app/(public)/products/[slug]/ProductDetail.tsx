@@ -65,8 +65,8 @@ function Gallery({ product }: { product: Product }) {
               aria-pressed={i === index}
               aria-label={`Ver tela ${i + 1}`}
               className={cn(
-                'press relative aspect-video overflow-hidden rounded-xl border transition-colors',
-                i === index ? 'border-brand ring-2 ring-brand/30' : 'border-border hover:border-border-strong'
+                'press relative aspect-video overflow-hidden border-2 transition-colors',
+                i === index ? 'border-brand shadow-glow-xs' : 'border-ink'
               )}
             >
               <Image src={src} alt="" fill sizes="120px" className="object-cover object-top" />
@@ -141,18 +141,18 @@ export function ProductDetail({ product, demo, categoryLabel, features }: Props)
               ))}
             </ul>
 
-            <div className="glass-1 mt-8 rounded-2xl p-6">
+            <div className="panel mt-8 p-6">
               <p className="type-label text-muted">Preço fixo</p>
               <div className="mt-2 flex flex-wrap items-center gap-3">
                 <span className="font-display text-4xl font-bold tabular-nums tracking-h1 text-foreground">{formatBRL(priceOff)}</span>
-                <Sticker tone="sun" size="sm" tilt={-2}>
+                <Sticker tone="brand" size="sm" tilt={-2}>
                   -{DISCOUNT_PCT}% na 1ª compra
                 </Sticker>
               </div>
               <p className="type-small mt-2 text-muted">
                 antes {formatBRL(product.price)}. Ou {MAX_INSTALLMENTS}x de {formatBRL(installment(priceOff))} sem juros.
               </p>
-              <Button size="lg" className="cta-glow mt-6 w-full" onClick={handleBuy}>
+              <Button size="lg" className="mt-6 w-full" onClick={handleBuy}>
                 {CTA.escolher}
               </Button>
               <p className="type-small mt-4 flex items-center justify-center gap-1.5 text-muted">

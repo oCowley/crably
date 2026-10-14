@@ -18,8 +18,8 @@ interface Props extends Omit<ComponentProps<'span'>, 'children'> {
 }
 
 const SIZES = {
-  sm: 'h-5 px-2 text-[11px] gap-1',
-  md: 'h-6 px-2.5 text-xs gap-1.5',
+  sm: 'h-5 px-1.5 text-[11px] gap-1',
+  md: 'h-6 px-2 text-xs gap-1.5',
 }
 
 const DOT_TONE: Record<BadgeTone, DotTone> = {
@@ -32,15 +32,15 @@ const DOT_TONE: Record<BadgeTone, DotTone> = {
   neutral: 'neutral',
 }
 
-/** Pill suave (fundo 10%, borda 25%). Para destaque forte use <Sticker>. */
+/** Etiqueta quadrada com borda fina. Para destaque forte use <Sticker>. */
 export function Badge({ tone = 'neutral', size = 'md', mono, dot, icon: Icon, className, children, ...rest }: Props) {
   return (
     <span
       className={cn(
-        'inline-flex items-center rounded-full border font-medium whitespace-nowrap leading-none',
+        'inline-flex items-center rounded-sticker border font-semibold whitespace-nowrap leading-none',
         STATUS_TONE_CLASSES[tone],
         SIZES[size],
-        mono && 'font-mono uppercase tracking-label font-medium',
+        mono && 'font-mono uppercase tracking-label font-semibold',
         className
       )}
       {...rest}

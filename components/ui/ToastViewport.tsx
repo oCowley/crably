@@ -10,11 +10,11 @@ import { cn } from '@/lib/cn'
 import type { ToastItem, ToastTone } from './Toast'
 
 const ACCENT: Record<ToastTone, string> = {
-  neutral: 'border-l-border-strong',
+  neutral: 'border-l-ink',
   success: 'border-l-success',
   danger: 'border-l-danger',
   cobalt: 'border-l-cobalt-fill',
-  sun: 'border-l-sun',
+  sun: 'border-l-brand',
 }
 
 const ICON: Record<ToastTone, { icon: typeof Info; cls: string } | null> = {
@@ -22,7 +22,7 @@ const ICON: Record<ToastTone, { icon: typeof Info; cls: string } | null> = {
   success: { icon: CheckCircle2, cls: 'text-success' },
   danger: { icon: AlertCircle, cls: 'text-danger' },
   cobalt: { icon: Info, cls: 'text-cobalt' },
-  sun: { icon: Info, cls: 'text-sun-text' },
+  sun: { icon: Info, cls: 'text-brand' },
 }
 
 function ToastCard({ item, onDismiss }: { item: ToastItem; onDismiss: (id: number) => void }) {
@@ -54,15 +54,12 @@ function ToastCard({ item, onDismiss }: { item: ToastItem; onDismiss: (id: numbe
       onPointerLeave={() => setPaused(false)}
       onFocus={() => setPaused(true)}
       onBlur={() => setPaused(false)}
-      className={cn(
-        'pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-2xl glass-2 border-l-[3px] px-4 py-3 shadow-glass-2',
-        ACCENT[item.tone ?? 'neutral']
-      )}
+      className={cn('panel pointer-events-auto flex w-full max-w-sm items-start gap-3 border-l-[6px] px-4 py-3 shadow-card', ACCENT[item.tone ?? 'neutral'])}
     >
-      {Icon && <Icon size={18} className={cn('mt-0.5 shrink-0', meta?.cls)} aria-hidden="true" />}
+      {Icon && <Icon size={18} strokeWidth={2.5} className={cn('mt-0.5 shrink-0', meta?.cls)} aria-hidden="true" />}
       <div className="min-w-0 flex-1">
-        <p className="text-sm font-semibold text-foreground">{item.title}</p>
-        {item.description && <p className="type-small text-muted mt-0.5">{item.description}</p>}
+        <p className="text-sm font-bold text-foreground">{item.title}</p>
+        {item.description && <p className="type-small mt-0.5 text-muted">{item.description}</p>}
         {item.action && (
           <button
             type="button"
@@ -70,7 +67,7 @@ function ToastCard({ item, onDismiss }: { item: ToastItem; onDismiss: (id: numbe
               item.action?.onClick()
               onDismiss(item.id)
             }}
-            className="press mt-2 text-sm font-semibold text-brand-ink hover:underline"
+            className="press mt-2 text-sm font-bold text-brand-ink underline underline-offset-2"
           >
             {item.action.label}
           </button>
@@ -79,7 +76,7 @@ function ToastCard({ item, onDismiss }: { item: ToastItem; onDismiss: (id: numbe
       <button
         type="button"
         onClick={() => onDismiss(item.id)}
-        className="press -mr-1 -mt-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-muted hover:bg-foreground/5 hover:text-foreground transition-colors"
+        className="press -mr-1 -mt-1 flex h-7 w-7 shrink-0 items-center justify-center text-muted transition-colors hover:bg-ink/10 hover:text-foreground"
         aria-label="Fechar notificação"
       >
         <X size={14} aria-hidden="true" />
@@ -92,7 +89,7 @@ export default function ToastViewport({ toasts, onDismiss }: { toasts: ToastItem
   return (
     <MotionIsland>
       <div
-        className="pointer-events-none fixed inset-x-4 top-4 z-(--z-toast) flex flex-col items-center gap-2 sm:inset-x-auto sm:bottom-4 sm:right-4 sm:top-auto sm:items-end"
+        className="pointer-events-none fixed inset-x-4 top-4 z-(--z-toast) flex flex-col items-center gap-3 sm:inset-x-auto sm:bottom-4 sm:right-4 sm:top-auto sm:items-end"
         aria-live="polite"
       >
         <AnimatePresence>

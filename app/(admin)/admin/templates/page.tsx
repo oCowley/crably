@@ -107,7 +107,7 @@ export default function TemplatesPage() {
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <StatCard label="Sites cadastrados" value={products.length} tone="neutral" icon={LayoutTemplate} loading={loading} />
         <StatCard label="Total de vendas" value={totalVendas} tone="brand" loading={loading} />
-        <StatCard label="Sem vendas" value={semVendas} tone="sun" loading={loading} />
+        <StatCard label="Sem vendas" value={semVendas} tone="brand" loading={loading} />
       </div>
 
       {loading ? (
@@ -144,7 +144,7 @@ export default function TemplatesPage() {
                   href={`/products/${product.slug}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="press absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-lg glass-1 text-foreground"
+                  className="press absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-lg bar text-foreground"
                   aria-label={`Abrir ${product.name} na loja`}
                 >
                   <ExternalLink size={13} aria-hidden="true" />

@@ -1,8 +1,8 @@
-# Crably Design System v3: "Deep Space Orange: Signal"
+# Crably Design System v4: "Raw Signal"
 
-Base tech escura com grid técnico e glass em duas camadas, pontuada por **stickers neo-brutais** (bordas ink, sombra dura, cores chapadas) que marcam o que importa: preço, desconto, etapa, número. Vivo e colorido sem poluir: cada cor tem um papel, cada componente usa uma cor de acento.
+Neo-brutalismo em versão dark tech para uma software house pequena: **preto + branco + laranja**, tipografia enorme, bordas de 2px, sombras duras, raio quase zero, rótulos mono e micro-animações físicas. O que importa é um bloco com borda; o que é ação é laranja.
 
-Fonte de verdade: `app/globals.css` (tokens e utilities) e `components/ui/*`. Showcase local: `/ds` (404 em produção).
+Fonte de verdade: `app/globals.css` (tokens e utilities) e `components/ui/*`. Previews locais (404 em produção): `/ds`, `/ds/app`, `/ds/admin`. Histórico: v3 "Signal" (glass + stickers como acento) foi substituída em 2026-10-13; o spec da mudança está em `docs/superpowers/specs/2026-10-13-design-v4-brutal-tech.md`.
 
 ---
 
@@ -10,122 +10,113 @@ Fonte de verdade: `app/globals.css` (tokens e utilities) e `components/ui/*`. Sh
 
 | Papel | Token | Uso | Nunca |
 |---|---|---|---|
-| **brand** (laranja) | `--brand` `#FF570E`, `--brand-ink` (texto pequeno no light), `--on-brand` | Ação: CTAs primários, links, nav ativa, etapa atual | Como sticker informativo, como fundo de seção |
-| **cobalt** (azul) | `--cobalt`, `--cobalt-fill`, `--on-cobalt` | Tech, dados, estado ao vivo, dev, deploy, DNS, "nossa vez" no projeto | Em CTAs |
-| **sun** (amarelo) | `--sun` (fill, texto `--ink-fixed`), `--sun-text` | Dinheiro, desconto, preço, atenção, "novo", countdown, "sua vez" no projeto | Como texto sobre branco (use `--sun-text`) |
-| **success / warning / danger** | `--success` `--warning` `--danger` | Estado final, bloqueio/pagamento pendente, erro | Como decoração |
-| **ink / paper** | `--ink` (inverte por tema), `--ink-fixed`, `--paper-fixed` | Borda e sombra de sticker; texto sobre sun; mat do QR Code | Paleta crua `black`/`white` |
+| **brand** (laranja) | `--brand` `#FF570E`, `--brand-ink` (texto pequeno), `--on-brand` (preto) | Ação e destaque: CTAs, nav ativa, etapa atual, sticker de desconto, faixa do ticker, bloco final | Texto pequeno sobre papel (use `--brand-ink`) |
+| **ink / paper** | `--ink` (preto no claro, branco no escuro), `--ink-fixed`, `--paper-fixed` | Borda e sombra de tudo; bloco invertido; texto sobre laranja | Paleta crua `black`/`white` |
+| **success / warning / danger** | `--success` `--warning` `--danger` | Estado real: concluído, pagamento pendente, erro | Decoração |
+| **cobalt / sun** | `--cobalt*`, `--sun*` | Só no painel, como semântica de etapa: sun = sua vez (cliente), cobalt = nossa vez (Crably) | Qualquer coisa no site público; KPIs; ícones decorativos |
 
 Regras:
-- **Uma cor de acento por componente.** Um card com sticker sun não ganha ícone cobalt.
-- **Etapas do projeto:** sun = sua vez (cliente), cobalt = nossa vez (Crably), success = concluído, warning = bloqueado. Mapas em `lib/status-styles.ts` (`PROJECT_STAGE_TONE`, `stageTone()`).
-- Sem roxo, sem `#000`/`#fff` puros, sombras tingidas no light (`rgba(40,20,5,…)`).
-- Paleta crua do Tailwind (`green-500`, `bg-black/75`, `text-white`…) é proibida. Gate: `npm run lint:tokens`. Exceções precisam do marcador `ds-allow` na linha (overlay sobre foto, QR mat).
-
-Contraste (AA): brand sobre branco é 3.17:1, por isso `--on-brand` branco só em botões ≥ 14px semibold e `--brand-ink` para texto pequeno. Cobalt 6.4:1, sun-text 6.4:1, success 4.5:1+, danger 4.6:1 (light).
+- **Uma cor vibrante.** No site público só existem papel, tinta e laranja.
+- **Preto sobre laranja** é o par brutal: `--on-brand` é preto (6.6:1). Nunca branco sobre laranja.
+- A tinta inverte por tema: no escuro as bordas e sombras são brancas sobre preto absoluto (dark tech).
+- Paleta crua do Tailwind não compila (`@theme { --color-*: initial }`). Gate: `npm run lint:tokens`.
+- Dentro de `inverted` e `brand-block` os tokens trocam de lado; não use classes de cor fixa ali.
 
 ## 2. Superfícies
 
-| Classe | Quando | Nunca |
+Toda superfície tem **borda de 2px de tinta**. Elevação é **sombra dura deslocada**, nunca difusa. Sem glass, sem blur, sem glow.
+
+| Classe | Quando | Sombra |
 |---|---|---|
-| `.bento-card` / `<Card variant="bento">` | Card padrão de conteúdo | Empilhar cards dentro de cards |
-| `.glass-1` | Chrome leve: cápsula do header, toolbars, chips sobre imagem | Dentro de outro glass-1 |
-| `.glass-2` | Estrutural: sidebars, modais, sheets, drawers, barra do HudFrame no hero | Em cards de lista |
-| `.sticker` | Acentos (seção 3) | Chrome estrutural |
-| `.hud-frame` + `.hud-bar` / `<HudFrame>` | Janela de navegador para hero, demos e previews | Bolinhas coloridas de semáforo |
+| `.bento-card` / `<Card>` | Card padrão; levanta 2px no hover com a sombra crescendo | 4px → 6px |
+| `.panel` / `<Card variant="panel">` | Modal, sheet, drawer, toast, card de preço | 8px |
+| `.inverted` / `<Card variant="inverted">` | Tinta como fundo: suporte, garantia, blocos de destaque | 4px (tinta de fora) |
+| `.brand-block` / `<Card variant="brand">` | Laranja chapado com texto e tinta pretos: preço fixo, CTA final | 4px |
+| `.bar` | Header e toolbars: fundo sólido, 2px embaixo | nenhuma |
+| `.inset` / `<Card variant="inset">` | Bloco rebaixado | nenhuma |
+| `.hud-frame` + `.hud-bar` / `<HudFrame>` | Janela de navegador (hero, demos, previews): três quadrados, pill de endereço | 4px |
+| `.sticker` | Acentos (seção 3) | 4px (2px no `sm`) |
 
-Fallbacks automáticos: `prefers-reduced-transparency`, `@supports not (backdrop-filter)` e `prefers-contrast: more` tornam o glass sólido. `forced-colors` remove a sombra do sticker.
+Elementos técnicos (no máximo dois por região): `tech-grid` (fundo), `corner-frame` (cantoneiras, cor via `--corner-color`), `hatch` (hachura diagonal), `rule` (régua de 2px entre seções), `tech-index` (`01 / vantagens`), `eyebrow` (`// rótulo`), legendas `fig. 01`, cursor piscando (`cursor-blink`), barra de status mono no rodapé.
 
-Gotcha de build: declarar `-webkit-backdrop-filter` ANTES de `backdrop-filter`. O passe de CSS do Turbopack descarta a propriedade padrão quando ela aparece sozinha.
+## 3. Stickers
 
-## 3. Stickers (neo-brutalismo em acentos)
+`<Sticker tone size tilt icon>` ou classes `sticker sticker-{brand|ink|surface|success|danger|sun|cobalt} sticker-{sm|md|lg|xl}`.
 
-`<Sticker tone size tilt icon>` ou classes `sticker sticker-{sun|cobalt|brand|ink|surface|success|danger} sticker-{sm|md|lg|xl}`.
+- Borda 2px, raio 4px, sombra dura. Hover em link/botão: sobe 2px e a sombra cresce; `:active` afunda com sombra zero, instantâneo; volta em spring.
+- No site público: `brand` (desconto, destaque), `ink` (números, tags), `surface` (prazo, condições). `sun`/`cobalt` só no painel.
+- Densidade: no máximo **um sticker inclinado** (`tilt`) por região.
+- `Button` usa a mesma física em todas as variantes: `primary` (laranja), `secondary` (papel), `outline` (vira tinta no hover), `danger`, `ghost` (sem borda), `sticker` + `tone`.
 
-- Borda 2px `--ink`, raio 4px, sombra dura `--shadow-sticker` (4px no light, 3px no dark, porque o ink claro pesa mais).
-- Hover em `a`/`button`: sobe 2px e a sombra cresce. `:active`: afunda no offset com sombra zero, instantâneo; volta em spring.
-- Onde entra: chips de desconto e preço, números de KPI (`StatCard`), badges de etapa forte, "novo"/"express", countdown, estados vazios, botões secundários (`Button variant="sticker"`), callouts (`sticker-xl`).
-- Onde não entra: header, sidebar, modal, cards principais, tabelas.
-- Densidade: no máximo **um sticker inclinado** (`tilt-l`/`tilt-r`) por região da tela.
-
-## 4. Trava de forma (raios)
+## 4. Trava de forma
 
 | Elemento | Raio |
 |---|---|
-| Chips, pills, avatares | 9999px |
-| Stickers | 4px (`rounded-sticker`) |
-| Botões, inputs, icon tiles | 14px (`rounded-xl`) |
-| Cards, modais, popovers | 20px (`rounded-2xl`) |
-| Painéis hero/CTA, sheets | 28px (`rounded-3xl`) |
+| Cards, painéis, modais, sheets, tabelas, imagens | 0 |
+| Botões, inputs, stickers, badges, icon tiles, abas | 4px (`rounded-sticker`) |
+| Avatar, dot | 9999px |
 
-Raio interno = raio externo menos o padding, mínimo 4px.
+Os raios estão em `@theme` (não-inline), então `rounded-xl` e `rounded-2xl` resolvem para 4px e 0 em todo o app; dentro de `.demo-root` (os demos dos clientes) voltam a ser suaves.
 
 ## 5. Tipografia
 
-Geist (corpo), Space Grotesk 700 (`font-display`: títulos e wordmark), Fira Code (`font-mono`: labels, números técnicos, código).
+Geist (corpo), Space Grotesk 700 (`font-display`: manchetes, títulos, números), Fira Code (`font-mono`: rótulos, índices, código).
 
 | Utility | Tamanho | Leading | Tracking |
 |---|---|---|---|
-| `type-display` | clamp(2.75rem, 2rem + 4vw, 5.5rem) | 0.95 | -0.035em |
-| `type-h1` | clamp(2.25rem, …, 3.5rem) | 1.02 | -0.03em |
-| `type-h2` | clamp(1.75rem, …, 2.75rem) | 1.08 | -0.02em |
-| `type-h3` | 1.25rem / 600 | 1.3 | -0.01em |
-| `type-title` | 1rem / 600 | 1.4 | -0.005em |
+| `type-display` | clamp(3.25rem, 2rem + 6.5vw, 8rem) | 0.92 | -0.045em |
+| `type-h1` | clamp(2.5rem, …, 4.5rem) | 0.98 | -0.035em |
+| `type-h2` | clamp(2rem, …, 3.75rem) | 1.0 | -0.025em |
+| `type-h3` | 1.375rem display 700 | 1.2 | -0.01em |
+| `type-title` | 1rem / 700 | 1.4 | -0.005em |
 | `type-body` / `type-body-sm` | 1rem / 0.875rem | 1.6 / 1.55 | 0 |
 | `type-small` | 0.75rem | 1.5 | +0.005em |
-| `type-label` | 0.6875rem mono uppercase | 1 | +0.12em |
-| `type-kpi` | clamp(2rem, …, 3rem) display tabular | 1 | -0.03em |
+| `type-label` | 0.6875rem mono uppercase 600 | 1 | +0.12em |
+| `type-kpi` | clamp(2.25rem, …, 3.5rem) display tabular | 1 | -0.035em |
 | `type-mono` | 0.8125rem mono | 1.5 | +0.01em |
 
-Tracking negativo cresce com o tamanho; mono labels têm tracking positivo. `text-wrap: balance` em display/h1/h2, `pretty` no corpo.
+Manchete do hero de ponta a ponta, uma palavra-chave em laranja. Rótulos de navegação em mono uppercase. Números sempre `tabular-nums`.
 
 ## 6. Motion
 
 Política híbrida:
-- **CSS por padrão.** Só `transform` e `opacity`. Utilities pareadas `motion-snappy` (300ms) / `motion-smooth` (450ms) / `motion-bouncy` (500ms, overshoot 5%) / `motion-exit` (200ms), cada uma com sua curva `linear()` de spring (fallback `cubic-bezier` fora do `@supports`). Nunca misturar duração de uma com easing de outra.
-- **`motion` (motion/react) só em ilhas:** `Modal`, `Sheet`, `ToastViewport`, demos interativos, accordion de etapas, springs one-shot de sucesso, pill ativo da sidebar. Sempre `import * as m from 'motion/react-m'` dentro de `<MotionIsland>` (LazyMotion `domMax` + `strict` + `MotionConfig reducedMotion="user"`). Nunca `motion.div` (lint bloqueia). Nunca no root layout.
-- Presets em `lib/motion.ts`: `springs.snappy|smooth|bouncy|exit`, `materialize` (glass entra com opacidade + escala + blur juntos e sai pelo mesmo caminho), `fadeOnly`, `projectDismiss(offset, velocity)`.
-
-Princípios (Apple, traduzidos para a web):
-1. Feedback no pointer-down (`.press`), não no release.
-2. Spring criticamente amortecido por padrão; bounce só depois de momentum real (release de drag).
-3. Animações interrompíveis: Sheet pode ser arrastado de volta enquanto fecha.
-4. Entrada e saída pelo mesmo caminho; popovers e modais partem do gatilho (`originRef`).
-5. Reduced motion = cross-fade, nunca "sem feedback".
-
-Loops infinitos permitidos: aurora do hero, marquee do ticker, shimmer de skeleton, `Dot pulse` com estado real. Nada mais.
+- **CSS por padrão.** Só `transform` e `opacity`. Utilities pareadas `motion-snappy` (300ms) / `motion-smooth` (450ms) / `motion-bouncy` (500ms) / `motion-exit` (200ms), cada uma com sua curva `linear()` de spring. Nunca misturar duração de uma com easing de outra.
+- Micro-animações físicas: `.press` (afunda no pointer-down), levantar com sombra (`bento-card`, `sticker`, `lift`), `underline-sweep` (sublinhado que varre), `animate-stamp` (carimbo), `animate-sticker-in`, `cursor-blink`, marquee do ticker, stagger dos reveals.
+- **`motion` só em ilhas:** `Modal`, `Sheet`, `ToastViewport`, demos, accordion de etapas, springs one-shot de sucesso, bloco ativo da sidebar. Sempre `import * as m from 'motion/react-m'` dentro de `<MotionIsland>`. Nunca `motion.div`.
+- Presets em `lib/motion.ts`: `springs.*`, `materialize` (painel entra 4% maior e assenta, sem blur), `fadeOnly`, `projectDismiss`.
+- Reduced motion = cross-fade; loops permitidos: marquee, shimmer de skeleton, `Dot pulse` com estado real, cursor do hero.
 
 ## 7. Componentes (`components/ui/`)
 
 | Componente | Substitui |
 |---|---|
-| `Button` (`variant` primary/secondary/ghost/outline/danger/sticker, `size` sm..xl/icon, `tone`, `loading`, `iconLeft/Right`, `href`) | botões crus, `<Link><Button/></Link>` |
-| `Badge` (pill suave), `Sticker` (acento), `StatusBadge` (`stage`/`status`/`tone`) | `.badge*`, mapas locais de cor |
-| `Card` + `CardHeader` (`variant`, `accent`, `badge`, `spotlight`, `interactive`), `IconTile`, `Dot` | blocos `bento-card` manuais, tiles repetidos |
-| `Modal`, `Sheet`, `Toast` (`ToastProvider` + `useToast`) | 16 modais `fixed inset-0`, toasts ad-hoc |
-| `Skeleton` (+ `SkeletonTable`), `Spinner`, `EmptyState`, `PageHeader` | `animate-pulse` locais, `<h1>` manuais |
-| `StatCard`, `Tabs` (CSS, sem motion), `ProgressSteps`, `ProjectStageStrip` | KPIs locais, chips de filtro, `StatusTimeline` |
-| `Field`, `Input`, `Select`, `Textarea`, `PasswordInput` | `inputCls` locais |
-| `Table`/`THead`/`TBody`/`TR`/`TH`/`TD` + `ResponsiveList` | `<table>` manuais |
-| `Avatar`, `HudFrame`, `ThemeToggle`, `ScrollReveal` | avatares locais, barras de navegador falsas |
-| `ConfirmModal` (`tone` danger/brand, `loading`, `error`) | confirmações `fixed inset-0` |
+| `Button` (`variant` primary/secondary/outline/danger/ghost/sticker, `size` sm..xl/icon, `tone`, `loading`, `iconLeft/Right`, `href`) | botões crus, `<Link><Button/></Link>` |
+| `Badge` (quadrado), `Sticker` (acento), `StatusBadge` (`stage`/`status`/`tone`) | mapas locais de cor |
+| `Card` + `CardHeader` (`variant` bento/panel/inset/inverted/brand, `accent`, `badge`, `index`, `interactive`), `IconTile` (chapado, `sticker`), `Dot` | blocos manuais, tiles repetidos |
+| `Modal`, `Sheet`, `Toast` (`ToastProvider` + `useToast`), `ConfirmModal` | modais `fixed inset-0`, toasts ad-hoc |
+| `Skeleton` (+ `SkeletonTable`), `Spinner`, `EmptyState` (hachura + sticker), `PageHeader` (régua + h1 grande) | `animate-pulse` locais, `<h1>` manuais |
+| `StatCard` (KPI em sticker, tons brand/ink/neutral/success), `Tabs` (segmentado ou sublinhado, sem motion), `ProgressSteps`, `ProjectStageStrip` (nós quadrados) | KPIs locais, chips de filtro |
+| `Field`, `Input`, `Select`, `Textarea`, `PasswordInput` (2px, foco laranja com sombra) | `inputCls` locais |
+| `Table` (cabeçalho em tinta) + `ResponsiveList` | `<table>` manuais |
+| `Avatar` (borda de tinta), `HudFrame`, `ThemeToggle` (sticker), `ScrollReveal` | avatares locais, barras de navegador falsas |
 
-`cn()` (`lib/cn.ts`) para compor classes. `SpotlightTracker` (1 por layout) alimenta `card-spotlight`.
+`cn()` (`lib/cn.ts`) para compor classes.
 
 ### Compostos por área
 
 | Pasta | O que tem |
 |---|---|
-| `components/shell/` | `AppShell` (sidebar glass-2 recolhível, header glass-1 com breadcrumbs via `useCrumbs`, drawer mobile), `nav.customer.ts`/`nav.admin.ts`, `ShellSkeleton`/`PageSkeleton` |
+| `components/shell/` | `AppShell` (sidebar e header sólidos com 2px, item ativo em bloco laranja, drawer mobile), `nav.customer.ts`/`nav.admin.ts`, `ShellSkeleton`/`PageSkeleton` |
 | `components/projects/` | `OrderCard`, `PendingOrderRow`, `ProgressRing`, `StageFlow` (accordion motion) + `stages/*`, `StageSummary`, `DevProgress`, `DeployPreviewCard`, `DnsRecordsTable` |
 | `components/dashboard/` | `CartButton`, `CartItemCard`, `OrderSummaryCard`, `PortfolioSheet`, `ConfigurarPedidoModal`, `PixPaymentModal` |
 | `components/tickets/` | `TicketRow`, `NewTicketModal` (`mode` customer/admin), `TicketDetailModal` (`actions` para o admin) |
 | `components/admin/` | `OrderViewModal`, `OrderEditSheet`, `ProductSheet`, `DevCard`, `SlotCard`, `DevOrderCard`, `types.ts` |
-| `components/charts/` | `AreaChart` e `DistributionBars`, 100% em tokens (tema claro/escuro), com tabela oculta para leitores de tela |
+| `components/charts/` | `AreaChart` e `DistributionBars`, 100% em tokens, com tabela oculta para leitores de tela |
 | `components/product/` | `IframePreview` (site externo escalado dentro de `HudFrame`) |
-| `components/demos/` | registry dos 6 demos por tipo de site, `DemoFrame`, `DemoModal`, `CodePanel`, primitives |
+| `components/demos/` | registry dos 6 demos por tipo de site, `DemoFrame` (chrome cru, conteúdo em `demo-root`), `DemoModal`, `CodePanel`, primitives |
+| `components/sections/`, `hero/`, `catalog/`, `layout/` | Landing e casca pública |
 
-Regra de etapa (`lib/status-styles.ts`): **sun = sua vez** (briefing, agendamento, revisão, domínio), **cobalt = nossa vez** (meet confirmado, desenvolvimento, revisão paga), **success = entregue**, **warning = pagamento pendente**.
+Regra de etapa (`lib/status-styles.ts`): **sun = sua vez**, **cobalt = nossa vez**, **success = entregue**, **warning = pagamento pendente**.
 
 ### Pré-visualizações (só fora de produção)
 
@@ -137,24 +128,24 @@ Use essas páginas para QA visual (Playwright) sem depender de credenciais.
 
 ## 8. Acessibilidade
 
-- Foco visível: anel brand em `:focus-visible`. Modal/Sheet: focus trap, Escape, retorno de foco ao gatilho, `aria-modal`, `aria-labelledby`.
+- Foco visível: contorno laranja de 2px em `:focus-visible`. Modal/Sheet: focus trap, Escape, retorno de foco ao gatilho, `aria-modal`, `aria-labelledby`.
 - Toasts em `aria-live="polite"`; erro em `role="alert"`.
 - `Tabs`: `role="tablist"`, setas, Home/End. `ProjectStageStrip`: `aria-current="step"`.
 - `color-scheme` por tema (inputs nativos, scrollbars).
-- Contraste AA mínimo no corpo; ver tabela da seção 1.
+- Contraste AA no corpo; preto sobre laranja 6.6:1; `prefers-contrast: more` engrossa as bordas para 3px; `forced-colors` mantém bordas e remove sombras.
 
 ## 9. Copy
 
-pt-BR, sentence case. **Sem travessão (`—` ou `–`)**: use vírgula, ponto ou dois-pontos. Sem cadeias de `·`. Sem emoji na UI. Labels mono em caixa alta. Uma label por intenção de CTA (`lib/cta.ts`). Números com `tabular-nums`.
+pt-BR, sentence case. **Sem travessão (`—` ou `–`)**: use vírgula, ponto ou dois-pontos. Sem cadeias de `·`. Sem emoji na UI. Rótulos mono em caixa alta. Uma label por intenção de CTA (`lib/cta.ts`). Números com `tabular-nums`. Elementos técnicos (`//`, `fig. 01`, `01 / seção`) só em mono.
 
 ## 10. Faça / não faça
 
-- Faça: token em tudo; um acento por componente; glass só em superfícies flutuantes; sticker para atenção; spring crítico; feedback no press.
-- Não faça: paleta crua; `transition-all`; glass sobre glass; sticker em chrome; `motion.div`; loops decorativos; eyebrow em toda seção (máx. 1 a cada 3); 3 cards iguais em linha; UI falsa feita de divs.
+- Faça: token em tudo; borda de 2px em toda superfície; sombra dura; uma cor vibrante; manchete enorme; um ou dois elementos técnicos por região; feedback no press.
+- Não faça: paleta crua; `transition-all`; blur, glass ou glow; cantos arredondados em cards; cobalto ou amarelo fora da semântica de etapa; `motion.div`; loops decorativos; 3 cards iguais em linha (desloque um ou mude o fundo); UI falsa feita de divs.
 
 ## 11. Migração
 
-Status: **concluída** (v3 em todo o sistema: landing, catálogo, demos, auth, área do cliente e admin). `npm run lint:tokens` está em zero e a trava `@theme { --color-*: initial }` está ativa em `globals.css`: classes da paleta crua do Tailwind (`red-500`, `zinc-800`, `bg-white`...) **não compilam mais**; use os tokens. O alias `.glass` foi removido (`glass-1`/`glass-2`).
+Status: **v4 aplicada** em fundações, primitivos, shell, área do cliente, admin e site público. `npm run lint:tokens` em zero; trava `--color-*: initial` ativa.
 
 Capturas do painel (`public/images/dashboard-{dark,light}.png`, 1600x1000) vêm de `/ds/app?hero=1` a 1440x900 @2x, passadas por `node scripts/optimize-images.mjs`. Refaça as duas quando o shell ou o `OrderCard` mudarem.
 

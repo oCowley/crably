@@ -40,7 +40,7 @@ export interface SheetProps {
 }
 
 /**
- * Sheet v3: bottom sheet (mobile) ou painel lateral (desktop), glass-2, com
+ * Sheet v3: bottom sheet (mobile) ou painel lateral (desktop), panel, com
  * drag-to-dismiss que projeta o momentum (offset + velocidade). Entra e sai
  * pelo mesmo caminho; a volta após um drag sem dismiss usa springs.bouncy.
  */
@@ -117,7 +117,7 @@ function SheetInner({
       )}
     >
       <m.div
-        className="absolute inset-0 bg-overlay backdrop-blur-sm"
+        className="absolute inset-0 bg-overlay"
         variants={fadeOnly}
         initial="initial"
         animate="animate"
@@ -137,7 +137,7 @@ function SheetInner({
         exit={reduce ? { opacity: 0, transition: { duration: 0.15 } } : { ...offscreen, transition: springs.exit }}
         {...dragProps}
         className={cn(
-          'relative flex flex-col glass-2 outline-none',
+          'relative flex flex-col panel outline-none',
           resolved === 'bottom' && 'w-full max-h-[92dvh] rounded-t-3xl border-b-0',
           resolved !== 'bottom' && cn('h-full w-full', SIDE_WIDTH[size]),
           resolved === 'right' && 'rounded-l-3xl border-r-0',

@@ -17,8 +17,8 @@ interface Props {
 }
 
 /**
- * Pipeline das etapas do projeto. CSS-only: feitos = cobalt (nossa entrega),
- * atual = contorno brand, bloqueados = neutro. Reutilizado na landing e no painel.
+ * Pipeline das etapas. CSS-only: feitos = tinta (bloco cheio + check), atual =
+ * laranja, bloqueados = contorno. Nós quadrados, conectores de 2px.
  */
 export function ProjectStageStrip({
   current,
@@ -58,19 +58,15 @@ export function ProjectStageStrip({
           const done = i < currentIndex
           const isCurrent = i === currentIndex
           return (
-            <li
-              key={stage}
-              className={cn('flex items-center', i < stages.length - 1 && 'flex-1')}
-              aria-current={isCurrent ? 'step' : undefined}
-            >
+            <li key={stage} className={cn('flex items-center', i < stages.length - 1 && 'flex-1')} aria-current={isCurrent ? 'step' : undefined}>
               <div className="relative flex flex-col items-center">
                 <span
                   className={cn(
-                    'inline-flex shrink-0 items-center justify-center rounded-full font-bold tabular-nums transition-colors duration-300',
+                    'inline-flex shrink-0 items-center justify-center rounded-sticker border-2 border-ink font-mono font-bold tabular-nums transition-colors duration-300',
                     node,
-                    done && 'bg-cobalt-fill text-on-cobalt',
-                    isCurrent && 'border-2 border-brand bg-brand/10 text-brand-ink',
-                    !done && !isCurrent && 'border border-border bg-elevated text-faint'
+                    done && 'bg-ink text-background',
+                    isCurrent && 'bg-brand text-on-brand shadow-sticker-sm',
+                    !done && !isCurrent && 'bg-surface text-muted'
                   )}
                   title={PROJECT_STAGE_LABELS[stage]}
                 >
@@ -79,8 +75,8 @@ export function ProjectStageStrip({
                 {labels === 'all' && (
                   <span
                     className={cn(
-                      'absolute top-full mt-1.5 w-20 text-center text-[10px] leading-tight',
-                      isCurrent ? 'font-semibold text-foreground' : done ? 'text-secondary' : 'text-muted'
+                      'absolute top-full mt-2 w-20 text-center text-[10px] leading-tight',
+                      isCurrent ? 'font-bold text-foreground' : done ? 'text-secondary' : 'text-muted'
                     )}
                   >
                     {PROJECT_STAGE_LABELS[stage]}
@@ -88,12 +84,9 @@ export function ProjectStageStrip({
                 )}
               </div>
               {i < stages.length - 1 && (
-                <span className="relative mx-1 h-0.5 flex-1 overflow-hidden rounded-full bg-border" aria-hidden="true">
+                <span className="relative mx-1 h-0.5 flex-1 overflow-hidden bg-border-subtle" aria-hidden="true">
                   <span
-                    className={cn(
-                      'absolute inset-0 origin-left bg-cobalt-fill transition-transform duration-500 ease-spring-smooth',
-                      active && done ? 'scale-x-100' : 'scale-x-0'
-                    )}
+                    className={cn('absolute inset-0 origin-left bg-ink transition-transform duration-500 ease-spring-smooth', active && done ? 'scale-x-100' : 'scale-x-0')}
                     style={{ transitionDelay: active ? `${i * 90}ms` : '0ms' }}
                   />
                 </span>
@@ -104,8 +97,8 @@ export function ProjectStageStrip({
       </ol>
       {labels === 'all' && <div className={size === 'sm' ? 'h-7' : 'h-8'} aria-hidden="true" />}
       {labels === 'current' && (
-        <p className="mt-2 font-mono text-[11px] text-muted">
-          Etapa {currentIndex + 1} de {stages.length}: <span className="text-foreground font-medium">{PROJECT_STAGE_LABELS[current]}</span>
+        <p className="mt-2 font-mono text-[11px] uppercase tracking-label text-muted">
+          Etapa {currentIndex + 1} de {stages.length}: <span className="font-bold text-foreground">{PROJECT_STAGE_LABELS[current]}</span>
         </p>
       )}
     </div>

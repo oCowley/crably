@@ -12,14 +12,14 @@ export const springs = {
   exit: { type: 'spring', duration: 0.2, bounce: 0 },
 } as const satisfies Record<string, Transition>
 
-/** Glass "materializa": opacidade + escala + blur juntos, saída pelo mesmo caminho. */
+/** Painel "carimba": entra um pouco maior e assenta, sai pelo mesmo caminho. Sem blur. */
 export const materialize: Variants = {
-  initial: { opacity: 0, scale: 0.96, filter: 'blur(8px)' },
-  animate: { opacity: 1, scale: 1, filter: 'blur(0px)', transition: springs.smooth },
-  exit: { opacity: 0, scale: 0.96, filter: 'blur(8px)', transition: springs.exit },
+  initial: { opacity: 0, scale: 1.04, y: 8 },
+  animate: { opacity: 1, scale: 1, y: 0, transition: springs.snappy },
+  exit: { opacity: 0, scale: 0.98, y: 8, transition: springs.exit },
 }
 
-/** Fallback para prefers-reduced-motion: só cross-fade, sem transform nem blur. */
+/** Fallback para prefers-reduced-motion: só cross-fade, sem transform. */
 export const fadeOnly: Variants = {
   initial: { opacity: 0 },
   animate: { opacity: 1, transition: { duration: 0.2 } },

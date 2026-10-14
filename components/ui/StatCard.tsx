@@ -6,7 +6,7 @@ import { IconTile, type IconTileTone } from './IconTile'
 import { Skeleton } from './Skeleton'
 import { Sticker, type StickerTone } from './Sticker'
 
-type Tone = 'brand' | 'cobalt' | 'sun' | 'success' | 'neutral'
+type Tone = 'brand' | 'ink' | 'cobalt' | 'sun' | 'success' | 'neutral'
 
 const STICKER_TONE: Record<Tone, StickerTone> = {
   brand: 'brand',
@@ -14,6 +14,7 @@ const STICKER_TONE: Record<Tone, StickerTone> = {
   sun: 'sun',
   success: 'success',
   neutral: 'surface',
+  ink: 'ink',
 }
 
 const ICON_TONE: Record<Tone, IconTileTone> = {
@@ -21,7 +22,8 @@ const ICON_TONE: Record<Tone, IconTileTone> = {
   cobalt: 'cobalt',
   sun: 'sun',
   success: 'success',
-  neutral: 'neutral',
+  neutral: 'ink',
+  ink: 'ink',
 }
 
 const TEXT_TONE: Record<Tone, string> = {
@@ -30,6 +32,7 @@ const TEXT_TONE: Record<Tone, string> = {
   sun: 'text-sun-text',
   success: 'text-success',
   neutral: 'text-muted',
+  ink: 'text-foreground',
 }
 
 const brl = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 })

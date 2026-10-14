@@ -182,8 +182,8 @@ export default function PedidosPage() {
 
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <StatCard label="Total" value={orders.length} tone="neutral" loading={loading} />
-        <StatCard label="Em andamento" value={inProgress} tone="cobalt" loading={loading} />
-        <StatCard label="Aguardando dev" value={waitingDev} tone="sun" loading={loading} />
+        <StatCard label="Em andamento" value={inProgress} tone="ink" loading={loading} />
+        <StatCard label="Aguardando dev" value={waitingDev} tone="brand" loading={loading} />
         <StatCard label="Concluídos" value={done} tone="success" loading={loading} />
       </div>
 

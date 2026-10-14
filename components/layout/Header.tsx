@@ -17,8 +17,8 @@ const NAV_LINKS = [
 ]
 
 /**
- * Header público. A barra vira uma cápsula glass-1 quando a sentinela do topo
- * sai da viewport (IntersectionObserver, sem listener de scroll).
+ * Header público. Transparente no topo; ao rolar vira uma barra sólida com
+ * 2px de tinta embaixo (sentinela com IntersectionObserver, sem scroll listener).
  */
 export default function Header() {
   const [scrolled, setScrolled] = useState(false)
@@ -37,74 +37,54 @@ export default function Header() {
     <>
       <a
         href="#main"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-(--z-skip) focus:px-4 focus:py-2 focus:rounded-xl focus:bg-brand focus:text-on-brand focus:text-sm focus:font-semibold"
+        className="sticker sticker-brand sticker-md sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-(--z-skip)"
       >
         Pular para o conteúdo
       </a>
 
-      {/* Sentinela: 24px no topo do documento. Some = header colapsa em cápsula. */}
+      {/* Sentinela: 24px no topo do documento. Some = header vira barra. */}
       <div ref={sentinel} aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-6" />
 
-      <header className="fixed top-0 left-0 right-0 z-(--z-header)">
-        <div
-          className={cn(
-            'mx-auto flex items-center justify-between px-5 transition-[max-width,height,margin,border-radius,background-color,box-shadow,border-color] motion-smooth',
-            scrolled
-              ? 'max-w-5xl mt-3 h-14 rounded-full glass-1'
-              : 'max-w-7xl mt-0 h-20 rounded-none bg-transparent border border-transparent'
-          )}
-        >
-          <Link href="/" className="press flex items-center gap-2.5 shrink-0">
-            <Image
-              src="/images/icone-crably.png"
-              alt="Crably"
-              width={64}
-              height={64}
-              className={cn('rounded-xl transition-[width,height] motion-smooth', scrolled ? 'w-8 h-8' : 'w-9 h-9 lg:w-10 lg:h-10')}
-            />
-            <span
-              className={cn(
-                'font-display font-bold text-foreground tracking-tight transition-[font-size] motion-smooth',
-                scrolled ? 'text-xl' : 'text-2xl'
-              )}
-            >
-              crably
-            </span>
-          </Link>
-
-          <nav className="hidden md:flex items-center gap-1" aria-label="Navegação principal">
-            {NAV_LINKS.map(({ href, label }) => (
-              <Link
-                key={href}
-                href={href}
-                className="press rounded-full px-3.5 py-1.5 text-sm text-secondary transition-colors duration-200 hover:bg-foreground/5 hover:text-foreground"
-              >
-                {label}
-              </Link>
-            ))}
-          </nav>
-
-          <div className="hidden md:flex items-center gap-3 shrink-0">
-            <ThemeToggle />
-            <Link href="/login" className="press rounded-full px-3 py-1.5 text-sm text-secondary hover:text-foreground transition-colors">
-              Entrar
+      <header className="fixed inset-x-0 top-0 z-(--z-header)">
+        <div className={cn('transition-[background-color,border-color] motion-smooth', scrolled ? 'bar' : 'border-b-2 border-transparent bg-transparent')}>
+          <div className={cn('mx-auto flex max-w-7xl items-center justify-between px-5 transition-[height] motion-smooth', scrolled ? 'h-16' : 'h-20')}>
+            <Link href="/" className="press flex shrink-0 items-center gap-3">
+              <span className="flex h-10 w-10 items-center justify-center border-2 border-ink bg-brand shadow-sticker-sm">
+                <Image src="/images/icone-crably.png" alt="" width={48} height={48} className="h-6 w-6" />
+              </span>
+              <span className="font-display text-2xl font-bold tracking-tight text-foreground">crably</span>
             </Link>
-            <Button size="sm" href="/login?mode=register">
-              {CTA.comecar}
-            </Button>
-          </div>
 
-          <button
-            type="button"
-            onClick={() => setMenuOpen((v) => !v)}
-            className="press md:hidden relative z-(--z-nav) flex h-10 w-10 flex-col items-center justify-center gap-1.5 rounded-xl text-foreground"
-            aria-label={menuOpen ? 'Fechar menu' : 'Abrir menu'}
-            aria-expanded={menuOpen}
-            aria-controls="mobile-menu"
-          >
-            <span className={cn('block h-0.5 w-5 rounded-full bg-current transition-transform motion-snappy', menuOpen && 'translate-y-1 rotate-45')} />
-            <span className={cn('block h-0.5 w-5 rounded-full bg-current transition-transform motion-snappy', menuOpen && '-translate-y-1 -rotate-45')} />
-          </button>
+            <nav className="hidden items-center gap-7 md:flex" aria-label="Navegação principal">
+              {NAV_LINKS.map(({ href, label }) => (
+                <Link key={href} href={href} className="underline-sweep py-1 font-mono text-xs font-semibold uppercase tracking-label text-secondary transition-colors hover:text-foreground">
+                  {label}
+                </Link>
+              ))}
+            </nav>
+
+            <div className="hidden shrink-0 items-center gap-4 md:flex">
+              <ThemeToggle />
+              <Link href="/login" className="underline-sweep py-1 font-mono text-xs font-semibold uppercase tracking-label text-secondary transition-colors hover:text-foreground">
+                Entrar
+              </Link>
+              <Button size="sm" href="/login?mode=register">
+                {CTA.comecar}
+              </Button>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setMenuOpen((v) => !v)}
+              className="press relative z-(--z-nav) flex h-10 w-10 flex-col items-center justify-center gap-1.5 border-2 border-ink bg-surface text-foreground md:hidden"
+              aria-label={menuOpen ? 'Fechar menu' : 'Abrir menu'}
+              aria-expanded={menuOpen}
+              aria-controls="mobile-menu"
+            >
+              <span className={cn('block h-0.5 w-5 bg-current transition-transform motion-snappy', menuOpen && 'translate-y-1 rotate-45')} />
+              <span className={cn('block h-0.5 w-5 bg-current transition-transform motion-snappy', menuOpen && '-translate-y-1 -rotate-45')} />
+            </button>
+          </div>
         </div>
       </header>
 

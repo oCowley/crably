@@ -4,7 +4,7 @@ export interface Step {
   title: string
   desc: string
   icon: LucideIcon
-  tone: 'ink' | 'sun' | 'cobalt'
+  tone: 'ink' | 'brand' | 'surface'
 }
 
 export const STEPS: Step[] = [
@@ -18,19 +18,19 @@ export const STEPS: Step[] = [
     title: 'Finalize a contratação',
     desc: 'Veja o valor antes de contratar, aplique o desconto da primeira compra e finalize tudo com pagamento seguro.',
     icon: CreditCard,
-    tone: 'sun',
+    tone: 'brand',
   },
   {
     title: 'Envie as informações do projeto',
     desc: 'Depois da contratação, você envia os dados da empresa, textos, referências e materiais necessários para começarmos.',
     icon: Upload,
-    tone: 'ink',
+    tone: 'surface',
   },
   {
     title: 'Acompanhe e receba seu site',
     desc: 'Acompanhe o andamento pelo painel e receba seu site em até 14 dias úteis após o envio das informações.',
     icon: Monitor,
-    tone: 'cobalt',
+    tone: 'ink',
   },
 ]
 
@@ -113,16 +113,15 @@ export const COMPARISON_ROWS: ComparisonRow[] = [
 
 export interface TickerItem {
   label: string
-  short?: string
-  tone: 'sun' | 'cobalt' | 'ink'
 }
 
 export const TICKER_ITEMS: TickerItem[] = [
-  { label: '15% OFF na 1ª compra', tone: 'sun' },
-  { label: 'Entrega em até 14 dias úteis', tone: 'cobalt' },
-  { label: 'Preço fixo, sem surpresa', tone: 'ink' },
-  { label: 'Acompanhe cada etapa pelo painel', tone: 'cobalt' },
-  { label: 'Pagamento seguro via Asaas', tone: 'ink' },
+  { label: '15% OFF na 1ª compra' },
+  { label: 'Entrega em até 14 dias úteis' },
+  { label: 'Preço fixo, sem surpresa' },
+  { label: 'Acompanhe cada etapa pelo painel' },
+  { label: 'Pagamento seguro via Asaas' },
+  { label: 'Suporte pelo WhatsApp' },
 ]
 
 export interface FaqItem {

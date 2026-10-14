@@ -46,12 +46,12 @@ export function DemoModal({ open, product, onClose, onChoose }: Props) {
           <div className="flex w-full flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex flex-wrap items-center gap-2.5">
               <span className="font-display text-xl font-bold tabular-nums text-foreground">{formatBRL(discounted(product.price))}</span>
-              <Sticker tone="sun" size="sm">
+              <Sticker tone="brand" size="sm">
                 -{DISCOUNT_PCT}% na 1ª compra
               </Sticker>
               <span className="text-xs text-muted">antes {formatBRL(product.price)}</span>
             </div>
-            <Button size="lg" className="cta-glow" onClick={() => onChoose(product)}>
+            <Button size="lg" className="" onClick={() => onChoose(product)}>
               {CTA.escolher}
             </Button>
           </div>
