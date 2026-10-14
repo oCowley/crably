@@ -1,6 +1,6 @@
 'use client'
 
-import Image from 'next/image'
+import { BrandMark } from '@/components/ui/BrandMark'
 import Link from 'next/link'
 import { PanelLeftClose, PanelLeftOpen } from 'lucide-react'
 import ThemeToggle from '@/components/ui/ThemeToggle'
@@ -27,9 +27,7 @@ export function Sidebar({ config, collapsed, onToggle }: Props) {
     >
       <div className={cn('flex h-16 shrink-0 items-center gap-3 border-b-2 border-ink px-4', collapsed && 'justify-center px-0')}>
         <Link href="/" className="press flex items-center gap-2.5" aria-label="Crably, página inicial">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center border-2 border-ink bg-brand shadow-sticker-sm">
-            <Image src="/images/icone-crably.png" alt="" width={22} height={22} />
-          </span>
+          <BrandMark size="md" />
           {!collapsed && (
             <span className="min-w-0 leading-none">
               <span className="block font-display text-lg font-bold tracking-tight text-foreground">crably</span>

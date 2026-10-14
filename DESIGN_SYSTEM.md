@@ -99,6 +99,7 @@ Política híbrida:
 | `Field`, `Input`, `Select`, `Textarea`, `PasswordInput` (2px, foco laranja com sombra) | `inputCls` locais |
 | `Table` (cabeçalho em tinta) + `ResponsiveList` | `<table>` manuais |
 | `Avatar` (borda de tinta), `HudFrame`, `ThemeToggle` (sticker), `ScrollReveal` | avatares locais, barras de navegador falsas |
+| `BrandMark` (caranguejo laranja sobre bloco de tinta fixo, sombra laranja; `sm`/`md`/`lg`/`xl`) | logo solto. O ícone é laranja: nunca sobre `bg-brand` |
 
 `cn()` (`lib/cn.ts`) para compor classes.
 

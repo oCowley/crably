@@ -1,7 +1,7 @@
 'use client'
 
 import { useMemo, useState } from 'react'
-import Image from 'next/image'
+import { BrandMark } from '@/components/ui/BrandMark'
 import { signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail } from 'firebase/auth'
 import { CheckCircle2 } from 'lucide-react'
 import { auth } from '@/lib/firebase'
@@ -115,7 +115,7 @@ export default function AuthForm({ initialMode = 'login', subtitle, onSuccess }:
   return (
     <div key={mode} className="animate-fade-up">
       <div className="mb-8 text-center">
-        <Image src="/images/icone-crably.png" alt="Crably" width={40} height={40} className="mx-auto mb-4 h-10 w-10 rounded-xl shadow-glow-sm" />
+        <BrandMark size="lg" className="mx-auto mb-4" />
         <h1 className="type-h3 text-foreground">{TITLES[mode]}</h1>
         <p className="type-body-sm mt-1.5 text-secondary">{subtitle ?? SUBTITLES[mode]}</p>
       </div>

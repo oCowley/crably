@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import Image from 'next/image'
+import { BrandMark } from '@/components/ui/BrandMark'
 import { useEffect, useRef, useState } from 'react'
 import { Button } from '@/components/ui/Button'
 import ThemeToggle from '@/components/ui/ThemeToggle'
@@ -49,9 +49,7 @@ export default function Header() {
         <div className={cn('transition-[background-color,border-color] motion-smooth', scrolled ? 'bar' : 'border-b-2 border-transparent bg-transparent')}>
           <div className={cn('mx-auto flex max-w-7xl items-center justify-between px-5 transition-[height] motion-smooth', scrolled ? 'h-16' : 'h-20')}>
             <Link href="/" className="press flex shrink-0 items-center gap-3">
-              <span className="flex h-10 w-10 items-center justify-center border-2 border-ink bg-brand shadow-sticker-sm">
-                <Image src="/images/icone-crably.png" alt="" width={48} height={48} className="h-6 w-6" />
-              </span>
+              <BrandMark size="lg" />
               <span className="font-display text-2xl font-bold tracking-tight text-foreground">crably</span>
             </Link>
 

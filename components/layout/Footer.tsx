@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import Image from 'next/image'
+import { BrandMark } from '@/components/ui/BrandMark'
 import { Mail, Phone } from 'lucide-react'
 import { WHATSAPP_DISPLAY, WHATSAPP_URL } from '@/lib/constants'
 
@@ -50,9 +50,7 @@ export default function Footer() {
         <div className="grid grid-cols-1 gap-12 pb-14 lg:grid-cols-[1.1fr_2fr]">
           <div className="flex flex-col gap-5">
             <div className="flex items-center gap-3">
-              <span className="flex h-12 w-12 items-center justify-center border-2 border-ink bg-brand shadow-sticker-sm">
-                <Image src="/images/icone-crably.png" alt="" width={64} height={64} className="h-7 w-7" />
-              </span>
+              <BrandMark size="xl" />
               <span className="font-display text-3xl font-bold tracking-tight text-foreground">crably</span>
             </div>
             <p className="type-body-sm max-w-[260px] text-secondary">Sites profissionais com preço fixo e prazo definido. Uma software house pequena, direta e sem orçamento surpresa.</p>

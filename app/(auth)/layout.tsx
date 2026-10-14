@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import Image from 'next/image'
+import { BrandMark } from '@/components/ui/BrandMark'
 import { Check, Clock, Sparkles } from 'lucide-react'
 import { HudFrame } from '@/components/ui/HudFrame'
 import { Sticker } from '@/components/ui/Sticker'
@@ -17,9 +18,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
           <div className="pointer-events-none absolute inset-0 tech-grid" aria-hidden="true" />
 
           <Link href="/" className="press relative z-(--z-raised) flex w-fit items-center gap-3">
-            <span className="flex h-10 w-10 items-center justify-center border-2 border-ink bg-brand shadow-sticker-sm">
-              <Image src="/images/icone-crably.png" alt="" width={40} height={40} className="h-6 w-6" />
-            </span>
+            <BrandMark size="lg" />
             <span className="font-display text-2xl font-bold tracking-tight text-foreground">crably</span>
           </Link>
 
@@ -56,9 +55,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         <div className="flex min-h-screen flex-col">
           <header className="flex h-16 items-center justify-between border-b-2 border-ink px-6 lg:border-0">
             <Link href="/" className="press flex items-center gap-2.5 lg:invisible">
-              <span className="flex h-8 w-8 items-center justify-center border-2 border-ink bg-brand">
-                <Image src="/images/icone-crably.png" alt="" width={32} height={32} className="h-5 w-5" />
-              </span>
+              <BrandMark size="sm" />
               <span className="font-display text-lg font-bold tracking-tight text-foreground">crably</span>
             </Link>
             <ThemeToggle />

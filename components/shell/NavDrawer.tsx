@@ -1,6 +1,6 @@
 'use client'
 
-import Image from 'next/image'
+import { BrandMark } from '@/components/ui/BrandMark'
 import { Sheet } from '@/components/ui/Sheet'
 import ThemeToggle from '@/components/ui/ThemeToggle'
 import { SidebarNav } from './SidebarNav'
@@ -18,8 +18,8 @@ export function NavDrawer({ config, open, onClose }: Props) {
   return (
     <Sheet open={open} onClose={onClose} side="left" size="sm" flush panelClassName="max-w-[18rem]">
       <div className="flex h-full flex-col">
-        <div className="flex h-16 shrink-0 items-center gap-2.5 border-b border-border px-4">
-          <Image src="/images/icone-crably.png" alt="" width={28} height={28} className="rounded-lg" />
+        <div className="flex h-16 shrink-0 items-center gap-2.5 border-b-2 border-ink px-4">
+          <BrandMark size="sm" />
           <span className="font-display text-base font-bold tracking-tight text-foreground">crably</span>
           {config.brandSub && <span className="type-label text-muted">{config.brandSub}</span>}
           <span className="ml-auto">
