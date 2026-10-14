@@ -2,13 +2,24 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { doc, getDoc, setDoc, serverTimestamp } from 'firebase/firestore'
+import { doc, getDoc, serverTimestamp, setDoc } from 'firebase/firestore'
 import { sendPasswordResetEmail, updateProfile } from 'firebase/auth'
-import { ref as storageRef, uploadBytes, getDownloadURL } from 'firebase/storage'
-import { Camera, Loader2 } from 'lucide-react'
-import { db, auth, storage } from '@/lib/firebase'
+import { getDownloadURL, ref as storageRef, uploadBytes } from 'firebase/storage'
+import { Camera, KeyRound, LogOut, Save, ShieldCheck, UserRound } from 'lucide-react'
+import { auth, db, storage } from '@/lib/firebase'
 import { useAuth } from '@/contexts/AuthContext'
+import { Avatar } from '@/components/ui/Avatar'
+import { Badge } from '@/components/ui/Badge'
+import { Button } from '@/components/ui/Button'
+import { Card, CardHeader } from '@/components/ui/Card'
+import { Field } from '@/components/ui/Field'
+import { Input } from '@/components/ui/Input'
+import { PageHeader } from '@/components/ui/PageHeader'
+import { Skeleton } from '@/components/ui/Skeleton'
+import { Spinner } from '@/components/ui/Spinner'
+import { useToast } from '@/components/ui/Toast'
 import { maskDocument, maskPhone } from '@/lib/masks'
+import { cn } from '@/lib/cn'
 
 interface FormData {
   cpf: string
@@ -16,32 +27,18 @@ interface FormData {
   birthDate: string
 }
 
-function Label({ children, required }: { children: React.ReactNode; required?: boolean }) {
-  return (
-    <label className="block text-xs font-medium text-muted mb-1.5 uppercase tracking-wide">
-      {children}
-      {required && <span className="ml-1 text-brand normal-case tracking-normal">*</span>}
-    </label>
-  )
-}
-
-const inputBase =
-  'w-full h-9 px-3 rounded-lg bg-elevated border border-border-strong text-foreground placeholder:text-faint text-sm focus:outline-none focus:border-brand/50 transition-colors'
-
-const inputDisabled =
-  'w-full h-9 px-3 rounded-lg bg-surface border border-border text-faint text-sm cursor-not-allowed select-none'
-
 export default function ConfiguracoesPage() {
   const { user, profile, logout, refreshUser } = useAuth()
   const router = useRouter()
+  const { toast } = useToast()
 
   const [form, setForm] = useState<FormData>({ cpf: '', phone: '', birthDate: '' })
   const [saving, setSaving] = useState(false)
-  const [saveSuccess, setSaveSuccess] = useState(false)
   const [passwordSent, setPasswordSent] = useState(false)
   const [loadingData, setLoadingData] = useState(true)
   const [uploadingPhoto, setUploadingPhoto] = useState(false)
   const [localPhotoUrl, setLocalPhotoUrl] = useState<string | null>(null)
+  const [loggingOut, setLoggingOut] = useState(false)
   const photoInputRef = useRef<HTMLInputElement>(null)
 
   const uid = user?.uid
@@ -86,8 +83,9 @@ export default function ConfiguracoesPage() {
         },
         { merge: true }
       )
-      setSaveSuccess(true)
-      setTimeout(() => setSaveSuccess(false), 3000)
+      toast({ tone: 'success', title: 'Dados salvos' })
+    } catch {
+      toast({ tone: 'danger', title: 'Não foi possível salvar', description: 'Tente novamente em instantes.' })
     } finally {
       setSaving(false)
     }
@@ -95,9 +93,14 @@ export default function ConfiguracoesPage() {
 
   async function handlePasswordReset() {
     if (!user?.email) return
-    await sendPasswordResetEmail(auth, user.email)
-    setPasswordSent(true)
-    setTimeout(() => setPasswordSent(false), 5000)
+    try {
+      await sendPasswordResetEmail(auth, user.email)
+      setPasswordSent(true)
+      toast({ tone: 'success', title: 'E-mail enviado', description: `Link de redefinição enviado para ${user.email}.` })
+      setTimeout(() => setPasswordSent(false), 5000)
+    } catch {
+      toast({ tone: 'danger', title: 'Não foi possível enviar o e-mail' })
+    }
   }
 
   async function handlePhotoChange(e: React.ChangeEvent<HTMLInputElement>) {
@@ -116,223 +119,162 @@ export default function ConfiguracoesPage() {
       await updateProfile(user, { photoURL: url })
       await setDoc(doc(db, 'users', user.uid), { photoURL: url }, { merge: true })
       await refreshUser()
+      toast({ tone: 'success', title: 'Foto atualizada' })
     } catch {
       setLocalPhotoUrl(null)
+      toast({ tone: 'danger', title: 'Não foi possível enviar a foto' })
     } finally {
       setUploadingPhoto(false)
     }
   }
 
   async function handleLogout() {
+    setLoggingOut(true)
     await logout()
     router.push('/')
   }
 
-  const initials = profile?.name
-    ? profile.name.split(' ').map((n) => n[0]).slice(0, 2).join('').toUpperCase()
-    : '?'
-
   if (loadingData) {
     return (
-      <div>
-        <div className="h-7 w-36 bg-elevated rounded-lg animate-pulse mb-6" />
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 mb-5">
-          <div className="h-72 bg-surface rounded-2xl border border-border animate-pulse" />
-          <div className="h-72 bg-surface rounded-2xl border border-border animate-pulse" />
+      <div className="space-y-8" aria-busy="true">
+        <div className="space-y-2">
+          <Skeleton className="h-8 w-44" />
+          <Skeleton variant="text" className="w-64" />
         </div>
-        <div className="h-20 bg-surface rounded-2xl border border-border animate-pulse" />
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+          <Skeleton className="h-80 rounded-2xl" />
+          <Skeleton className="h-80 rounded-2xl" />
+        </div>
+        <Skeleton className="h-20 rounded-2xl" />
       </div>
     )
   }
 
+  const providerId = user?.providerData?.[0]?.providerId
+  const createdAt = user?.metadata?.creationTime ? new Date(user.metadata.creationTime).toLocaleDateString('pt-BR') : null
+
   return (
-    <div>
-      <div className="mb-6">
-        <h1 className="text-2xl font-bold text-foreground">Configurações</h1>
-        <p className="text-secondary mt-1 text-sm">Gerencie seus dados e preferências</p>
-      </div>
+    <div className="space-y-8">
+      <PageHeader title="Configurações" description="Gerencie seus dados e preferências." />
 
-      {/* Linha 1 — Dados pessoais + Segurança lado a lado */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 mb-5">
-
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         {/* Dados pessoais */}
-        <section className="p-5 bg-surface rounded-2xl border border-border flex flex-col">
-          <h2 className="text-xs font-semibold text-muted uppercase tracking-wide mb-4">
-            Dados pessoais
-          </h2>
+        <Card as="section" padding="none" className="flex flex-col p-5" aria-labelledby="dados-title">
+          <CardHeader icon={UserRound} title={<span id="dados-title">Dados pessoais</span>} description="Usados na emissão do pagamento." />
 
-          <div className="flex items-center gap-4 mb-5 pb-5 border-b border-border">
-            <input
-              ref={photoInputRef}
-              type="file"
-              accept="image/*"
-              className="hidden"
-              onChange={handlePhotoChange}
-            />
+          <div className="mt-5 flex items-center gap-4 border-b border-border pb-5">
+            <input ref={photoInputRef} type="file" accept="image/*" className="hidden" onChange={handlePhotoChange} />
             <button
               type="button"
               onClick={() => photoInputRef.current?.click()}
               disabled={uploadingPhoto}
-              className="relative group shrink-0 w-14 h-14 rounded-full focus:outline-none"
+              className="group press relative shrink-0 rounded-full outline-none focus-visible:ring-2 focus-visible:ring-brand/60"
+              aria-label={uploadingPhoto ? 'Enviando foto' : 'Trocar foto de perfil'}
             >
-              <div className="w-14 h-14 rounded-full bg-brand/10 border-2 border-dashed border-brand/30 flex items-center justify-center overflow-hidden">
-                {localPhotoUrl || user?.photoURL ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={localPhotoUrl ?? user!.photoURL!}
-                    alt=""
-                    className="w-full h-full object-cover"
-                  />
-                ) : (
-                  <span className="text-lg font-bold text-brand/60">{initials}</span>
+              <Avatar name={profile?.name ?? '?'} src={localPhotoUrl ?? user?.photoURL} size="lg" />
+              <span
+                className={cn(
+                  'absolute inset-0 flex items-center justify-center rounded-full bg-ink-fixed/60 text-paper-fixed transition-opacity',
+                  uploadingPhoto ? 'opacity-100' : 'opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100'
                 )}
-              </div>
-              <div className="absolute inset-0 rounded-full bg-black/60 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                {uploadingPhoto
-                  ? <Loader2 size={15} className="text-white animate-spin" />
-                  : <Camera size={15} className="text-white" />
-                }
-              </div>
+                aria-hidden="true"
+              >
+                {uploadingPhoto ? <Spinner size="sm" /> : <Camera size={16} />}
+              </span>
             </button>
             <div className="min-w-0">
-              <p className="text-sm font-medium text-foreground truncate">{profile?.name}</p>
-              <p className="text-xs text-muted mt-0.5 truncate">{user?.email}</p>
-              <p className="text-xs text-faint mt-1.5">
-                {uploadingPhoto ? 'Enviando foto...' : 'Clique no avatar para trocar a foto'}
-              </p>
+              <p className="truncate text-sm font-semibold text-foreground">{profile?.name}</p>
+              <p className="type-small mt-0.5 truncate text-muted">{user?.email}</p>
+              <p className="type-small mt-1.5 text-muted">{uploadingPhoto ? 'Enviando foto…' : 'Clique no avatar para trocar a foto'}</p>
             </div>
           </div>
 
-          <form onSubmit={handleSave} className="space-y-3 flex-1 flex flex-col">
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <Label>Nome</Label>
-                <input disabled value={profile?.name ?? ''} className={inputDisabled} />
-              </div>
-              <div>
-                <Label>Email</Label>
-                <input disabled value={user?.email ?? ''} className={inputDisabled} />
-              </div>
+          <form onSubmit={handleSave} className="mt-5 flex flex-1 flex-col gap-4">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <Field label="Nome">
+                <Input disabled value={profile?.name ?? ''} />
+              </Field>
+              <Field label="E-mail">
+                <Input disabled value={user?.email ?? ''} />
+              </Field>
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <Label required>CPF ou CNPJ</Label>
-                <input
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <Field label="CPF ou CNPJ" required>
+                <Input
                   required
                   value={form.cpf}
                   onChange={(e) => setForm((p) => ({ ...p, cpf: maskDocument(e.target.value) }))}
                   placeholder="000.000.000-00"
                   inputMode="numeric"
-                  className={inputBase}
+                  mono
                 />
-              </div>
-              <div>
-                <Label required>Nascimento</Label>
-                <input
-                  required
-                  type="date"
-                  value={form.birthDate}
-                  onChange={(e) => setForm((p) => ({ ...p, birthDate: e.target.value }))}
-                  className={`${inputBase} [color-scheme:dark]`}
-                />
-              </div>
+              </Field>
+              <Field label="Nascimento" required>
+                <Input required type="date" value={form.birthDate} onChange={(e) => setForm((p) => ({ ...p, birthDate: e.target.value }))} />
+              </Field>
             </div>
 
-            <div>
-              <Label>Telefone</Label>
-              <input
-                value={form.phone}
-                onChange={(e) => setForm((p) => ({ ...p, phone: maskPhone(e.target.value) }))}
-                placeholder="(11) 99999-9999"
-                inputMode="numeric"
-                className={inputBase}
-              />
-            </div>
+            <Field label="Telefone">
+              <Input value={form.phone} onChange={(e) => setForm((p) => ({ ...p, phone: maskPhone(e.target.value) }))} placeholder="(11) 99999-9999" inputMode="numeric" />
+            </Field>
 
-            <div className="flex items-center gap-3 pt-2 mt-auto">
-              <button
-                type="submit"
-                disabled={saving}
-                className="h-9 px-5 rounded-xl bg-brand hover:bg-brand-hover text-white text-sm font-semibold transition-colors disabled:opacity-60"
-              >
-                {saving ? 'Salvando...' : 'Salvar alterações'}
-              </button>
-              {saveSuccess && (
-                <span className="text-sm text-green-400">Salvo com sucesso!</span>
-              )}
+            <div className="mt-auto pt-2">
+              <Button type="submit" loading={saving} iconLeft={Save}>
+                Salvar alterações
+              </Button>
             </div>
           </form>
-        </section>
+        </Card>
 
         {/* Segurança */}
-        <section className="p-5 bg-surface rounded-2xl border border-border flex flex-col">
-          <h2 className="text-xs font-semibold text-muted uppercase tracking-wide mb-4">
-            Segurança
-          </h2>
+        <Card as="section" padding="none" className="flex flex-col p-5" aria-labelledby="seguranca-title">
+          <CardHeader icon={ShieldCheck} iconTone="cobalt" title={<span id="seguranca-title">Segurança</span>} description="Acesso e identidade da conta." />
 
-          <div className="flex-1 flex flex-col justify-between gap-6">
-            <div className="space-y-4">
-              <div className="p-4 rounded-xl bg-surface border border-border">
-                <p className="text-sm font-medium text-foreground mb-1">Redefinir senha</p>
-                <p className="text-xs text-muted leading-relaxed">
-                  Enviaremos um link de redefinição para{' '}
-                  <span className="text-secondary">{user?.email}</span>.
-                </p>
-                <button
-                  onClick={handlePasswordReset}
-                  disabled={passwordSent}
-                  className="mt-3 h-9 px-4 rounded-xl bg-elevated hover:bg-elevated border border-border-strong text-foreground text-sm font-semibold transition-colors disabled:opacity-60"
-                >
-                  {passwordSent ? '✓ Email enviado' : 'Enviar link'}
-                </button>
-              </div>
+          <div className="mt-5 space-y-3">
+            <div className="rounded-xl border border-border bg-elevated p-4">
+              <p className="text-sm font-semibold text-foreground">Redefinir senha</p>
+              <p className="type-small mt-1 leading-relaxed text-muted">
+                Enviamos um link de redefinição para <span className="text-secondary">{user?.email}</span>.
+              </p>
+              <Button variant="secondary" size="sm" className="mt-3" onClick={handlePasswordReset} disabled={passwordSent} iconLeft={KeyRound}>
+                {passwordSent ? 'E-mail enviado' : 'Enviar link'}
+              </Button>
+            </div>
 
-              <div className="p-4 rounded-xl bg-surface border border-border">
-                <p className="text-sm font-medium text-foreground mb-1">Autenticação</p>
-                <p className="text-xs text-muted leading-relaxed">
-                  Login via provedor{' '}
-                  <span className="text-secondary font-medium">
-                    {user?.providerData?.[0]?.providerId === 'google.com' ? 'Google' : 'Email/senha'}
-                  </span>.
-                </p>
+            <div className="flex items-center justify-between gap-3 rounded-xl border border-border bg-elevated p-4">
+              <div>
+                <p className="text-sm font-semibold text-foreground">Autenticação</p>
+                <p className="type-small mt-1 text-muted">Como você entra na sua conta.</p>
               </div>
+              <Badge tone="cobalt" size="sm">
+                {providerId === 'google.com' ? 'Google' : 'E-mail e senha'}
+              </Badge>
+            </div>
 
-              <div className="p-4 rounded-xl bg-surface border border-border">
-                <p className="text-sm font-medium text-foreground mb-1">Última atividade</p>
-                <p className="text-xs text-muted">
-                  Conta criada em{' '}
-                  <span className="text-secondary">
-                    {user?.metadata?.creationTime
-                      ? new Date(user.metadata.creationTime).toLocaleDateString('pt-BR')
-                      : '—'}
-                  </span>
-                </p>
+            <div className="flex items-center justify-between gap-3 rounded-xl border border-border bg-elevated p-4">
+              <div>
+                <p className="text-sm font-semibold text-foreground">Conta criada em</p>
+                <p className="type-small mt-1 text-muted">Data do seu cadastro na Crably.</p>
               </div>
+              <span className="font-mono text-sm text-secondary">{createdAt ?? 'Indisponível'}</span>
             </div>
           </div>
-        </section>
+        </Card>
       </div>
 
-      {/* Linha 2 — Sessão esticada full width */}
-      <section className="p-5 bg-surface rounded-2xl border border-red-500/10">
-        <div className="flex items-center justify-between gap-6 flex-wrap">
-          <div>
-            <h2 className="text-xs font-semibold text-muted uppercase tracking-wide mb-1">
-              Sessão
-            </h2>
-            <p className="text-xs text-faint leading-relaxed">
-              Encerra sua sessão atual e retorna à página inicial.
-            </p>
-          </div>
-          <button
-            onClick={handleLogout}
-            className="shrink-0 h-9 px-5 rounded-xl bg-red-500/10 hover:bg-red-500/20 border border-red-500/20 text-red-400 text-sm font-semibold transition-colors"
-          >
-            Sair da conta
-          </button>
+      {/* Sessão */}
+      <Card as="section" padding="none" className="flex flex-wrap items-center justify-between gap-4 p-5" aria-labelledby="sessao-title">
+        <div>
+          <p id="sessao-title" className="text-sm font-semibold text-foreground">
+            Sessão
+          </p>
+          <p className="type-small mt-1 text-muted">Encerra sua sessão atual e volta para a página inicial.</p>
         </div>
-      </section>
+        <Button variant="danger" onClick={handleLogout} loading={loggingOut} iconLeft={LogOut}>
+          Sair da conta
+        </Button>
+      </Card>
     </div>
   )
 }

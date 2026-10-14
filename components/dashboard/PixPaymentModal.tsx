@@ -1,11 +1,21 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { X, Copy, Check, QrCode } from 'lucide-react'
+import * as m from 'motion/react-m'
+import { useReducedMotion } from 'motion/react'
+import { Check, Copy } from 'lucide-react'
+import { Button } from '@/components/ui/Button'
+import { Dot } from '@/components/ui/Dot'
+import { IconTile } from '@/components/ui/IconTile'
+import { Input } from '@/components/ui/Input'
+import { Modal } from '@/components/ui/Modal'
+import { useToast } from '@/components/ui/Toast'
 
-interface PixPaymentModalProps {
+interface Props {
+  open: boolean
   paymentId: string
-  qrCodeImage: string // PNG em base64 (sem o prefixo data:)
+  /** PNG em base64 (sem o prefixo data:). */
+  qrCodeImage: string
   copiaECola: string
   onClose: () => void
   onPaid: () => void
@@ -13,25 +23,21 @@ interface PixPaymentModalProps {
 
 const POLL_INTERVAL_MS = 4000
 
-export default function PixPaymentModal({
-  paymentId,
-  qrCodeImage,
-  copiaECola,
-  onClose,
-  onPaid,
-}: PixPaymentModalProps) {
+/** PIX transparente: QR Code no nosso site, confirmação por polling no Asaas. */
+export default function PixPaymentModal({ open, paymentId, qrCodeImage, copiaECola, onClose, onPaid }: Props) {
   const [copied, setCopied] = useState(false)
   const [paid, setPaid] = useState(false)
+  const reduce = useReducedMotion()
+  const { toast } = useToast()
   const onPaidRef = useRef(onPaid)
-  onPaidRef.current = onPaid
 
   useEffect(() => {
-    document.body.style.overflow = 'hidden'
-    return () => { document.body.style.overflow = '' }
-  }, [])
+    onPaidRef.current = onPaid
+  }, [onPaid])
 
-  // Verifica o pagamento no Asaas até confirmar
+  // Verifica o pagamento no Asaas até confirmar (só enquanto o modal está aberto)
   useEffect(() => {
+    if (!open) return
     let active = true
 
     const interval = setInterval(async () => {
@@ -56,103 +62,51 @@ export default function PixPaymentModal({
       active = false
       clearInterval(interval)
     }
-  }, [paymentId])
+  }, [open, paymentId])
 
   async function copyCode() {
     try {
       await navigator.clipboard.writeText(copiaECola)
       setCopied(true)
+      toast({ tone: 'success', title: 'Código copiado', description: 'Cole no app do seu banco para pagar.' })
       setTimeout(() => setCopied(false), 2000)
     } catch {
-      // clipboard bloqueado: usuário pode selecionar o texto manualmente
+      // clipboard bloqueado: o usuário pode selecionar o texto manualmente
     }
   }
 
   return (
-    <div className="fixed inset-0 z-[70] flex items-center justify-center p-4">
-      <div className="absolute inset-0 bg-overlay backdrop-blur-sm" onClick={paid ? undefined : onClose} />
-
-      <div className="relative w-full max-w-sm bg-inset border border-border-strong rounded-2xl shadow-2xl overflow-hidden">
-        {/* header */}
-        <div className="flex items-center justify-between px-5 py-4 border-b border-border">
-          <div className="flex items-center gap-2">
-            <QrCode size={15} className="text-brand" />
-            <p className="text-sm font-semibold text-foreground">Pagar com PIX</p>
-          </div>
-          {!paid && (
-            <button
-              onClick={onClose}
-              className="p-1.5 rounded-lg text-muted hover:text-foreground hover:bg-elevated transition-colors"
-            >
-              <X size={16} />
-            </button>
-          )}
+    <Modal open={open} onClose={onClose} size="sm" dismissible={!paid} title="Pagar com PIX" description={paid ? undefined : 'Confirmação automática em segundos'}>
+      {paid ? (
+        <div className="flex flex-col items-center py-8 text-center" role="status">
+          <m.div initial={reduce ? false : { scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: 'spring', stiffness: 420, damping: 26 }}>
+            <IconTile icon={Check} tone="success" size="xl" sticker />
+          </m.div>
+          <p className="mt-5 font-display text-lg font-bold text-foreground">Pagamento confirmado</p>
+          <p className="type-body-sm mt-1 text-secondary">Redirecionando para seus projetos…</p>
         </div>
-
-        {paid ? (
-          /* pago */
-          <div className="flex flex-col items-center px-6 py-12 text-center">
-            <div className="w-14 h-14 rounded-full bg-green-500/15 border border-green-500/30 flex items-center justify-center mb-4">
-              <Check size={26} className="text-green-400" />
-            </div>
-            <p className="text-base font-bold text-foreground">Pagamento confirmado!</p>
-            <p className="text-sm text-secondary mt-1">Redirecionando para seus projetos…</p>
+      ) : (
+        <div className="space-y-4">
+          <div className="mx-auto w-fit rounded-2xl bg-paper-fixed p-3">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={`data:image/png;base64,${qrCodeImage}`} alt="QR Code PIX" width={208} height={208} className="h-52 w-52" />
           </div>
-        ) : (
-          /* aguardando */
-          <div className="p-5">
-            {/* QR Code */}
-            <div className="flex justify-center">
-              <div className="p-3 bg-white rounded-xl">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={`data:image/png;base64,${qrCodeImage}`}
-                  alt="QR Code PIX"
-                  width={208}
-                  height={208}
-                  className="w-52 h-52"
-                />
-              </div>
-            </div>
 
-            <p className="text-xs text-secondary text-center mt-4 leading-relaxed">
-              Abra o app do seu banco, escaneie o QR Code
-              <br />
-              ou use o copia-e-cola abaixo.
-            </p>
+          <p className="type-small text-center text-secondary">Abra o app do seu banco, escaneie o QR Code ou use o copia e cola.</p>
 
-            {/* copia e cola */}
-            <div className="flex gap-2 mt-4">
-              <input
-                readOnly
-                value={copiaECola}
-                onFocus={(e) => e.target.select()}
-                className="flex-1 h-9 px-3 rounded-xl bg-elevated border border-border text-secondary text-[11px] font-mono truncate focus:outline-none focus:border-brand/50"
-              />
-              <button
-                onClick={copyCode}
-                className={[
-                  'h-9 px-3.5 rounded-xl text-xs font-semibold transition-colors shrink-0 inline-flex items-center gap-1.5',
-                  copied
-                    ? 'bg-green-500/15 text-green-400 border border-green-500/30'
-                    : 'bg-brand hover:bg-brand-hover text-white',
-                ].join(' ')}
-              >
-                {copied ? <Check size={13} /> : <Copy size={13} />}
-                {copied ? 'Copiado' : 'Copiar'}
-              </button>
-            </div>
-
-            {/* status */}
-            <div className="flex items-center justify-center gap-2 mt-5 pb-1">
-              <span className="w-2 h-2 rounded-full bg-brand animate-pulse" />
-              <p className="text-xs text-muted">
-                Aguardando pagamento — confirmação automática
-              </p>
-            </div>
+          <div className="flex gap-2">
+            <Input readOnly value={copiaECola} onFocus={(e) => e.currentTarget.select()} size="sm" mono aria-label="Código PIX copia e cola" wrapperClassName="min-w-0 flex-1" />
+            <Button size="sm" variant={copied ? 'secondary' : 'primary'} iconLeft={copied ? Check : Copy} onClick={copyCode} className="shrink-0">
+              {copied ? 'Copiado' : 'Copiar'}
+            </Button>
           </div>
-        )}
-      </div>
-    </div>
+
+          <div className="flex items-center justify-center gap-2 pb-1">
+            <Dot tone="brand" pulse size={8} />
+            <p className="type-small text-muted">Aguardando pagamento, confirmação automática.</p>
+          </div>
+        </div>
+      )}
+    </Modal>
   )
 }

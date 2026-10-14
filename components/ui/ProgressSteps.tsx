@@ -78,7 +78,7 @@ export function ProgressSteps({
           </div>
         )
         return (
-          <li key={step.label} className={cn('relative flex', horizontal ? 'flex-1 flex-col items-center' : 'gap-0')}>
+          <li key={step.label} className={cn('relative flex flex-col', horizontal ? 'flex-1 items-center' : 'items-start')}>
             {horizontal ? (
               <>
                 {i > 0 && (
@@ -96,14 +96,10 @@ export function ProgressSteps({
                 <span className="relative">{body}</span>
               </>
             ) : (
-              <div className="flex gap-3">
-                <div className="flex flex-col items-center">
-                  <span className="relative">{body}</span>
-                </div>
-              </div>
+              body
             )}
             {!horizontal && i < steps.length - 1 && (
-              <span className={cn('ml-4 my-1 h-6 w-0.5', done ? 'bg-success' : 'bg-border')} aria-hidden="true" />
+              <span className={cn('my-1 ml-[15px] h-5 w-0.5 rounded-full', done ? 'bg-success' : 'bg-border')} aria-hidden="true" />
             )}
           </li>
         )

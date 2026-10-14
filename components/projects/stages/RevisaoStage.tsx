@@ -1,0 +1,89 @@
+'use client'
+
+import { useState } from 'react'
+import { useSearchParams } from 'next/navigation'
+import { doc, serverTimestamp, updateDoc } from 'firebase/firestore'
+import { AlertCircle, ArrowRight, CheckCircle2, RefreshCw, SkipForward } from 'lucide-react'
+import { db } from '@/lib/firebase'
+import { Button } from '@/components/ui/Button'
+import { IconTile } from '@/components/ui/IconTile'
+import { Sticker } from '@/components/ui/Sticker'
+import type { DashboardOrder } from '@/types'
+
+export default function RevisaoStage({ order }: { order: DashboardOrder; active: boolean; done: boolean }) {
+  const [loading, setLoading] = useState(false)
+  const [skipping, setSkipping] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const searchParams = useSearchParams()
+  const revisaoPaga = searchParams.get('revisao') === 'paga'
+
+  async function handleRequestRevision() {
+    setLoading(true)
+    setError(null)
+    try {
+      const res = await fetch(`/api/projetos/${order.id}/revision`, { method: 'POST' })
+      const data = (await res.json()) as { url?: string; error?: string }
+      if (data.url) {
+        window.open(data.url, '_blank', 'noopener,noreferrer')
+      } else {
+        setError(data.error ?? 'Não foi possível iniciar o pagamento. Tente novamente.')
+        setLoading(false)
+      }
+    } catch {
+      setError('Erro de conexão. Verifique sua internet e tente novamente.')
+      setLoading(false)
+    }
+  }
+
+  async function handleSkip() {
+    setSkipping(true)
+    await updateDoc(doc(db, 'orders', order.id), { projectStage: 'aguardando_dominio', updatedAt: serverTimestamp() })
+  }
+
+  if (revisaoPaga || order.revisionPaid) {
+    return (
+      <div className="flex items-start gap-3 rounded-2xl border border-cobalt/25 bg-cobalt/10 p-4">
+        <IconTile icon={CheckCircle2} tone="cobalt" size="sm" />
+        <div>
+          <p className="text-sm font-semibold text-foreground">Revisão em andamento</p>
+          <p className="type-small mt-1 text-secondary">Nossa equipe está aplicando os ajustes. O prazo foi estendido em 5 dias úteis.</p>
+        </div>
+      </div>
+    )
+  }
+
+  return (
+    <div className="space-y-4">
+      <div className="rounded-2xl border border-border bg-elevated p-4">
+        <div className="flex flex-wrap items-center gap-3">
+          <IconTile icon={RefreshCw} tone="brand" size="sm" />
+          <p className="text-sm font-semibold text-foreground">Revisão opcional</p>
+          <Sticker tone="sun" size="md" className="ml-auto font-mono">
+            R$ 297
+          </Sticker>
+        </div>
+        <ul className="mt-3 space-y-1 type-small text-secondary">
+          <li className="flex gap-2"><span className="text-brand">+</span>Meet de alinhamento com o desenvolvedor</li>
+          <li className="flex gap-2"><span className="text-brand">+</span>Ajustes no layout, textos ou funcionalidades</li>
+          <li className="flex gap-2"><span className="text-brand">+</span>5 dias úteis adicionados ao prazo de entrega</li>
+        </ul>
+      </div>
+
+      {error && (
+        <div className="flex items-start gap-2 rounded-xl border border-danger/25 bg-danger/10 p-3" role="alert">
+          <AlertCircle size={14} className="mt-0.5 shrink-0 text-danger" aria-hidden="true" />
+          <p className="type-small text-danger">{error}</p>
+        </div>
+      )}
+
+      <div className="flex flex-wrap items-center gap-3">
+        <Button onClick={handleRequestRevision} loading={loading} disabled={skipping} iconRight={ArrowRight}>
+          Solicitar revisão
+        </Button>
+        <Button variant="secondary" onClick={handleSkip} loading={skipping} disabled={loading} iconLeft={SkipForward}>
+          Pular etapa
+        </Button>
+      </div>
+    </div>
+  )
+}

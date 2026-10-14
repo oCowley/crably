@@ -23,15 +23,17 @@ export interface ProductCardProps {
   onDemoIntent?: (product: Product) => void
   /** Slot de ações no rodapé (dashboard). Substitui os botões padrão. */
   actions?: React.ReactNode
+  /** Mostra o preço com o desconto da 1ª compra (público: sempre; painel: só quando elegível). */
+  showDiscount?: boolean
   className?: string
 }
 
-/** Card único do catálogo (landing, /products e painel). Preço sempre com o desconto da 1ª compra. */
-export function ProductCard({ product, variant = 'landing', onDemo, onChoose, onDemoIntent, actions, className }: ProductCardProps) {
+/** Card único do catálogo (landing, /products e painel). */
+export function ProductCard({ product, variant = 'landing', onDemo, onChoose, onDemoIntent, actions, showDiscount = true, className }: ProductCardProps) {
   const category = inferCategory(product.name)
   const meta = CATEGORY_META[category]
   const hasDemo = Boolean(meta.demo && onDemo)
-  const priceOff = discounted(product.price)
+  const priceShown = showDiscount ? discounted(product.price) : product.price
   const detailHref = `/products/${encodeURIComponent(product.slug)}`
 
   return (
@@ -112,16 +114,18 @@ export function ProductCard({ product, variant = 'landing', onDemo, onChoose, on
         <div className="mt-5 border-t border-border-subtle pt-4">
           <div className="flex items-baseline justify-between gap-2">
             <p className="type-label text-muted">A partir de</p>
-            <p className="text-[11px] text-muted">antes {formatBRL(product.price)}</p>
+            {showDiscount && <p className="text-[11px] text-muted">antes {formatBRL(product.price)}</p>}
           </div>
           <div className="mt-1 flex flex-wrap items-center gap-2.5">
-            <span className="font-display text-2xl font-bold tabular-nums tracking-h2 text-foreground">{formatBRL(priceOff)}</span>
-            <Sticker tone="sun" size="sm">
-              -{DISCOUNT_PCT}% na 1ª compra
-            </Sticker>
+            <span className="font-display text-2xl font-bold tabular-nums tracking-h2 text-foreground">{formatBRL(priceShown)}</span>
+            {showDiscount && (
+              <Sticker tone="sun" size="sm">
+                -{DISCOUNT_PCT}% na 1ª compra
+              </Sticker>
+            )}
           </div>
           <p className="type-small mt-1.5 text-muted">
-            ou {MAX_INSTALLMENTS}x de {formatBRL(installment(priceOff))} sem juros
+            ou {MAX_INSTALLMENTS}x de {formatBRL(installment(priceShown))} sem juros
           </p>
         </div>
 

@@ -3,6 +3,7 @@
 import { useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { useAuth } from '@/contexts/AuthContext'
+import { ShellSkeleton } from '@/components/shell/ShellSkeleton'
 import type { Role } from '@/types'
 
 interface Props {
@@ -25,13 +26,7 @@ export default function AuthGuard({ children, allowedRoles }: Props) {
     }
   }, [user, profile, loading, allowedRoles, router])
 
-  if (loading || !user) {
-    return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <div className="w-6 h-6 border-2 border-brand border-t-transparent rounded-full animate-spin" />
-      </div>
-    )
-  }
+  if (loading || !user) return <ShellSkeleton />
 
   if (allowedRoles && profile && !allowedRoles.includes(profile.role)) {
     return null

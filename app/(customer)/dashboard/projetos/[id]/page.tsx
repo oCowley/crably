@@ -3,12 +3,18 @@
 import { useEffect, useState } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 import { doc, onSnapshot, Timestamp } from 'firebase/firestore'
+import { Clock, Zap } from 'lucide-react'
 import { db } from '@/lib/firebase'
 import { useAuth } from '@/contexts/AuthContext'
+import { PageHeader } from '@/components/ui/PageHeader'
+import { ProjectStageStrip } from '@/components/ui/ProjectStageStrip'
+import { Skeleton } from '@/components/ui/Skeleton'
+import { StatusBadge } from '@/components/ui/StatusBadge'
+import { Sticker } from '@/components/ui/Sticker'
+import { useCrumbs } from '@/components/shell/ShellHeaderContext'
+import StageFlow from '@/components/projects/StageFlow'
+import { addDays, daysUntil, formatDate } from '@/lib/dates'
 import type { DashboardOrder, ProjectStage } from '@/types'
-import StageFlow from './StageFlow'
-import { ArrowLeft, Loader2 } from 'lucide-react'
-import Link from 'next/link'
 
 export default function ProjetoDetailPage() {
   const { id } = useParams<{ id: string }>()
@@ -17,12 +23,20 @@ export default function ProjetoDetailPage() {
   const [order, setOrder] = useState<DashboardOrder | null>(null)
   const [loading, setLoading] = useState(true)
 
+  useCrumbs([{ label: 'Meus projetos', href: '/dashboard/projetos' }, { label: order?.projectName || order?.productName || 'Projeto' }])
+
   useEffect(() => {
     if (!id) return
     const unsub = onSnapshot(doc(db, 'orders', id), (snap) => {
-      if (!snap.exists()) { router.push('/dashboard/projetos'); return }
+      if (!snap.exists()) {
+        router.push('/dashboard/projetos')
+        return
+      }
       const data = snap.data()
-      if (data.userId !== user?.uid) { router.push('/dashboard/projetos'); return }
+      if (data.userId !== user?.uid) {
+        router.push('/dashboard/projetos')
+        return
+      }
       setOrder({
         id: snap.id,
         userId: data.userId,
@@ -43,41 +57,74 @@ export default function ProjetoDetailPage() {
         revisionPaid: data.revisionPaid ?? false,
         devProgress: data.devProgress ?? 0,
         createdAt: data.createdAt instanceof Timestamp ? data.createdAt.toDate() : new Date(),
-        developmentStartedAt: data.developmentStartedAt instanceof Timestamp
-          ? data.developmentStartedAt.toDate()
-          : null,
+        developmentStartedAt: data.developmentStartedAt instanceof Timestamp ? data.developmentStartedAt.toDate() : null,
+        /* Leituras adicionais (as etapas já consumiam estes campos sem recebê-los). */
+        briefingNotes: data.briefingNotes ?? undefined,
+        references: Array.isArray(data.references) ? (data.references as string[]) : undefined,
+        meetSlotId: data.meetSlotId ?? undefined,
+        domainName: data.domainName ?? undefined,
       })
       setLoading(false)
     })
     return unsub
   }, [id, user, router])
 
-  if (loading) {
+  if (loading || !order) {
     return (
-      <div className="flex items-center justify-center py-32">
-        <Loader2 size={24} className="animate-spin text-faint" />
+      <div className="space-y-8" aria-busy="true">
+        <div className="space-y-3">
+          <Skeleton className="h-4 w-32" />
+          <Skeleton className="h-9 w-72" />
+          <Skeleton className="h-6 w-48" />
+        </div>
+        <Skeleton className="h-10 w-full" />
+        {Array.from({ length: 3 }).map((_, i) => (
+          <Skeleton key={i} variant="row" className="h-16 rounded-2xl" />
+        ))}
       </div>
     )
   }
 
-  if (!order) return null
+  const delivered = order.projectStage === 'entregue'
+  const deadline = addDays(order.createdAt, order.prazo === '7dias' ? 7 : 14)
+  const { days, urgent, overdue } = daysUntil(deadline)
 
   return (
-    <div>
-      <div className="mb-8 flex items-center gap-3">
-        <Link
-          href="/dashboard/projetos"
-          className="p-2 rounded-xl bg-elevated hover:bg-elevated text-muted hover:text-foreground transition-colors"
-        >
-          <ArrowLeft size={16} />
-        </Link>
-        <div>
-          <h1 className="text-xl font-bold text-foreground">{order.productName}</h1>
-          {order.projectName && (
-            <p className="text-sm text-muted mt-0.5">{order.projectName}</p>
-          )}
-        </div>
+    <div className="space-y-8">
+      <PageHeader
+        backHref="/dashboard/projetos"
+        backLabel="Meus projetos"
+        eyebrow={order.productName}
+        title={order.projectName || order.productName}
+        meta={
+          <>
+            <StatusBadge stage={order.projectStage} revisionPaid={order.revisionPaid} />
+            {order.prazo === '7dias' && (
+              <Sticker tone="brand" size="sm" icon={Zap}>
+                Express
+              </Sticker>
+            )}
+            {!delivered &&
+              (overdue ? (
+                <Sticker tone="danger" size="sm" icon={Clock}>
+                  {Math.abs(days)}d em atraso
+                </Sticker>
+              ) : urgent ? (
+                <Sticker tone="sun" size="sm" icon={Clock}>
+                  {days === 0 ? 'Entrega hoje' : `${days}d restantes`}
+                </Sticker>
+              ) : (
+                <span className="type-small text-muted">Previsão {formatDate(deadline)}</span>
+              ))}
+          </>
+        }
+      />
+
+      <div className="bento-card px-5 pb-4 pt-6">
+        <ProjectStageStrip current={order.projectStage} labels="all" className="hidden sm:block" />
+        <ProjectStageStrip current={order.projectStage} size="sm" labels="current" className="sm:hidden" />
       </div>
+
       <StageFlow order={order} />
     </div>
   )
