@@ -116,6 +116,16 @@ Política híbrida:
 | `components/product/` | `IframePreview` (site externo escalado dentro de `HudFrame`) |
 | `components/demos/` | registry dos 6 demos por tipo de site, `DemoFrame` (chrome cru, conteúdo em `demo-root`), `DemoModal`, `CodePanel`, primitives |
 | `components/sections/`, `hero/`, `catalog/`, `layout/` | Landing e casca pública |
+| `components/hero/crm/` | Dashboard financeiro de CRM fictício ("Vértice") do hero: `CrmDashboard`, `TrendChart`/`TrendTable`, `KpiTile`, `Funnel`, `DealsList`, `data.ts` |
+
+### Exceção: o dashboard do hero
+
+O hero mostra um dashboard financeiro de CRM fictício, interativo, como amostra do tipo de painel que entregamos. Ele simula o produto de um cliente, então **não segue o neo-brutalismo**: tem escopo próprio em `fx-root` (tema escuro fixo, raios suaves, hairlines, acento teal `#10A7A0`). A moldura em volta (`HudFrame`, cantoneiras, stickers) continua no v4.
+
+- Cores validadas com o validador de dataviz contra a superfície `#0C1117`: acento dentro da banda de luminosidade e com contraste ≥ 3:1; o funil usa uma rampa ordinal de um matiz (`--fx-stage-1..5`) que termina no acento; período anterior em cinza (forma de ênfase, sem segundo matiz).
+- Interações: período (7D/30D/90D/12M) filtra tudo abaixo; clicar num indicador troca a métrica do gráfico; crosshair com tooltip (mouse, toque e setas do teclado); legenda liga/desliga o período anterior; alternância gráfico/tabela; clicar num estágio do funil filtra os negócios; ordenação dos negócios.
+- `data.ts` é determinístico (PRNG com semente, datas UTC fixas, formatação pt-BR manual, sem `Intl`/`Date.now`/`Math.sin`), para o HTML do servidor bater com o do cliente.
+- Dentro de `fx-root`, use os tokens `--fx-*` (`bg-(--fx-card)`, `text-(--fx-muted)` etc.), nunca os do site.
 
 Regra de etapa (`lib/status-styles.ts`): **sun = sua vez**, **cobalt = nossa vez**, **success = entregue**, **warning = pagamento pendente**.
 

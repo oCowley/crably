@@ -953,3 +953,69 @@ html.theme-transition *::after {
   transition-duration: var(--dur-exit);
   transition-timing-function: var(--ease-spring-exit);
 }
+
+/* ─── Demo do hero: dashboard financeiro de CRM ─────────────────
+   Simula o produto de um cliente, então NÃO segue o neo-brutalismo:
+   tema escuro fixo, raios suaves, hairlines e um acento teal validado
+   pelo validador de dataviz (banda de L e >= 3:1 sobre #0C1117; o funil
+   usa uma rampa ordinal do mesmo matiz que termina no acento). */
+@utility fx-root {
+  --fx-bg: #0C1117;
+  --fx-card: #111820;
+  --fx-card-hi: #17212B;
+  --fx-hover: rgba(255,255,255,0.035);
+  --fx-line: rgba(255,255,255,0.07);
+  --fx-line-strong: rgba(255,255,255,0.14);
+  --fx-grid: rgba(255,255,255,0.06);
+  --fx-text: #E8EEF5;
+  --fx-text-2: #9AA7B6;
+  --fx-muted: #7D8999;
+  --fx-accent: #10A7A0;
+  --fx-accent-soft: rgba(16,167,160,0.12);
+  --fx-accent-line: rgba(16,167,160,0.45);
+  --fx-prev: #5E6A79;
+  --fx-up: #34C77B;
+  --fx-down: #F06A6A;
+  --fx-stage-1: #1B4D52;
+  --fx-stage-2: #1A6466;
+  --fx-stage-3: #167C7B;
+  --fx-stage-4: #13928E;
+  --fx-stage-5: #10A7A0;
+  --radius-sm: 0.25rem;
+  --radius-md: 0.375rem;
+  --radius-lg: 0.5rem;
+  --radius-xl: 0.75rem;
+  --radius-2xl: 1rem;
+  color-scheme: dark;
+  color: var(--fx-text);
+  background:
+    radial-gradient(110% 70% at 100% 0%, rgba(16,167,160,0.11), transparent 55%),
+    radial-gradient(rgba(255,255,255,0.035) 1px, transparent 1px) 0 0 / 18px 18px,
+    var(--fx-bg);
+}
+@utility fx-card {
+  background: linear-gradient(180deg, rgba(255,255,255,0.025), rgba(255,255,255,0) 45%), var(--fx-card);
+  border: 1px solid var(--fx-line);
+  border-radius: 0.75rem;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.04), 0 10px 30px -18px rgba(0,0,0,0.8);
+}
+@utility fx-glow {
+  filter: drop-shadow(0 0 6px rgba(16,167,160,0.55));
+}
+@utility fx-reveal {
+  animation: fx-reveal 900ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@utility fx-ping {
+  animation: fx-ping 2.2s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+@keyframes fx-reveal {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+@keyframes fx-ping {
+  0% { transform: scale(1); opacity: 0.55; }
+  80%, 100% { transform: scale(2.6); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fx-reveal, .fx-ping { animation: none !important; }
+}
