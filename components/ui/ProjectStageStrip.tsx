@@ -19,6 +19,9 @@ interface Props {
 /**
  * Pipeline das etapas. CSS-only: feitos = tinta (bloco cheio + check), atual =
  * laranja, bloqueados = contorno. Nós quadrados, conectores de 2px.
+ * `labels="all"` só mostra os 8 rótulos quando a strip tem >= 42rem (container
+ * query); mais estreita, cai para "Etapa X de N" para os rótulos não se cruzarem.
+ * Os rótulos das pontas alinham à borda para não vazarem da strip.
  */
 export function ProjectStageStrip({
   current,
@@ -50,9 +53,14 @@ export function ProjectStageStrip({
 
   const currentIndex = Math.max(0, stages.indexOf(current))
   const node = size === 'sm' ? 'h-6 w-6 text-[10px]' : 'h-8 w-8 text-xs'
+  const currentLine = (
+    <>
+      Etapa {currentIndex + 1} de {stages.length}: <span className="font-bold text-foreground">{PROJECT_STAGE_LABELS[current]}</span>
+    </>
+  )
 
   return (
-    <div className={className}>
+    <div className={cn(labels === 'all' && '@container', className)}>
       <ol ref={ref} className="flex items-center" aria-label="Etapas do projeto">
         {stages.map((stage, i) => {
           const done = i < currentIndex
@@ -75,7 +83,8 @@ export function ProjectStageStrip({
                 {labels === 'all' && (
                   <span
                     className={cn(
-                      'absolute top-full mt-2 w-20 text-center text-[10px] leading-tight',
+                      'absolute top-full mt-2 hidden w-20 text-[10px] leading-tight @2xl:block',
+                      i === 0 ? 'left-0 text-left' : i === stages.length - 1 ? 'right-0 text-right' : 'left-1/2 -translate-x-1/2 text-center',
                       isCurrent ? 'font-bold text-foreground' : done ? 'text-secondary' : 'text-muted'
                     )}
                   >
@@ -95,11 +104,14 @@ export function ProjectStageStrip({
           )
         })}
       </ol>
-      {labels === 'all' && <div className={size === 'sm' ? 'h-7' : 'h-8'} aria-hidden="true" />}
+      {labels === 'all' && (
+        <>
+          <div className={cn('hidden @2xl:block', size === 'sm' ? 'h-7' : 'h-8')} aria-hidden="true" />
+          <p className="mt-2 font-mono text-[11px] uppercase tracking-label text-muted @2xl:hidden">{currentLine}</p>
+        </>
+      )}
       {labels === 'current' && (
-        <p className="mt-2 font-mono text-[11px] uppercase tracking-label text-muted">
-          Etapa {currentIndex + 1} de {stages.length}: <span className="font-bold text-foreground">{PROJECT_STAGE_LABELS[current]}</span>
-        </p>
+        <p className="mt-2 font-mono text-[11px] uppercase tracking-label text-muted">{currentLine}</p>
       )}
     </div>
   )

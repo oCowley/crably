@@ -53,15 +53,15 @@ export default function Header() {
               <span className="font-display text-2xl font-bold tracking-tight text-foreground">crably</span>
             </Link>
 
-            <nav className="hidden items-center gap-7 md:flex" aria-label="Navegação principal">
+            <nav className="hidden items-center gap-6 lg:flex xl:gap-7" aria-label="Navegação principal">
               {NAV_LINKS.map(({ href, label }) => (
-                <Link key={href} href={href} className="underline-sweep py-1 font-mono text-xs font-semibold uppercase tracking-label text-secondary transition-colors hover:text-foreground">
+                <Link key={href} href={href} className="underline-sweep whitespace-nowrap py-1 font-mono text-xs font-semibold uppercase tracking-label text-secondary transition-colors hover:text-foreground">
                   {label}
                 </Link>
               ))}
             </nav>
 
-            <div className="hidden shrink-0 items-center gap-4 md:flex">
+            <div className="hidden shrink-0 items-center gap-4 md:ml-auto md:flex lg:ml-0">
               <ThemeToggle />
               <Link href="/login" className="underline-sweep py-1 font-mono text-xs font-semibold uppercase tracking-label text-secondary transition-colors hover:text-foreground">
                 Entrar
@@ -74,7 +74,7 @@ export default function Header() {
             <button
               type="button"
               onClick={() => setMenuOpen((v) => !v)}
-              className="press relative z-(--z-nav) flex h-10 w-10 flex-col items-center justify-center gap-1.5 border-2 border-ink bg-surface text-foreground md:hidden"
+              className="press relative z-(--z-nav) ml-4 flex h-10 w-10 flex-col items-center justify-center gap-1.5 border-2 border-ink bg-surface text-foreground lg:hidden"
               aria-label={menuOpen ? 'Fechar menu' : 'Abrir menu'}
               aria-expanded={menuOpen}
               aria-controls="mobile-menu"

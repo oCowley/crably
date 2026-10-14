@@ -85,11 +85,11 @@ export default function Footer() {
 
             <div className="flex flex-col gap-2.5">
               <p className="eyebrow mb-2">Contato</p>
-              <a href="mailto:contato@crably.com.br" className={`${link} flex items-center gap-2`}>
+              <a href="mailto:contato@crably.com.br" className={`${link} flex items-center gap-2 whitespace-nowrap`}>
                 <Mail size={13} strokeWidth={2.5} className="shrink-0 text-brand" aria-hidden="true" />
                 contato@crably.com.br
               </a>
-              <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className={`${link} flex items-center gap-2`}>
+              <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className={`${link} flex items-center gap-2 whitespace-nowrap`}>
                 <Phone size={13} strokeWidth={2.5} className="shrink-0 text-brand" aria-hidden="true" />
                 {WHATSAPP_DISPLAY}
               </a>

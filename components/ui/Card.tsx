@@ -61,13 +61,14 @@ export function Card({
   return (
     <Comp
       className={cn(
-        'relative',
+        'group/card relative',
         VARIANT[variant],
         accent && cn('before:absolute before:inset-x-0 before:top-0 before:h-1 before:content-[""]', ACCENT[accent]),
         interactive && 'press cursor-pointer',
         PADDING[padding],
         className
       )}
+      data-badge={badge ? '' : undefined}
       {...rest}
     >
       {index && !badge && (
@@ -92,7 +93,7 @@ interface HeaderProps {
 
 export function CardHeader({ icon, iconTone = 'brand', title, description, action, className }: HeaderProps) {
   return (
-    <div className={cn('flex items-start gap-3', className)}>
+    <div className={cn('flex items-start gap-3 group-data-badge/card:pr-16', className)}>
       {icon && <IconTile icon={icon} tone={iconTone} />}
       <div className="min-w-0 flex-1">
         <h3 className="type-title text-foreground">{title}</h3>

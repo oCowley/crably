@@ -71,7 +71,7 @@ export default function AgendamentoStage({ order }: { order: DashboardOrder; act
       <div className="space-y-3">
         <div className="flex flex-wrap items-center gap-4 rounded-2xl border border-cobalt/25 bg-cobalt/10 p-4">
           <IconTile icon={Video} tone="cobalt" size="sm" />
-          <div className="min-w-0 flex-1">
+          <div className="min-w-0 flex-[1_1_14rem]">
             <p className="text-sm font-semibold text-foreground">Meet confirmado</p>
             {order.meetDate && <p className="type-small text-secondary">{order.meetDate}</p>}
           </div>

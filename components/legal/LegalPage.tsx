@@ -32,7 +32,7 @@ export default function LegalPage({ eyebrow, title, intro, updated, summaryTitle
         <p className="type-label mt-5 text-muted">Atualizado em {updated}</p>
 
         <Card className="mt-10" badge={<Sticker tone="ink" size="sm">Resumo</Sticker>}>
-          <p className="type-label mb-4 text-muted">{summaryTitle}</p>
+          <p className="type-label mb-4 pr-20 text-muted">{summaryTitle}</p>
           <ul className="space-y-2.5">
             {summary.map((item) => (
               <li key={item} className="flex items-start gap-2 text-sm leading-relaxed text-secondary">

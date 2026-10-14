@@ -124,7 +124,7 @@ export default function ContratarPage() {
       {isFirstPurchase && !bannerDismissed && (
         <div className="relative flex flex-wrap items-center gap-4 rounded-2xl border border-sun/40 bg-sun/10 p-4 pr-12 sm:p-5 sm:pr-14" role="status">
           <IconTile icon={Sparkles} tone="sun" size="md" />
-          <div className="min-w-0 flex-1">
+          <div className="min-w-0 flex-[1_1_14rem]">
             <p className="text-sm font-bold text-foreground">Sua primeira compra tem {DISCOUNT_PCT}% de desconto</p>
             <p className="type-body-sm mt-0.5 text-secondary">O desconto é aplicado automaticamente no carrinho.</p>
           </div>

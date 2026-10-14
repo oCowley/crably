@@ -30,10 +30,10 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
                   <Image src="/images/dashboard-light.png" alt="" width={1600} height={1000} quality={70} sizes="40vw" className="block h-full w-full object-cover object-top dark:hidden" />
                 </HudFrame>
               </div>
-              <Sticker tone="brand" size="sm" tilt={-2} icon={Sparkles} className="absolute -right-3 -top-3">
+              <Sticker tone="brand" size="sm" tilt={-2} icon={Sparkles} className="absolute -right-3 -top-6">
                 {DISCOUNT_PCT}% OFF na 1ª compra
               </Sticker>
-              <Sticker tone="surface" size="sm" tilt={2} icon={Clock} className="absolute -bottom-3 -left-3">
+              <Sticker tone="surface" size="sm" tilt={2} icon={Clock} className="absolute -bottom-6 -left-3">
                 Acompanhe cada etapa
               </Sticker>
             </div>

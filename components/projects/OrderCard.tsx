@@ -28,7 +28,7 @@ export function OrderCard({ order }: Props) {
   return (
     <Card as="article" padding="none" className={cn('p-5', delivered && 'border-success/25')}>
       <div className="flex flex-wrap items-start justify-between gap-4">
-        <div className="flex min-w-0 flex-1 items-start gap-4">
+        <div className="flex min-w-0 flex-[1_1_16rem] items-start gap-4">
           <ProgressRing value={getProgressPercent(order.projectStage)} tone={tone} />
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">

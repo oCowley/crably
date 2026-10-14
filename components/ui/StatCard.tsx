@@ -93,13 +93,13 @@ export function StatCard({ label, value, format = 'number', delta, tone = 'neutr
         {icon && <IconTile icon={icon} tone={ICON_TONE[tone]} size="sm" />}
       </div>
       <div className="mt-4 flex items-end justify-between gap-3">
-        <Sticker tone={STICKER_TONE[tone]} className="h-auto px-3 py-2 font-display text-2xl tabular-nums tracking-h1 lg:text-3xl">
+        <Sticker tone={STICKER_TONE[tone]} className="h-auto max-w-full px-3 py-2 font-display text-2xl tabular-nums tracking-h1 @[17rem]:text-3xl">
           {formatValue(value, format)}
         </Sticker>
-        {sparkline && <Sparkline data={sparkline} className={cn('shrink-0', TEXT_TONE[tone])} />}
+        {sparkline && <Sparkline data={sparkline} className={cn('hidden shrink-0 @[17rem]:block', TEXT_TONE[tone])} />}
       </div>
       {delta && (
-        <div className="mt-3 flex items-center gap-2">
+        <div className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1">
           <Badge
             tone={delta.value >= 0 ? 'success' : 'danger'}
             size="sm"
@@ -108,7 +108,7 @@ export function StatCard({ label, value, format = 'number', delta, tone = 'neutr
             {delta.value >= 0 ? '+' : ''}
             {num.format(delta.value)}%
           </Badge>
-          {delta.label && <span className="type-small hidden text-muted sm:inline">{delta.label}</span>}
+          {delta.label && <span className="type-small hidden whitespace-nowrap text-muted sm:inline">{delta.label}</span>}
         </div>
       )}
     </>
@@ -116,12 +116,12 @@ export function StatCard({ label, value, format = 'number', delta, tone = 'neutr
 
   if (href) {
     return (
-      <Link href={href} className={cn('bento-card press block p-5', className)}>
+      <Link href={href} className={cn('bento-card press block p-5 @container', className)}>
         {body}
       </Link>
     )
   }
-  return <div className={cn('bento-card p-5', className)}>{body}</div>
+  return <div className={cn('bento-card p-5 @container', className)}>{body}</div>
 }
 
 export default StatCard

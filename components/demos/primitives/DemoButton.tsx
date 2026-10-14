@@ -23,8 +23,9 @@ export function DemoButton({ variant = 'solid', size = 'md', className, children
         'inline-flex items-center justify-center gap-1.5 rounded-lg font-semibold whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--demo-accent)/50',
         size === 'sm' ? 'h-8 px-3 text-xs' : 'h-10 px-4 text-sm',
         variant === 'solid' && 'bg-(--demo-accent) text-paper-fixed hover:brightness-110',
-        variant === 'outline' && 'border border-border text-foreground hover:border-(--demo-accent) hover:text-(--demo-accent)',
-        variant === 'ghost' && 'text-secondary hover:bg-foreground/5 hover:text-foreground',
+        // outline/ghost herdam a cor do demo: cada demo tem tema próprio (ex.: Studio Norte claro dentro do site escuro)
+        variant === 'outline' && 'border border-current/25 text-inherit hover:border-(--demo-accent) hover:text-(--demo-accent)',
+        variant === 'ghost' && 'text-inherit opacity-80 hover:bg-current/5 hover:opacity-100',
         className
       )}
       {...rest}

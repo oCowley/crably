@@ -31,6 +31,8 @@ const useIsoLayoutEffect = typeof window === 'undefined' ? useEffect : useLayout
 /**
  * Abas sem motion: o indicador é medido (useLayoutEffect + ResizeObserver) e
  * desliza com transição CSS spring. role=tablist com setas e Home/End.
+ * Se não couber, a lista rola na horizontal dentro do próprio espaço (sem
+ * empurrar a página) e mantém a aba selecionada à vista.
  */
 export function Tabs<V extends string>({
   value,
@@ -52,6 +54,9 @@ export function Tabs<V extends string>({
     const el = list.querySelector<HTMLElement>(`[data-value="${CSS.escape(value)}"]`)
     if (!el) return
     setIndicator({ x: el.offsetLeft, w: el.offsetWidth, ready: true })
+    if (el.offsetLeft < list.scrollLeft || el.offsetLeft + el.offsetWidth > list.scrollLeft + list.clientWidth) {
+      list.scrollTo({ left: Math.max(0, el.offsetLeft - 8) })
+    }
   }, [value])
 
   useIsoLayoutEffect(() => {
@@ -89,8 +94,9 @@ export function Tabs<V extends string>({
       aria-label={rest['aria-label']}
       onKeyDown={onKeyDown}
       className={cn(
-        'relative flex items-stretch',
-        pill ? 'gap-1 border-2 border-ink bg-surface p-1' : 'gap-1 border-b-2 border-ink',
+        'relative flex max-w-full min-w-0 items-stretch overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
+        // trilho do underline como sombra interna: com overflow, uma borda + indicador em -2px seria cortada
+        pill ? 'gap-1 border-2 border-ink bg-surface p-1' : 'gap-1 shadow-[inset_0_-2px_0_0_var(--ink)]',
         fill && '[&>[role=tab]]:flex-1',
         className
       )}
@@ -99,7 +105,7 @@ export function Tabs<V extends string>({
         aria-hidden="true"
         className={cn(
           'absolute transition-[transform,width,opacity] motion-snappy will-change-transform',
-          pill ? 'bottom-1 top-1 bg-brand' : 'bottom-[-2px] h-[3px] bg-brand',
+          pill ? 'bottom-1 top-1 bg-brand' : 'bottom-0 h-[3px] bg-brand',
           indicator.ready ? 'opacity-100' : 'opacity-0'
         )}
         style={{ transform: `translateX(${indicator.x}px)`, width: indicator.w, left: 0 }}

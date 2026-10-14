@@ -54,7 +54,7 @@ export default function EntregaStage({ order }: { order: DashboardOrder; active:
 
       {order.deliveryUrl && (
         <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-border bg-elevated p-4">
-          <div className="min-w-0 flex-1">
+          <div className="min-w-0 flex-[1_1_14rem]">
             <p className="type-label text-muted">Seu site</p>
             <p className="mt-0.5 truncate font-mono text-sm text-foreground">{order.deliveryUrl}</p>
           </div>

@@ -15,7 +15,7 @@ interface Props {
 export function HeroVisual({ className }: Props) {
   return (
     <figure className={className}>
-      {/* Stickers ancorados na moldura (não na figure inteira), para não cobrirem a legenda. */}
+      {/* Stickers ancorados na moldura e colados por fora das bordas: não cobrem a URL, o dashboard nem a legenda. */}
       <div className="relative">
         <div className="corner-frame" style={{ '--corner-color': 'var(--brand)', '--corner-size': '26px' } as React.CSSProperties}>
           <HudFrame title="Demo interativa" url="exemplo.crably.com.br/crm" className="shadow-panel" bodyClassName="relative">
@@ -28,7 +28,7 @@ export function HeroVisual({ className }: Props) {
           size="md"
           tilt={-2}
           icon={Sparkles}
-          className="animate-sticker-in absolute -right-2 -top-4 sm:-right-5 sm:-top-5 lg:text-sm"
+          className="animate-sticker-in absolute -right-2 -top-8 sm:-right-5 lg:text-sm"
           style={{ animationDelay: '750ms' }}
         >
           <span className="sm:hidden">15% OFF</span>
@@ -39,7 +39,7 @@ export function HeroVisual({ className }: Props) {
           size="md"
           tilt={2}
           icon={Clock}
-          className="animate-sticker-in absolute -bottom-4 left-3 sm:-bottom-5 sm:-left-4 lg:text-sm"
+          className="animate-sticker-in absolute -bottom-7 left-3 sm:-left-4 lg:text-sm"
           style={{ animationDelay: '900ms' }}
         >
           <span className="sm:hidden">14 dias úteis</span>
@@ -47,7 +47,7 @@ export function HeroVisual({ className }: Props) {
         </Sticker>
       </div>
 
-      <figcaption className="type-label mt-9 text-muted">fig. 01: dashboard financeiro de exemplo, dados fictícios. Troque o período, clique nos indicadores e no funil.</figcaption>
+      <figcaption className="type-label mt-11 text-muted">fig. 01: dashboard financeiro de exemplo, dados fictícios. Troque o período, clique nos indicadores e no funil.</figcaption>
     </figure>
   )
 }

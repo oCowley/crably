@@ -48,7 +48,7 @@ function Playground() {
         </Button>
       </div>
 
-      <div className="grid gap-6 md:grid-cols-2">
+      <div className="grid gap-6 md:grid-cols-2 [&>*]:min-w-0">
         <div className="space-y-4">
           <Tabs
             value={tab}

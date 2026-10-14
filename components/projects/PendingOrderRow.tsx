@@ -16,7 +16,7 @@ interface Props {
 export function PendingOrderRow({ order, verifying, onVerify }: Props) {
   return (
     <div className="flex flex-wrap items-center gap-4 rounded-2xl border border-sun/40 bg-sun/10 p-4">
-      <div className="min-w-0 flex-1">
+      <div className="min-w-0 flex-[1_1_14rem]">
         <p className="text-sm font-semibold text-foreground">
           {order.productName}
           {order.projectName && <span className="font-normal text-muted">, {order.projectName}</span>}
