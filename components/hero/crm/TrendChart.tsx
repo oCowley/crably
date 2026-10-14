@@ -134,8 +134,8 @@ export function TrendChart({ series, label, format, axis, zeroBased, showPrev, a
           <svg key={`a-${animKey}`} viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className="fx-reveal absolute inset-0 h-full w-full overflow-visible" aria-hidden="true">
             <defs>
               <linearGradient id="fx-area-fill" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="var(--fx-accent)" stopOpacity="0.26" />
-                <stop offset="100%" stopColor="var(--fx-accent)" stopOpacity="0" />
+                <stop offset="0%" stopColor="var(--fx-series)" stopOpacity="0.26" />
+                <stop offset="100%" stopColor="var(--fx-series)" stopOpacity="0" />
               </linearGradient>
             </defs>
             {zeroBased && <path d={`${line}L${W},${H}L0,${H}Z`} fill="url(#fx-area-fill)" />}
@@ -153,13 +153,13 @@ export function TrendChart({ series, label, format, axis, zeroBased, showPrev, a
           </svg>
 
           <svg key={`l-${animKey}`} viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className="fx-reveal fx-glow absolute inset-0 h-full w-full overflow-visible" aria-hidden="true">
-            <path d={line} fill="none" stroke="var(--fx-accent)" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+            <path d={line} fill="none" stroke="var(--fx-series)" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
           </svg>
 
           {idx === null ? (
             <span className="pointer-events-none absolute h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2" style={{ left: '100%', top: `${yPct(series.current[n - 1])}%` }} aria-hidden="true">
-              <span className="fx-ping absolute inset-0 rounded-full bg-(--fx-accent)" />
-              <span className="relative block h-2.5 w-2.5 rounded-full bg-(--fx-accent) ring-2 ring-(--fx-card)" />
+              <span className="fx-ping absolute inset-0 rounded-full bg-(--fx-series)" />
+              <span className="relative block h-2.5 w-2.5 rounded-full bg-(--fx-series) ring-2 ring-(--fx-card)" />
             </span>
           ) : (
             <>
@@ -172,7 +172,7 @@ export function TrendChart({ series, label, format, axis, zeroBased, showPrev, a
                 />
               )}
               <span
-                className="pointer-events-none absolute h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-(--fx-accent) ring-2 ring-(--fx-card)"
+                className="pointer-events-none absolute h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-(--fx-series) ring-2 ring-(--fx-card)"
                 style={{ left: `${xPct(idx)}%`, top: `${yPct(cur)}%` }}
                 aria-hidden="true"
               />
@@ -184,7 +184,7 @@ export function TrendChart({ series, label, format, axis, zeroBased, showPrev, a
                 <p className="text-(--fx-muted)">{series.tips[idx]}</p>
                 <p className="mt-1.5 flex items-center justify-between gap-4">
                   <span className="flex items-center gap-1.5 text-(--fx-text-2)">
-                    <span className="h-0.5 w-2.5 rounded-full bg-(--fx-accent)" />
+                    <span className="h-0.5 w-2.5 rounded-full bg-(--fx-series)" />
                     Atual
                   </span>
                   <span className="font-semibold tabular-nums text-(--fx-text)">{format(cur)}</span>

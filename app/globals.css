@@ -955,32 +955,35 @@ html.theme-transition *::after {
 }
 
 /* ─── Demo do hero: dashboard financeiro de CRM ─────────────────
-   Simula o produto de um cliente, então NÃO segue o neo-brutalismo:
-   tema escuro fixo, raios suaves, hairlines e um acento teal validado
-   pelo validador de dataviz (banda de L e >= 3:1 sobre #0C1117; o funil
-   usa uma rampa ordinal do mesmo matiz que termina no acento). */
+   Visual próprio (fintech escuro, raios suaves, hairlines), fora do
+   neo-brutalismo, mas com as cores da Crably: neutros do tema escuro do
+   site e o laranja da marca. Validado com o validador de dataviz sobre
+   #111111: --fx-accent é o laranja exato (interface); --fx-series é o passo
+   mais próximo dentro da banda de L para marcas de dado (#FF570E passa
+   0,008 do limite); o funil é uma rampa ordinal laranja que termina na marca. */
 @utility fx-root {
-  --fx-bg: #0C1117;
-  --fx-card: #111820;
-  --fx-card-hi: #17212B;
-  --fx-hover: rgba(255,255,255,0.035);
-  --fx-line: rgba(255,255,255,0.07);
-  --fx-line-strong: rgba(255,255,255,0.14);
-  --fx-grid: rgba(255,255,255,0.06);
-  --fx-text: #E8EEF5;
-  --fx-text-2: #9AA7B6;
-  --fx-muted: #7D8999;
-  --fx-accent: #10A7A0;
-  --fx-accent-soft: rgba(16,167,160,0.12);
-  --fx-accent-line: rgba(16,167,160,0.45);
-  --fx-prev: #5E6A79;
-  --fx-up: #34C77B;
-  --fx-down: #F06A6A;
-  --fx-stage-1: #1B4D52;
-  --fx-stage-2: #1A6466;
-  --fx-stage-3: #167C7B;
-  --fx-stage-4: #13928E;
-  --fx-stage-5: #10A7A0;
+  --fx-bg: #0A0A0A;
+  --fx-card: #111111;
+  --fx-card-hi: #1A1A1A;
+  --fx-hover: rgba(242,242,242,0.04);
+  --fx-line: rgba(242,242,242,0.08);
+  --fx-line-strong: rgba(242,242,242,0.16);
+  --fx-grid: rgba(242,242,242,0.06);
+  --fx-text: #F5F5F5;
+  --fx-text-2: #B3B3B3;
+  --fx-muted: #8A8A8A;
+  --fx-accent: #FF570E;
+  --fx-series: #F25A14;
+  --fx-accent-soft: rgba(255,87,14,0.12);
+  --fx-accent-line: rgba(255,87,14,0.5);
+  --fx-prev: #666666;
+  --fx-up: #4ADE80;
+  --fx-down: #F87171;
+  --fx-stage-1: #7F2B00;
+  --fx-stage-2: #9D3701;
+  --fx-stage-3: #BB4303;
+  --fx-stage-4: #DA5005;
+  --fx-stage-5: #FF570E;
   --radius-sm: 0.25rem;
   --radius-md: 0.375rem;
   --radius-lg: 0.5rem;
@@ -989,7 +992,7 @@ html.theme-transition *::after {
   color-scheme: dark;
   color: var(--fx-text);
   background:
-    radial-gradient(110% 70% at 100% 0%, rgba(16,167,160,0.11), transparent 55%),
+    radial-gradient(110% 70% at 100% 0%, rgba(255,87,14,0.10), transparent 55%),
     radial-gradient(rgba(255,255,255,0.035) 1px, transparent 1px) 0 0 / 18px 18px,
     var(--fx-bg);
 }
@@ -1000,7 +1003,7 @@ html.theme-transition *::after {
   box-shadow: inset 0 1px 0 rgba(255,255,255,0.04), 0 10px 30px -18px rgba(0,0,0,0.8);
 }
 @utility fx-glow {
-  filter: drop-shadow(0 0 6px rgba(16,167,160,0.55));
+  filter: drop-shadow(0 0 6px rgba(242,90,20,0.5));
 }
 @utility fx-reveal {
   animation: fx-reveal 900ms cubic-bezier(0.22, 1, 0.36, 1) both;

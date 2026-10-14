@@ -90,7 +90,7 @@ export function DealsList({ days, stage, onClearStage, sort, onSort, className }
                 <span className="text-right">
                   <span className="block text-[11px] font-semibold tabular-nums text-(--fx-text)">{fmt.brlCompact(d.value)}</span>
                   <span className="mt-1 block h-1 w-12 overflow-hidden rounded-full bg-(--fx-grid)" role="img" aria-label={`Probabilidade de fechamento ${prob}%`}>
-                    <span className="block h-full rounded-full bg-(--fx-accent)" style={{ width: `${prob}%` }} />
+                    <span className="block h-full rounded-full bg-(--fx-series)" style={{ width: `${prob}%` }} />
                   </span>
                 </span>
               </li>

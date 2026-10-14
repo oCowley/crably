@@ -23,7 +23,7 @@ function Rail() {
     <div className="hidden w-14 shrink-0 flex-col items-center gap-1.5 border-r border-(--fx-line) py-4 @2xl:flex" aria-hidden="true">
       <span
         className="mb-3 grid h-8 w-8 place-items-center rounded-lg text-sm font-bold text-(--fx-bg)"
-        style={{ background: 'linear-gradient(135deg, #5ED6CB, var(--fx-accent) 55%, #0B6F6B)' }}
+        style={{ background: 'linear-gradient(135deg, #FF7A3D, var(--fx-accent) 55%, #C24000)' }}
       >
         V
       </span>
@@ -131,7 +131,7 @@ export function CrmDashboard({ className }: { className?: string }) {
             </div>
             <div className="flex items-center gap-1">
               <span className="inline-flex items-center gap-1.5 px-1.5 text-[11px] text-(--fx-text-2)">
-                <span className="h-0.5 w-3 rounded-full bg-(--fx-accent)" aria-hidden="true" />
+                <span className="h-0.5 w-3 rounded-full bg-(--fx-series)" aria-hidden="true" />
                 Atual
               </span>
               <button

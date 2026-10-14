@@ -120,9 +120,9 @@ Política híbrida:
 
 ### Exceção: o dashboard do hero
 
-O hero mostra um dashboard financeiro de CRM fictício, interativo, como amostra do tipo de painel que entregamos. Ele simula o produto de um cliente, então **não segue o neo-brutalismo**: tem escopo próprio em `fx-root` (tema escuro fixo, raios suaves, hairlines, acento teal `#10A7A0`). A moldura em volta (`HudFrame`, cantoneiras, stickers) continua no v4.
+O hero mostra um dashboard financeiro de CRM fictício, interativo, como amostra do tipo de painel que entregamos. Ele simula o produto de um cliente, então **não segue o neo-brutalismo**: tem escopo próprio em `fx-root` (tema escuro fixo, raios suaves, hairlines), mas **com as cores da Crably**: neutros do tema escuro do site (`#0A0A0A`, `#111111`, `#F5F5F5`, `#B3B3B3`, `#8A8A8A`), laranja da marca e o verde/vermelho de estado do site. A moldura em volta (`HudFrame`, cantoneiras, stickers) continua no v4.
 
-- Cores validadas com o validador de dataviz contra a superfície `#0C1117`: acento dentro da banda de luminosidade e com contraste ≥ 3:1; o funil usa uma rampa ordinal de um matiz (`--fx-stage-1..5`) que termina no acento; período anterior em cinza (forma de ênfase, sem segundo matiz).
+- Cores validadas com o validador de dataviz contra o card `#111111`: `--fx-accent` é o laranja exato `#FF570E` (interface: seleção, logo, badges); `--fx-series` (`#F25A14`) é o passo mais próximo dentro da banda de luminosidade para linhas e marcas de dado (o `#FF570E` passa 0,008 do limite); o funil usa uma rampa ordinal laranja (`--fx-stage-1..5`, de `#7F2B00` a `#FF570E`); período anterior em cinza `#666666` (forma de ênfase, sem segundo matiz).
 - Interações: período (7D/30D/90D/12M) filtra tudo abaixo; clicar num indicador troca a métrica do gráfico; crosshair com tooltip (mouse, toque e setas do teclado); legenda liga/desliga o período anterior; alternância gráfico/tabela; clicar num estágio do funil filtra os negócios; ordenação dos negócios.
 - `data.ts` é determinístico (PRNG com semente, datas UTC fixas, formatação pt-BR manual, sem `Intl`/`Date.now`/`Math.sin`), para o HTML do servidor bater com o do cliente.
 - Dentro de `fx-root`, use os tokens `--fx-*` (`bg-(--fx-card)`, `text-(--fx-muted)` etc.), nunca os do site.
