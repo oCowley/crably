@@ -1,16 +1,16 @@
 'use client'
 
-import { useState, useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import Image from 'next/image'
-import {
-  signInWithEmailAndPassword,
-  createUserWithEmailAndPassword,
-  sendPasswordResetEmail,
-} from 'firebase/auth'
-import { Eye, EyeOff } from 'lucide-react'
+import { signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail } from 'firebase/auth'
+import { CheckCircle2 } from 'lucide-react'
 import { auth } from '@/lib/firebase'
 import { createUserProfile, getUserProfile } from '@/lib/auth'
-import Button from '@/components/ui/Button'
+import { Button } from '@/components/ui/Button'
+import { Field } from '@/components/ui/Field'
+import { Input } from '@/components/ui/Input'
+import { PasswordInput } from '@/components/ui/PasswordInput'
+import { cn } from '@/lib/cn'
 
 const ERROR_MESSAGES: Record<string, string> = {
   'auth/invalid-credential': 'E-mail ou senha incorretos.',
@@ -22,31 +22,40 @@ const ERROR_MESSAGES: Record<string, string> = {
   'auth/invalid-email': 'E-mail inválido.',
 }
 
-type StrengthLevel = { score: number; label: string; color: string }
+type Strength = { score: number; label: string; tone: string }
 
-function getPasswordStrength(pwd: string): StrengthLevel {
-  if (!pwd) return { score: 0, label: '', color: '' }
+function getPasswordStrength(pwd: string): Strength {
+  if (!pwd) return { score: 0, label: '', tone: '' }
   let score = 0
   if (pwd.length >= 8) score++
   if (pwd.length >= 12) score++
   if (/[A-Z]/.test(pwd)) score++
   if (/[0-9]/.test(pwd)) score++
   if (/[^A-Za-z0-9]/.test(pwd)) score++
-
-  if (score <= 1) return { score: 1, label: 'Muito fraca', color: 'bg-red-500' }
-  if (score === 2) return { score: 2, label: 'Fraca', color: 'bg-orange-500' }
-  if (score === 3) return { score: 3, label: 'Razoável', color: 'bg-yellow-400' }
-  if (score === 4) return { score: 4, label: 'Forte', color: 'bg-green-400' }
-  return { score: 5, label: 'Muito forte', color: 'bg-green-500' }
+  if (score <= 2) return { score: Math.max(1, score), label: score <= 1 ? 'Muito fraca' : 'Fraca', tone: 'bg-danger' }
+  if (score === 3) return { score, label: 'Razoável', tone: 'bg-warning' }
+  return { score, label: score === 4 ? 'Forte' : 'Muito forte', tone: 'bg-success' }
 }
 
 export type AuthMode = 'login' | 'register' | 'reset'
 
 interface AuthFormProps {
   initialMode?: 'login' | 'register'
-  /** Texto opcional exibido abaixo do título (ex: nome do produto escolhido) */
+  /** Texto opcional abaixo do título (ex.: nome do produto escolhido). */
   subtitle?: string
   onSuccess: (info: { isStaff: boolean }) => void
+}
+
+const TITLES: Record<AuthMode, string> = {
+  login: 'Bem-vindo de volta',
+  register: 'Crie sua conta',
+  reset: 'Recuperar senha',
+}
+
+const SUBTITLES: Record<AuthMode, string> = {
+  login: 'Entre para acompanhar seus pedidos e projetos.',
+  register: 'Leva menos de um minuto.',
+  reset: 'Enviamos um link para redefinir sua senha.',
 }
 
 export default function AuthForm({ initialMode = 'login', subtitle, onSuccess }: AuthFormProps) {
@@ -56,8 +65,6 @@ export default function AuthForm({ initialMode = 'login', subtitle, onSuccess }:
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
-  const [showPassword, setShowPassword] = useState(false)
-  const [showConfirm, setShowConfirm] = useState(false)
   const [error, setError] = useState('')
   const [resetSent, setResetSent] = useState(false)
 
@@ -67,14 +74,11 @@ export default function AuthForm({ initialMode = 'login', subtitle, onSuccess }:
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
     setError('')
-
     if (mode === 'register' && password !== confirmPassword) {
       setError('As senhas não coincidem.')
       return
     }
-
     setLoading(true)
-
     try {
       if (mode === 'reset') {
         await sendPasswordResetEmail(auth, email)
@@ -82,7 +86,6 @@ export default function AuthForm({ initialMode = 'login', subtitle, onSuccess }:
         setLoading(false)
         return
       }
-
       if (mode === 'register') {
         const { user } = await createUserWithEmailAndPassword(auth, email, password)
         await createUserProfile(user.uid, email, name.trim())
@@ -90,8 +93,7 @@ export default function AuthForm({ initialMode = 'login', subtitle, onSuccess }:
       } else {
         const { user } = await signInWithEmailAndPassword(auth, email, password)
         const profile = await getUserProfile(user.uid)
-        const isStaff = profile?.role === 'admin' || profile?.role === 'developer'
-        onSuccess({ isStaff })
+        onSuccess({ isStaff: profile?.role === 'admin' || profile?.role === 'developer' })
       }
     } catch (err: unknown) {
       const code = (err as { code?: string }).code ?? ''
@@ -108,204 +110,99 @@ export default function AuthForm({ initialMode = 'login', subtitle, onSuccess }:
     setEmail('')
     setPassword('')
     setConfirmPassword('')
-    setShowPassword(false)
-    setShowConfirm(false)
   }
 
-  const inputCls = "w-full h-11 px-4 rounded-xl bg-elevated border border-border-strong text-foreground placeholder:text-faint text-sm focus:outline-none focus:border-brand/40 focus:ring-1 focus:ring-brand/15 transition-all"
-
   return (
-    <div>
-      <div className="text-center mb-8">
-        <div className="mx-auto mb-4 w-10 h-10">
-          <Image src="/images/icone-crably.png" alt="Crably" width={40} height={40} className="rounded-xl shadow-lg shadow-brand/30" />
-        </div>
-        <h1 className="text-2xl font-bold text-foreground mb-2">
-          {mode === 'login' && 'Bem-vindo de volta'}
-          {mode === 'register' && 'Crie sua conta'}
-          {mode === 'reset' && 'Recuperar senha'}
-        </h1>
-        <p className="text-sm text-secondary">
-          {subtitle ?? (
-            <>
-              {mode === 'login' && 'Entre para acompanhar seus pedidos e projetos.'}
-              {mode === 'register' && 'Comece a usar a Crably hoje.'}
-              {mode === 'reset' && 'Enviaremos um link para redefinir sua senha.'}
-            </>
-          )}
-        </p>
+    <div key={mode} className="animate-fade-up">
+      <div className="mb-8 text-center">
+        <Image src="/images/icone-crably.png" alt="Crably" width={40} height={40} className="mx-auto mb-4 h-10 w-10 rounded-xl shadow-glow-sm" />
+        <h1 className="type-h3 text-foreground">{TITLES[mode]}</h1>
+        <p className="type-body-sm mt-1.5 text-secondary">{subtitle ?? SUBTITLES[mode]}</p>
       </div>
 
-      {/* Reset success state */}
       {resetSent ? (
         <div className="space-y-4">
-          <div className="px-4 py-3 rounded-xl bg-green-500/8 border border-green-500/20 text-green-400 text-sm text-center">
-            Link enviado! Verifique sua caixa de entrada.
+          <div className="flex items-center gap-2 rounded-xl border border-success/25 bg-success/10 px-4 py-3 text-sm text-success" role="status">
+            <CheckCircle2 size={16} aria-hidden="true" />
+            Link enviado. Verifique sua caixa de entrada.
           </div>
-          <button
-            onClick={() => switchMode('login')}
-            className="w-full text-sm text-brand hover:text-brand-hover transition-colors font-medium"
-          >
+          <Button variant="ghost" className="w-full" onClick={() => switchMode('login')}>
             Voltar para o login
-          </button>
+          </Button>
         </div>
       ) : (
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} className="space-y-4" noValidate={false}>
           {mode === 'register' && (
-            <div>
-              <label className="block text-sm font-medium text-secondary mb-2">Nome</label>
-              <input
-                type="text"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                required
-                placeholder="Seu nome"
-                className={inputCls}
-              />
-            </div>
+            <Field label="Nome" required>
+              <Input type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder="Seu nome" autoComplete="name" />
+            </Field>
           )}
 
-          <div>
-            <label className="block text-sm font-medium text-secondary mb-2">E-mail</label>
-            <input
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-              placeholder="voce@email.com"
-              className={inputCls}
-            />
-          </div>
+          <Field label="E-mail" required>
+            <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="voce@email.com" autoComplete="email" />
+          </Field>
 
           {mode !== 'reset' && (
-            <div className="space-y-3">
-              {/* Senha */}
-              <div>
-                <div className="flex items-center justify-between mb-2">
-                  <label className="block text-sm font-medium text-secondary">Senha</label>
-                  {mode === 'login' && (
-                    <button
-                      type="button"
-                      onClick={() => switchMode('reset')}
-                      className="text-xs text-muted hover:text-brand transition-colors"
-                    >
-                      Esqueceu a senha?
-                    </button>
-                  )}
-                </div>
-                <div className="relative">
-                  <input
-                    type={showPassword ? 'text' : 'password'}
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    required
-                    placeholder="••••••••"
-                    minLength={6}
-                    className={`${inputCls} pr-11`}
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted hover:text-secondary transition-colors"
-                  >
-                    {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
-                  </button>
-                </div>
+            <>
+              <Field
+                label={
+                  <span className="flex flex-1 items-center justify-between">
+                    Senha
+                    {mode === 'login' && (
+                      <button type="button" onClick={() => switchMode('reset')} className="text-xs font-medium text-muted transition-colors hover:text-brand-ink">
+                        Esqueceu a senha?
+                      </button>
+                    )}
+                  </span>
+                }
+                required
+                hint={mode === 'register' && password.length > 0 && strength.score < 3 ? 'Use maiúsculas, números e símbolos.' : undefined}
+              >
+                <PasswordInput
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Mínimo de 6 caracteres"
+                  minLength={6}
+                  autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+                />
+              </Field>
 
-                {/* Indicador de força — só no cadastro */}
-                {mode === 'register' && password.length > 0 && (
-                  <div className="mt-2 space-y-1.5">
-                    <div className="flex gap-1">
-                      {[1, 2, 3, 4, 5].map((i) => (
-                        <div
-                          key={i}
-                          className={`h-1 flex-1 rounded-full transition-all duration-300 ${
-                            i <= strength.score ? strength.color : 'bg-elevated'
-                          }`}
-                        />
-                      ))}
-                    </div>
-                    <p className="text-xs text-muted">
-                      Força: <span className={`font-medium ${
-                        strength.score <= 2 ? 'text-danger' :
-                        strength.score === 3 ? 'text-yellow-400' :
-                        'text-success'
-                      }`}>{strength.label}</span>
-                      <span className="ml-2 text-faint">
-                        {strength.score < 3 && '· Use maiúsculas, números e símbolos'}
-                      </span>
-                    </p>
+              {mode === 'register' && password.length > 0 && (
+                <div className="space-y-1.5" aria-live="polite">
+                  <div className="flex gap-1" aria-hidden="true">
+                    {[1, 2, 3, 4, 5].map((i) => (
+                      <span key={i} className={cn('h-1 flex-1 rounded-full transition-colors duration-300', i <= strength.score ? strength.tone : 'bg-elevated')} />
+                    ))}
                   </div>
-                )}
-              </div>
-
-              {/* Confirmar senha — só no cadastro */}
-              {mode === 'register' && (
-                <div>
-                  <label className="block text-sm font-medium text-secondary mb-2">Confirmar senha</label>
-                  <div className="relative">
-                    <input
-                      type={showConfirm ? 'text' : 'password'}
-                      value={confirmPassword}
-                      onChange={(e) => setConfirmPassword(e.target.value)}
-                      required
-                      placeholder="••••••••"
-                      className={`${inputCls} pr-11 ${
-                        !passwordsMatch ? 'border-red-500/40 focus:border-red-500/60' : ''
-                      }`}
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowConfirm(!showConfirm)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-muted hover:text-secondary transition-colors"
-                    >
-                      {showConfirm ? <EyeOff size={16} /> : <Eye size={16} />}
-                    </button>
-                  </div>
-                  {!passwordsMatch && (
-                    <p className="mt-1.5 text-xs text-danger">As senhas não coincidem.</p>
-                  )}
+                  <p className="type-small text-muted">
+                    Força da senha: <span className="font-medium text-foreground">{strength.label}</span>
+                  </p>
                 </div>
               )}
-            </div>
+
+              {mode === 'register' && (
+                <Field label="Confirmar senha" required error={!passwordsMatch ? 'As senhas não coincidem.' : undefined}>
+                  <PasswordInput value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} placeholder="Repita a senha" autoComplete="new-password" />
+                </Field>
+              )}
+            </>
           )}
 
           {error && (
-            <div className="px-4 py-3 rounded-xl bg-red-500/8 border border-red-500/20 text-red-400 text-sm">
+            <div className="rounded-xl border border-danger/25 bg-danger/10 px-4 py-3 text-sm text-danger" role="alert">
               {error}
             </div>
           )}
 
-          <Button
-            type="submit"
-            size="lg"
-            className="w-full mt-2 glow-brand-sm"
-            disabled={loading || (mode === 'register' && !passwordsMatch)}
-          >
-            {loading ? (
-              <span className="flex items-center justify-center gap-2">
-                <svg className="w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none">
-                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
-                </svg>
-                Carregando...
-              </span>
-            ) : (
-              <>
-                {mode === 'login' && 'Entrar'}
-                {mode === 'register' && 'Criar conta'}
-                {mode === 'reset' && 'Enviar link de recuperação'}
-              </>
-            )}
+          <Button type="submit" size="lg" className="cta-glow mt-2 w-full" loading={loading} disabled={mode === 'register' && !passwordsMatch}>
+            {mode === 'login' && 'Entrar'}
+            {mode === 'register' && 'Criar conta'}
+            {mode === 'reset' && 'Enviar link de recuperação'}
           </Button>
 
           <div className="mt-2 text-center">
             {mode === 'reset' ? (
-              <button
-                type="button"
-                onClick={() => switchMode('login')}
-                className="text-sm text-muted hover:text-brand transition-colors"
-              >
+              <button type="button" onClick={() => switchMode('login')} className="text-sm text-muted transition-colors hover:text-brand-ink">
                 Voltar para o login
               </button>
             ) : (
@@ -314,7 +211,7 @@ export default function AuthForm({ initialMode = 'login', subtitle, onSuccess }:
                 <button
                   type="button"
                   onClick={() => switchMode(mode === 'login' ? 'register' : 'login')}
-                  className="text-brand hover:text-brand-hover transition-colors font-medium"
+                  className="font-semibold text-brand-ink transition-colors hover:text-brand"
                 >
                   {mode === 'login' ? 'Criar agora' : 'Entrar'}
                 </button>

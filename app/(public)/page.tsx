@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import ScrollReveal from '@/components/ui/ScrollReveal'
-import SitesGrid from '@/components/sections/SitesGrid'
+import { CatalogGrid } from '@/components/catalog/CatalogGrid'
 import { Hero } from '@/components/sections/Hero'
 import { TickerStrip } from '@/components/sections/TickerStrip'
 import { Vantagens } from '@/components/sections/Vantagens'
@@ -76,7 +76,7 @@ export default function HomePage() {
             </p>
           </ScrollReveal>
 
-          <SitesGrid />
+          <CatalogGrid mode="landing" />
         </div>
       </section>
 

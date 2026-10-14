@@ -1,29 +1,30 @@
 import type { Metadata } from 'next'
-import ProductsGrid from './ProductsGrid'
+import { CatalogGrid } from '@/components/catalog/CatalogGrid'
+import { Sticker } from '@/components/ui/Sticker'
+import { DISCOUNT_PCT } from '@/lib/constants'
 
 export const metadata: Metadata = {
-  title: 'Sites',
-  description: 'Navegue pelos nossos sites premium prontos para produção.',
+  title: 'Modelos de site',
+  description: `Todos os modelos de site da Crably: preço fixo, ${DISCOUNT_PCT}% de desconto na primeira compra e entrega em até 14 dias úteis.`,
+  alternates: { canonical: '/products' },
 }
 
 export default function ProductsPage() {
   return (
-    <div className="pt-20 sm:pt-24 pb-16 sm:pb-32 px-4 sm:px-6">
-      <div className="max-w-6xl mx-auto">
-        {/* Header */}
-        <div className="text-center mb-10 sm:mb-16">
-          <p className="text-sm font-semibold text-brand uppercase tracking-widest mb-4">
-            Todos os sites
-          </p>
-          <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold text-foreground mb-4">
-            Feitos para converter
-          </h1>
-          <p className="text-lg text-secondary max-w-xl mx-auto">
-            Sites premium com preço fixo, entrega garantida e sem surpresas.
+    <div className="px-4 pb-16 pt-28 sm:px-6 sm:pb-32 sm:pt-32">
+      <div className="mx-auto max-w-6xl">
+        <div className="mb-12 max-w-2xl">
+          <div className="mb-5 flex flex-wrap items-center gap-2">
+            <Sticker tone="sun" size="sm">{DISCOUNT_PCT}% OFF na 1ª compra</Sticker>
+            <Sticker tone="cobalt" size="sm">Entrega em até 14 dias úteis</Sticker>
+          </div>
+          <h1 className="type-h1 text-foreground">Todos os modelos</h1>
+          <p className="type-body mt-4 text-secondary lg:text-lg">
+            Preço fixo, demo interativo de cada tipo de site e entrega em até 14 dias úteis após o envio das informações.
           </p>
         </div>
 
-        <ProductsGrid />
+        <CatalogGrid mode="catalog" />
       </div>
     </div>
   )

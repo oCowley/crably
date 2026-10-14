@@ -25,9 +25,11 @@ export interface Product {
   id: string
   name: string
   slug: string
+  /** Em centavos. */
   price: number
   description: string
   images: string[]
+  references?: { title: string; url: string }[]
 }
 
 export interface Order {

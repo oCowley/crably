@@ -17,7 +17,7 @@ export default function TermosPage() {
       summary={[
         'Você escolhe um modelo com escopo e preço fixos, envia as informações e recebe o site pronto.',
         'O prazo de até 14 dias úteis conta a partir do envio completo das informações.',
-        'A personalização é limitada ao escopo do modelo — não há desenvolvimento sob medida nem revisões ilimitadas.',
+        'A personalização é limitada ao escopo do modelo: não há desenvolvimento sob medida nem revisões ilimitadas.',
         'Cancelamento em até 7 dias com reembolso integral, desde que a produção não tenha começado.',
       ]}
       sections={[
@@ -36,15 +36,15 @@ export default function TermosPage() {
         {
           title: 'Preço e pagamento',
           items: [
-            'O preço de cada modelo é exibido na página do produto antes da contratação — sem taxas escondidas nem cobranças surpresa.',
+            'O preço de cada modelo é exibido na página do produto antes da contratação, sem taxas escondidas nem cobranças surpresa.',
             'Os pagamentos são processados pelo Asaas: PIX à vista ou cartão de crédito em até 3x sem juros.',
-            'Promoções — como o desconto de lançamento na primeira compra — têm condições próprias e podem ser alteradas ou encerradas a qualquer momento, sem afetar compras já concluídas.',
+            'Promoções, como o desconto de lançamento na primeira compra, têm condições próprias e podem ser alteradas ou encerradas a qualquer momento, sem afetar compras já concluídas.',
           ],
         },
         {
           title: 'Envio de informações e prazo de entrega',
           paragraphs: [
-            'O prazo de entrega de até 14 dias úteis começa a contar a partir do envio completo das informações solicitadas (textos, imagens, logotipo e dados da empresa). Enquanto as informações não forem enviadas, o prazo não corre — e atrasos no envio adiam a entrega na mesma proporção.',
+            'O prazo de entrega de até 14 dias úteis começa a contar a partir do envio completo das informações solicitadas (textos, imagens, logotipo e dados da empresa). Enquanto as informações não forem enviadas, o prazo não corre, e atrasos no envio adiam a entrega na mesma proporção.',
             'Quando contratado, o pacote Express reduz o prazo para até 7 dias úteis, nas mesmas condições.',
           ],
         },
@@ -55,7 +55,7 @@ export default function TermosPage() {
           ],
           items: [
             'Não está incluído desenvolvimento sob medida nem funcionalidades fora do modelo.',
-            'Ajustes são limitados ao escopo contratado — não há revisões ilimitadas.',
+            'Ajustes são limitados ao escopo contratado: não há revisões ilimitadas.',
             'Solicitações fora do escopo podem ser recusadas ou orçadas separadamente.',
           ],
         },

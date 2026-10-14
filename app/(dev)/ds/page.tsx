@@ -28,6 +28,8 @@ import { Avatar } from '@/components/ui/Avatar'
 import { Table, TBody, TD, TH, THead, TR } from '@/components/ui/Table'
 import ThemeToggle from '@/components/ui/ThemeToggle'
 import { STAGE_ORDER } from '@/lib/project-stages'
+import { DemoFrame } from '@/components/demos/DemoFrame'
+import { DEMO_KEYS, DEMOS } from '@/components/demos/registry'
 import DsPlayground from './DsPlayground'
 
 export const metadata = { title: 'Design System v3', robots: { index: false, follow: false } }
@@ -248,6 +250,21 @@ export default function DesignSystemPage() {
         </Section>
 
         <DsPlayground />
+
+        <Section title="Demos interativos" note="Um por tipo de site. Cada demo simula o site de um cliente (acento próprio), roda em MotionIsland e expõe um recorte real do código.">
+          <div className="space-y-8">
+            {DEMO_KEYS.map((key) => (
+              <div key={key} id={`demo-${key}`} className="space-y-3">
+                <div className="flex flex-wrap items-center gap-2">
+                  <Sticker tone="ink" size="sm">{key}</Sticker>
+                  <span className="type-title text-foreground">{DEMOS[key].title}</span>
+                  <span className="type-body-sm text-muted">{DEMOS[key].description}</span>
+                </div>
+                <DemoFrame demo={key} variant="inline" />
+              </div>
+            ))}
+          </div>
+        </Section>
       </div>
     </div>
   )

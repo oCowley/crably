@@ -1,11 +1,7 @@
 import Link from 'next/link'
-import { Check, ArrowRight } from 'lucide-react'
-
-/* ──────────────────────────────────────────────────────────────
-   Casca visual das páginas legais (Privacidade / Termos).
-   Segue o padrão da landing: eyebrow mono, font-display,
-   numeração técnica de seções e hairlines.
-────────────────────────────────────────────────────────────── */
+import { ArrowRight, Check } from 'lucide-react'
+import { Card } from '@/components/ui/Card'
+import { Sticker } from '@/components/ui/Sticker'
 
 export type LegalSection = {
   title: string
@@ -25,80 +21,66 @@ interface Props {
   crossLink: { href: string; label: string }
 }
 
+/** Casca das páginas legais: 1 eyebrow, resumo em card com sticker, seções numeradas. */
 export default function LegalPage({ eyebrow, title, intro, updated, summaryTitle, summary, sections, crossLink }: Props) {
   return (
-    <div className="pt-28 sm:pt-32 pb-16 sm:pb-24 px-4 sm:px-6">
-      <div className="max-w-3xl mx-auto">
-        {/* Cabeçalho */}
+    <div className="px-4 pb-16 pt-28 sm:px-6 sm:pb-24 sm:pt-32">
+      <div className="mx-auto max-w-3xl">
         <p className="eyebrow mb-4">{eyebrow}</p>
-        <h1 className="font-display text-4xl sm:text-5xl font-bold tracking-[-0.02em] text-foreground mb-5">
-          {title}
-        </h1>
-        <p className="text-secondary leading-relaxed max-w-2xl">{intro}</p>
-        <p className="mt-5 font-mono text-[11px] uppercase tracking-widest text-faint">
-          Última atualização — {updated}
-        </p>
+        <h1 className="type-h1 mb-5 text-foreground">{title}</h1>
+        <p className="type-body max-w-2xl text-secondary lg:text-lg">{intro}</p>
+        <p className="type-label mt-5 text-muted">Atualizado em {updated}</p>
 
-        {/* Resumo em linguagem simples */}
-        <div className="mt-10 bento-card card-spotlight p-6">
-          <p className="font-mono text-[10px] uppercase tracking-widest text-faint mb-4">{summaryTitle}</p>
+        <Card spotlight className="mt-10" badge={<Sticker tone="ink" size="sm">Resumo</Sticker>}>
+          <p className="type-label mb-4 text-muted">{summaryTitle}</p>
           <ul className="space-y-2.5">
             {summary.map((item) => (
-              <li key={item} className="flex items-start gap-2 text-sm text-secondary leading-relaxed">
-                <Check size={14} className="text-brand shrink-0 mt-0.5" />
+              <li key={item} className="flex items-start gap-2 text-sm leading-relaxed text-secondary">
+                <Check size={14} className="mt-0.5 shrink-0 text-brand" aria-hidden="true" />
                 <span>{item}</span>
               </li>
             ))}
           </ul>
-        </div>
+        </Card>
 
-        {/* Seções numeradas */}
         <div className="mt-14 space-y-12">
           {sections.map((section, i) => (
             <section key={section.title}>
-              <h2 className="flex items-baseline gap-3 font-display text-xl sm:text-2xl font-bold tracking-[-0.01em] text-foreground mb-4">
-                <span className="font-mono text-xs font-medium text-brand tracking-[0.14em]">
-                  {String(i + 1).padStart(2, '0')}
-                </span>
+              <h2 className="type-h3 mb-4 flex items-baseline gap-3 text-foreground">
+                <span className="font-mono text-xs font-medium tracking-mono text-brand-ink">{String(i + 1).padStart(2, '0')}</span>
                 {section.title}
               </h2>
               {section.paragraphs?.map((p) => (
-                <p key={p} className="text-[15px] text-secondary leading-relaxed mb-3">
+                <p key={p} className="type-body-sm mb-3 text-secondary lg:text-[15px]">
                   {p}
                 </p>
               ))}
               {section.items && (
-                <ul className="space-y-2 mt-1 mb-3">
+                <ul className="mb-3 mt-1 space-y-2">
                   {section.items.map((item) => (
-                    <li key={item} className="flex items-start gap-2.5 text-[15px] text-secondary leading-relaxed">
-                      <span className="mt-[11px] w-3 h-px bg-brand/60 shrink-0" aria-hidden="true" />
+                    <li key={item} className="type-body-sm flex items-start gap-2.5 text-secondary lg:text-[15px]">
+                      <span className="mt-[11px] h-px w-3 shrink-0 bg-brand/60" aria-hidden="true" />
                       <span>{item}</span>
                     </li>
                   ))}
                 </ul>
               )}
-              {section.footnote && (
-                <p className="text-[13px] text-muted leading-relaxed mt-2">{section.footnote}</p>
-              )}
+              {section.footnote && <p className="type-small mt-2 text-muted">{section.footnote}</p>}
             </section>
           ))}
         </div>
 
-        {/* Rodapé da página */}
         <div className="hairline-glow mt-16" />
-        <div className="mt-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="mt-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <p className="text-sm text-muted">
             Dúvidas? Fale com a gente em{' '}
-            <a href="mailto:contato@crably.com.br" className="text-brand hover:text-brand-light transition-colors">
+            <a href="mailto:contato@crably.com.br" className="font-medium text-brand-ink transition-colors hover:text-brand">
               contato@crably.com.br
             </a>
           </p>
-          <Link
-            href={crossLink.href}
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-secondary hover:text-brand transition-colors"
-          >
+          <Link href={crossLink.href} className="press inline-flex items-center gap-1.5 text-sm font-medium text-secondary transition-colors hover:text-brand-ink">
             {crossLink.label}
-            <ArrowRight size={14} />
+            <ArrowRight size={14} aria-hidden="true" />
           </Link>
         </div>
       </div>

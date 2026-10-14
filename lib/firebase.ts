@@ -2,15 +2,7 @@ import { initializeApp, getApps, getApp } from 'firebase/app'
 import { getAuth } from 'firebase/auth'
 import { getFirestore } from 'firebase/firestore'
 import { getStorage } from 'firebase/storage'
-
-const firebaseConfig = {
-  apiKey: "AIzaSyB7kKFnClE3A1qwZ0rcZXLtrp5-SaFrk6k" ,
-  authDomain: "cowly-b997b.firebaseapp.com",
-  projectId: "cowly-b997b",
-  storageBucket: "cowly-b997b.firebasestorage.app",
-  messagingSenderId: "916420581401",
-  appId: "1:916420581401:web:a36df2886ed909f484f288",
-}
+import { firebaseConfig } from './firebase-config'
 
 const app = getApps().length ? getApp() : initializeApp(firebaseConfig)
 
