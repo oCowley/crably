@@ -40,7 +40,7 @@ export function KpiTile({ label, icon: Icon, kpi, spark, format, selected, onSel
       className={cn(
         'group relative overflow-hidden rounded-xl border p-3 text-left outline-none transition-[border-color,background-color,box-shadow] duration-200 focus-visible:ring-2 focus-visible:ring-(--fx-accent-line)',
         selected
-          ? 'border-(--fx-accent-line) bg-(--fx-accent-soft) shadow-[0_10px_30px_-14px_rgba(255,87,14,0.6)]'
+          ? 'border-(--fx-accent-line) bg-(--fx-accent-soft) shadow-(--fx-kpi-glow)'
           : 'border-(--fx-line) bg-(--fx-card) hover:border-(--fx-line-strong) hover:bg-(--fx-card-hi)'
       )}
     >

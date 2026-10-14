@@ -22,7 +22,7 @@ function Rail() {
   return (
     <div className="hidden w-14 shrink-0 flex-col items-center gap-1.5 border-r border-(--fx-line) py-4 @2xl:flex" aria-hidden="true">
       <span
-        className="mb-3 grid h-8 w-8 place-items-center rounded-lg text-sm font-bold text-(--fx-bg)"
+        className="mb-3 grid h-8 w-8 place-items-center rounded-lg text-sm font-bold text-(--fx-on-accent)"
         style={{ background: 'linear-gradient(135deg, #FF7A3D, var(--fx-accent) 55%, #C24000)' }}
       >
         V
@@ -96,7 +96,7 @@ export function CrmDashboard({ className }: { className?: string }) {
             <p className="truncate text-[10px] font-medium uppercase tracking-[0.14em] text-(--fx-muted)">Vértice CRM / Financeiro</p>
             <p className="mt-0.5 flex items-center gap-2 text-sm font-semibold text-(--fx-text) @md:text-base">
               Visão geral
-              <span className="hidden items-center gap-1.5 rounded-full border border-(--fx-accent-line) bg-(--fx-accent-soft) px-2 py-px text-[10px] font-medium text-(--fx-accent) @lg:inline-flex">
+              <span className="hidden items-center gap-1.5 rounded-full border border-(--fx-accent-line) bg-(--fx-accent-soft) px-2 py-px text-[10px] font-medium text-(--fx-accent-text) @lg:inline-flex">
                 <span className="relative h-1.5 w-1.5" aria-hidden="true">
                   <span className="fx-ping absolute inset-0 rounded-full bg-(--fx-accent)" />
                   <span className="relative block h-1.5 w-1.5 rounded-full bg-(--fx-accent)" />

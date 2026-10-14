@@ -955,55 +955,102 @@ html.theme-transition *::after {
 }
 
 /* ─── Demo do hero: dashboard financeiro de CRM ─────────────────
-   Visual próprio (fintech escuro, raios suaves, hairlines), fora do
-   neo-brutalismo, mas com as cores da Crably: neutros do tema escuro do
-   site e o laranja da marca. Validado com o validador de dataviz sobre
-   #111111: --fx-accent é o laranja exato (interface); --fx-series é o passo
-   mais próximo dentro da banda de L para marcas de dado (#FF570E passa
-   0,008 do limite); o funil é uma rampa ordinal laranja que termina na marca. */
+   Visual próprio (fintech, raios suaves, hairlines), fora do neo-brutalismo,
+   mas nas cores da Crably e acompanhando o tema do site: claro por padrão,
+   escuro sob .dark (mesmos neutros, laranja da marca e success/danger).
+   Validado com o validador de dataviz contra o card de cada tema (#FFFFFF e
+   #111111). --fx-accent = laranja exato (interface); --fx-series = cor das
+   marcas de dado (no escuro, o passo mais próximo dentro da banda de L,
+   porque #FF570E passa 0,008 do limite); --fx-accent-text = brand-ink do
+   site para texto pequeno; funil = rampa ordinal laranja (clara → escura no
+   tema claro, apagada → marca no escuro). */
 @utility fx-root {
-  --fx-bg: #0A0A0A;
-  --fx-card: #111111;
-  --fx-card-hi: #1A1A1A;
-  --fx-hover: rgba(242,242,242,0.04);
-  --fx-line: rgba(242,242,242,0.08);
-  --fx-line-strong: rgba(242,242,242,0.16);
-  --fx-grid: rgba(242,242,242,0.06);
-  --fx-text: #F5F5F5;
-  --fx-text-2: #B3B3B3;
-  --fx-muted: #8A8A8A;
+  --fx-bg: #F5F4F0;
+  --fx-card: #FFFFFF;
+  --fx-card-hi: #F0EFEA;
+  --fx-pop: #FFFFFF;
+  --fx-hover: rgba(15,15,15,0.04);
+  --fx-line: rgba(15,15,15,0.09);
+  --fx-line-strong: rgba(15,15,15,0.16);
+  --fx-grid: rgba(15,15,15,0.07);
+  --fx-text: #0F0F0F;
+  --fx-text-2: #3A3A3A;
+  --fx-muted: #6B6B6B;
   --fx-accent: #FF570E;
-  --fx-series: #F25A14;
-  --fx-accent-soft: rgba(255,87,14,0.12);
-  --fx-accent-line: rgba(255,87,14,0.5);
-  --fx-prev: #666666;
-  --fx-up: #4ADE80;
-  --fx-down: #F87171;
-  --fx-stage-1: #7F2B00;
-  --fx-stage-2: #9D3701;
-  --fx-stage-3: #BB4303;
-  --fx-stage-4: #DA5005;
-  --fx-stage-5: #FF570E;
+  --fx-accent-text: #C24000;
+  --fx-on-accent: #0F0F0F;
+  --fx-series: #FF570E;
+  --fx-accent-soft: rgba(255,87,14,0.08);
+  --fx-accent-line: rgba(255,87,14,0.55);
+  --fx-prev: #8A8A8A;
+  --fx-up: #15803D;
+  --fx-down: #DC2626;
+  --fx-stage-1: #FF9B76;
+  --fx-stage-2: #FF7640;
+  --fx-stage-3: #EB5D1B;
+  --fx-stage-4: #D04C04;
+  --fx-stage-5: #B24003;
+  --fx-glow-color: rgba(255,87,14,0.28);
+  --fx-glow-blur: 4px;
+  --fx-kpi-glow: 0 10px 28px -16px rgba(255,87,14,0.55);
+  --fx-card-shadow: 0 1px 2px rgba(15,15,15,0.04), 0 10px 30px -22px rgba(15,15,15,0.3);
+  --fx-pop-shadow: 0 14px 34px -14px rgba(15,15,15,0.3);
+  --fx-halo: rgba(255,87,14,0.07);
+  --fx-dots: rgba(15,15,15,0.05);
   --radius-sm: 0.25rem;
   --radius-md: 0.375rem;
   --radius-lg: 0.5rem;
   --radius-xl: 0.75rem;
   --radius-2xl: 1rem;
-  color-scheme: dark;
+  color-scheme: light;
   color: var(--fx-text);
   background:
-    radial-gradient(110% 70% at 100% 0%, rgba(255,87,14,0.10), transparent 55%),
-    radial-gradient(rgba(255,255,255,0.035) 1px, transparent 1px) 0 0 / 18px 18px,
+    radial-gradient(110% 70% at 100% 0%, var(--fx-halo), transparent 55%),
+    radial-gradient(var(--fx-dots) 1px, transparent 1px) 0 0 / 18px 18px,
     var(--fx-bg);
+
+  .dark & {
+    --fx-bg: #0A0A0A;
+    --fx-card: #111111;
+    --fx-card-hi: #1A1A1A;
+    --fx-pop: #1A1A1A;
+    --fx-hover: rgba(242,242,242,0.04);
+    --fx-line: rgba(242,242,242,0.08);
+    --fx-line-strong: rgba(242,242,242,0.16);
+    --fx-grid: rgba(242,242,242,0.06);
+    --fx-text: #F5F5F5;
+    --fx-text-2: #B3B3B3;
+    --fx-muted: #8A8A8A;
+    --fx-accent-text: #FF7A3D;
+    --fx-series: #F25A14;
+    --fx-accent-soft: rgba(255,87,14,0.12);
+    --fx-accent-line: rgba(255,87,14,0.5);
+    --fx-prev: #666666;
+    --fx-up: #4ADE80;
+    --fx-down: #F87171;
+    --fx-stage-1: #7F2B00;
+    --fx-stage-2: #9D3701;
+    --fx-stage-3: #BB4303;
+    --fx-stage-4: #DA5005;
+    --fx-stage-5: #FF570E;
+    --fx-glow-color: rgba(242,90,20,0.5);
+    --fx-glow-blur: 6px;
+    --fx-kpi-glow: 0 10px 30px -14px rgba(255,87,14,0.6);
+    --fx-card-shadow: inset 0 1px 0 rgba(255,255,255,0.04), 0 10px 30px -18px rgba(0,0,0,0.8);
+    --fx-pop-shadow: 0 12px 32px -12px rgba(0,0,0,0.9);
+    --fx-halo: rgba(255,87,14,0.10);
+    --fx-dots: rgba(255,255,255,0.035);
+    color-scheme: dark;
+  }
 }
 @utility fx-card {
   background: linear-gradient(180deg, rgba(255,255,255,0.025), rgba(255,255,255,0) 45%), var(--fx-card);
   border: 1px solid var(--fx-line);
   border-radius: 0.75rem;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,0.04), 0 10px 30px -18px rgba(0,0,0,0.8);
+  box-shadow: var(--fx-card-shadow);
 }
 @utility fx-glow {
-  filter: drop-shadow(0 0 6px rgba(242,90,20,0.5));
+  filter: drop-shadow(0 0 var(--fx-glow-blur) var(--fx-glow-color));
 }
 @utility fx-reveal {
   animation: fx-reveal 900ms cubic-bezier(0.22, 1, 0.36, 1) both;

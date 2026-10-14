@@ -177,7 +177,7 @@ export function TrendChart({ series, label, format, axis, zeroBased, showPrev, a
                 aria-hidden="true"
               />
               <div
-                className="pointer-events-none absolute top-0 z-(--z-raised) min-w-36 rounded-lg border border-(--fx-line-strong) bg-(--fx-card-hi) px-3 py-2 text-[11px] shadow-[0_12px_32px_-12px_rgba(0,0,0,0.9)]"
+                className="pointer-events-none absolute top-0 z-(--z-raised) min-w-36 rounded-lg border border-(--fx-line-strong) bg-(--fx-pop) px-3 py-2 text-[11px] shadow-(--fx-pop-shadow)"
                 style={{ left: `${xPct(idx)}%`, transform: flip ? 'translateX(calc(-100% - 12px))' : 'translateX(12px)' }}
                 aria-hidden="true"
               >
