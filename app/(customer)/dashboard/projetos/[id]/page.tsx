@@ -65,7 +65,7 @@ export default function ProjetoDetailPage() {
         domainName: data.domainName ?? undefined,
       })
       setLoading(false)
-    })
+    }, () => router.push('/dashboard/projetos')) // sem permissão (pedido de outra conta)
     return unsub
   }, [id, user, router])
 

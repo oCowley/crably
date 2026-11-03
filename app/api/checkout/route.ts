@@ -7,20 +7,14 @@ import {
   getPixQrCode,
   getCallbackBaseUrl,
 } from '@/lib/asaas'
+import { FieldValue } from 'firebase-admin/firestore'
+import { HttpError, requireUser } from '@/lib/api-auth'
 import { MAX_INSTALLMENTS } from '@/lib/constants'
-import { db } from '@/lib/firebase'
-import {
-  collection,
-  addDoc,
-  updateDoc,
-  serverTimestamp,
-} from 'firebase/firestore'
+import { adminDb } from '@/lib/firebase-admin'
 import type { CartItem } from '@/types'
 
 interface CheckoutBody {
   items: CartItem[]
-  userId: string
-  userEmail: string
   method: 'pix' | 'card'
   // Obrigatórios para PIX (cobrança transparente exige customer com CPF)
   buyerName?: string
@@ -29,10 +23,12 @@ interface CheckoutBody {
 
 export async function POST(req: NextRequest) {
   try {
+    // Dono do pedido vem do token de login, nunca do corpo da requisição
+    const { uid: userId, email: userEmail } = await requireUser(req)
     const body = (await req.json()) as CheckoutBody
-    const { items, userId, userEmail, method, buyerName, buyerCpf } = body
+    const { items, method, buyerName, buyerCpf } = body
 
-    if (!items?.length || !userId || !userEmail) {
+    if (!items?.length || !userEmail) {
       return NextResponse.json({ error: 'Dados inválidos' }, { status: 400 })
     }
     if (method === 'pix' && !buyerCpf) {
@@ -41,9 +37,10 @@ export async function POST(req: NextRequest) {
 
     // 1. Persiste os pedidos no Firestore ANTES do pagamento
     // O preço já vem com desconto aplicado pelo cliente
+    const ordersCol = adminDb().collection('orders')
     const orderRefs = await Promise.all(
       items.map((item) => {
-        return addDoc(collection(db, 'orders'), {
+        return ordersCol.add({
           userId,
           productName: item.productName,
           productType: item.productType,
@@ -55,7 +52,7 @@ export async function POST(req: NextRequest) {
           status: 'pending_payment',
           deliveryUrl: null,
           checkoutId: '',
-          createdAt: serverTimestamp(),
+          createdAt: FieldValue.serverTimestamp(),
         })
       })
     )
@@ -80,7 +77,7 @@ export async function POST(req: NextRequest) {
 
         // checkoutId guarda o id do gateway (pay_... no PIX, uuid no checkout hospedado)
         await Promise.all(
-          orderRefs.map((ref) => updateDoc(ref, { checkoutId: payment.id }))
+          orderRefs.map((ref) => ref.update({ checkoutId: payment.id }))
         )
 
         const qr = await getPixQrCode(payment.id)
@@ -124,11 +121,14 @@ export async function POST(req: NextRequest) {
     })
 
     await Promise.all(
-      orderRefs.map((ref) => updateDoc(ref, { checkoutId: checkout.id }))
+      orderRefs.map((ref) => ref.update({ checkoutId: checkout.id }))
     )
 
     return NextResponse.json({ url: checkout.link })
   } catch (error) {
+    if (error instanceof HttpError) {
+      return NextResponse.json({ error: error.message }, { status: error.status })
+    }
     const msg = error instanceof Error ? error.message : String(error)
     console.error('[checkout] ERRO:', msg)
     // O texto do Asaas (ex.: "O CPF informado é inválido.") ajuda o cliente; detalhes técnicos ficam no log

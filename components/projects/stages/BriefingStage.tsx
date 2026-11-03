@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/Button'
 import { Field } from '@/components/ui/Field'
 import { Input } from '@/components/ui/Input'
 import { Textarea } from '@/components/ui/Textarea'
+import { authFetch } from '@/lib/api-client'
 import type { DashboardOrder } from '@/types'
 
 export default function BriefingStage({ order }: { order: DashboardOrder; active: boolean; done: boolean }) {
@@ -29,9 +30,8 @@ export default function BriefingStage({ order }: { order: DashboardOrder; active
     setSaving(true)
     setError('')
     try {
-      const res = await fetch(`/api/projetos/${order.id}/briefing`, {
+      const res = await authFetch(`/api/projetos/${order.id}/briefing`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ notes, references: refs }),
       })
       if (!res.ok) throw new Error('Erro ao salvar briefing')

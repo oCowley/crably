@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { collection, getDocs, query, where } from 'firebase/firestore'
 import { AlertCircle, Calendar, CheckCircle2, Clock, Video } from 'lucide-react'
 import { db } from '@/lib/firebase'
+import { authFetch } from '@/lib/api-client'
 import { Button } from '@/components/ui/Button'
 import { IconTile } from '@/components/ui/IconTile'
 import { Skeleton } from '@/components/ui/Skeleton'
@@ -22,6 +23,7 @@ export default function AgendamentoStage({ order }: { order: DashboardOrder; act
   const [selected, setSelected] = useState<string | null>(null)
   const [booking, setBooking] = useState(false)
   const [booked, setBooked] = useState(false)
+  const [bookError, setBookError] = useState<string | null>(null)
 
   useEffect(() => {
     if (skipFetch) return
@@ -45,13 +47,28 @@ export default function AgendamentoStage({ order }: { order: DashboardOrder; act
   async function handleBook() {
     if (!selected) return
     setBooking(true)
-    await fetch(`/api/projetos/${order.id}/slot`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ slotId: selected }),
-    })
-    setBooked(true)
-    setBooking(false)
+    setBookError(null)
+    try {
+      const res = await authFetch(`/api/projetos/${order.id}/slot`, {
+        method: 'POST',
+        body: JSON.stringify({ slotId: selected }),
+      })
+      if (res.ok) {
+        setBooked(true)
+      } else {
+        const data = (await res.json().catch(() => ({}))) as { error?: string }
+        setBookError(data.error ?? 'Não foi possível reservar o horário. Tente novamente.')
+        // Horário tomado por outro cliente: some da lista
+        if (res.status === 409) {
+          setSlots((list) => list.filter((s) => s.id !== selected))
+          setSelected(null)
+        }
+      }
+    } catch {
+      setBookError('Erro de conexão. Verifique sua internet e tente novamente.')
+    } finally {
+      setBooking(false)
+    }
   }
 
   if (order.meetSlotId && !isConfirmed) {
@@ -141,6 +158,11 @@ export default function AgendamentoStage({ order }: { order: DashboardOrder; act
               )
             })}
           </div>
+          {bookError && (
+            <p className="type-small text-danger" role="alert">
+              {bookError}
+            </p>
+          )}
           <Button onClick={handleBook} disabled={!selected} loading={booking} iconLeft={CheckCircle2}>
             Confirmar horário
           </Button>

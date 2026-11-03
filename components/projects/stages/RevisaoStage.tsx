@@ -5,6 +5,7 @@ import { useSearchParams } from 'next/navigation'
 import { doc, serverTimestamp, updateDoc } from 'firebase/firestore'
 import { AlertCircle, ArrowRight, CheckCircle2, RefreshCw, SkipForward } from 'lucide-react'
 import { db } from '@/lib/firebase'
+import { authFetch } from '@/lib/api-client'
 import { Button } from '@/components/ui/Button'
 import { IconTile } from '@/components/ui/IconTile'
 import { Sticker } from '@/components/ui/Sticker'
@@ -21,7 +22,7 @@ export default function RevisaoStage({ order }: { order: DashboardOrder; active:
     setLoading(true)
     setError(null)
     try {
-      const res = await fetch(`/api/projetos/${order.id}/revision`, { method: 'POST' })
+      const res = await authFetch(`/api/projetos/${order.id}/revision`, { method: 'POST' })
       const data = (await res.json()) as { url?: string; error?: string }
       if (data.url) {
         window.open(data.url, '_blank', 'noopener,noreferrer')

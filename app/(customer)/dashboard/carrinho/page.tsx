@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { ShoppingBag } from 'lucide-react'
 import { collection, doc, getDoc, getDocs, query, serverTimestamp, setDoc, where } from 'firebase/firestore'
 import { db } from '@/lib/firebase'
+import { authFetch } from '@/lib/api-client'
 import { useAuth } from '@/contexts/AuthContext'
 import { useCart } from '@/contexts/CartContext'
 import { Badge } from '@/components/ui/Badge'
@@ -113,13 +114,10 @@ export default function CarrinhoPage() {
           }))
         : items
 
-      const res = await fetch('/api/checkout', {
+      const res = await authFetch('/api/checkout', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           items: itemsWithDiscount,
-          userId: user.uid,
-          userEmail: user.email ?? '',
           method: paymentMethod,
           buyerName: profile?.name ?? '',
           buyerCpf: rawCpf,

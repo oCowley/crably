@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { db } from '@/lib/firebase'
-import { doc, updateDoc, serverTimestamp } from 'firebase/firestore'
+import { FieldValue } from 'firebase-admin/firestore'
+import { errorResponse, HttpError, requireOwnOrder } from '@/lib/api-auth'
 
 interface BriefingBody {
   notes: string
@@ -8,18 +8,23 @@ interface BriefingBody {
 }
 
 export async function POST(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params
-  const { notes, references }: BriefingBody = await req.json()
+  try {
+    const { id } = await params
+    const { ref } = await requireOwnOrder(req, id)
+    const { notes, references }: BriefingBody = await req.json()
+    if (typeof notes !== 'string' || !Array.isArray(references)) throw new HttpError(400, 'Dados inválidos.')
 
-  if (!id) return NextResponse.json({ error: 'Missing id' }, { status: 400 })
-  const refs = references.filter(Boolean).slice(0, 5)
+    const refs = references.filter((r): r is string => typeof r === 'string' && r.trim().length > 0).slice(0, 5)
 
-  await updateDoc(doc(db, 'orders', id), {
-    briefingNotes: notes,
-    references: refs,
-    projectStage: 'agendamento',
-    updatedAt: serverTimestamp(),
-  })
+    await ref.update({
+      briefingNotes: notes,
+      references: refs,
+      projectStage: 'agendamento',
+      updatedAt: FieldValue.serverTimestamp(),
+    })
 
-  return NextResponse.json({ ok: true })
+    return NextResponse.json({ ok: true })
+  } catch (err) {
+    return errorResponse(err, 'briefing')
+  }
 }

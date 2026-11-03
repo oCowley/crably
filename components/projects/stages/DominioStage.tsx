@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/Button'
 import { Field } from '@/components/ui/Field'
 import { IconTile } from '@/components/ui/IconTile'
 import { Input } from '@/components/ui/Input'
+import { authFetch } from '@/lib/api-client'
 import { cn } from '@/lib/cn'
 import type { DashboardOrder } from '@/types'
 import { DnsRecordsTable } from '../DnsRecordsTable'
@@ -37,9 +38,8 @@ export default function DominioStage({ order }: { order: DashboardOrder; active:
     if (!domainName.trim() || !confirmed) return
     setSaving(true)
     try {
-      const res = await fetch(`/api/projetos/${order.id}/domain`, {
+      const res = await authFetch(`/api/projetos/${order.id}/domain`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ domainName: domainName.trim() }),
       })
       if (res.ok) setSaved(true)

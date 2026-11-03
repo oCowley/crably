@@ -1,14 +1,6 @@
-import { db } from '@/lib/firebase'
-import {
-  doc,
-  setDoc,
-  updateDoc,
-  getDocs,
-  query,
-  collection,
-  where,
-  serverTimestamp,
-} from 'firebase/firestore'
+import 'server-only'
+import { FieldValue } from 'firebase-admin/firestore'
+import { adminDb } from './firebase-admin'
 
 export interface FulfillmentResult {
   orders: number
@@ -19,14 +11,16 @@ export interface FulfillmentResult {
  * Marca como pagos os pedidos vinculados a um id do Asaas
  * (uuid do checkout hospedado ou pay_... da cobrança PIX transparente).
  * Idempotente: pode ser chamada pelo webhook e pela confirmação manual.
+ * Roda com o Admin SDK: só deve ser chamada depois de confirmar o pagamento no Asaas.
  *
  * - checkoutId          → compra principal (pending_payment → aguardando)
  * - revisionCheckoutId  → revisão paga (projectStage → em_revisao)
  */
 export async function markOrdersPaid(gatewayId: string): Promise<FulfillmentResult> {
-  const ordersSnap = await getDocs(
-    query(collection(db, 'orders'), where('checkoutId', '==', gatewayId))
-  )
+  const db = adminDb()
+  const orders = db.collection('orders')
+
+  const ordersSnap = await orders.where('checkoutId', '==', gatewayId).get()
 
   if (!ordersSnap.empty) {
     // O Asaas entrega eventos "ao menos uma vez": só avança pedidos ainda pendentes,
@@ -34,10 +28,10 @@ export async function markOrdersPaid(gatewayId: string): Promise<FulfillmentResu
     const pending = ordersSnap.docs.filter((d) => d.data().status === 'pending_payment')
     await Promise.all(
       pending.map((d) =>
-        updateDoc(d.ref, {
+        d.ref.update({
           status: 'aguardando',
           projectStage: 'briefing',
-          updatedAt: serverTimestamp(),
+          updatedAt: FieldValue.serverTimestamp(),
         })
       )
     )
@@ -45,25 +39,22 @@ export async function markOrdersPaid(gatewayId: string): Promise<FulfillmentResu
     // Marca primeira compra como concluída
     const userId = ordersSnap.docs[0].data().userId as string | undefined
     if (userId) {
-      await setDoc(
-        doc(db, 'users', userId),
-        { firstPurchaseDone: true, updatedAt: serverTimestamp() },
-        { merge: true }
-      )
+      await db
+        .collection('users')
+        .doc(userId)
+        .set({ firstPurchaseDone: true, updatedAt: FieldValue.serverTimestamp() }, { merge: true })
     }
     return { orders: ordersSnap.size, revisions: 0 }
   }
 
-  const revisionSnap = await getDocs(
-    query(collection(db, 'orders'), where('revisionCheckoutId', '==', gatewayId))
-  )
+  const revisionSnap = await orders.where('revisionCheckoutId', '==', gatewayId).get()
   const unpaidRevisions = revisionSnap.docs.filter((d) => d.data().revisionPaid !== true)
   await Promise.all(
     unpaidRevisions.map((d) =>
-      updateDoc(d.ref, {
+      d.ref.update({
         projectStage: 'em_revisao',
         revisionPaid: true,
-        updatedAt: serverTimestamp(),
+        updatedAt: FieldValue.serverTimestamp(),
       })
     )
   )

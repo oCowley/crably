@@ -1,0 +1,144 @@
+rules_version = '2';
+
+// Regras do Firestore da Crably. Publicar: npx firebase-tools deploy --only firestore:rules
+// O servidor (rotas de API e webhook) usa o Admin SDK, que ignora estas regras.
+// Tudo que não está listado aqui é negado.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ─── Helpers ───────────────────────────────────────────────
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function uid() {
+      return request.auth.uid;
+    }
+
+    function role() {
+      let path = /databases/$(database)/documents/users/$(request.auth.uid);
+      return exists(path) ? get(path).data.get('role', '') : '';
+    }
+
+    function isAdmin() {
+      return signedIn() && role() == 'admin';
+    }
+
+    // admin ou developer (equipe interna)
+    function isStaff() {
+      return signedIn() && role() in ['admin', 'developer'];
+    }
+
+    // A escrita só altera estas chaves
+    function onlyChanges(keys) {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(keys);
+    }
+
+    // ─── users ─────────────────────────────────────────────────
+    match /users/{userId} {
+      allow read: if signedIn() && (uid() == userId || isAdmin());
+
+      // Cadastro: o próprio usuário, sempre como customer. Devs são criados pelo admin.
+      allow create: if isAdmin()
+        || (signedIn() && uid() == userId
+            && request.resource.data.get('role', 'customer') == 'customer'
+            && !('firstPurchaseDone' in request.resource.data));
+
+      // O próprio usuário edita só dados de perfil; role e firstPurchaseDone nunca.
+      allow update: if isAdmin()
+        || (signedIn() && uid() == userId
+            && onlyChanges(['name', 'email', 'cpf', 'phone', 'birthDate', 'photoURL', 'updatedAt']));
+
+      allow delete: if isAdmin();
+    }
+
+    // ─── products (catálogo público) ───────────────────────────
+    match /products/{productId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // ─── orders ────────────────────────────────────────────────
+    // Criados pelo servidor no checkout; pagamento confirmado só pelo servidor.
+    match /orders/{orderId} {
+      allow read: if signedIn() && (resource.data.userId == uid() || isStaff());
+
+      allow create: if isAdmin();
+
+      // Equipe atualiza etapas, dev, links. Cliente só pode pular a revisão opcional.
+      allow update: if isStaff()
+        || (signedIn() && resource.data.userId == uid()
+            && resource.data.get('projectStage', '') == 'em_revisao'
+            && request.resource.data.get('projectStage', '') == 'aguardando_dominio'
+            && onlyChanges(['projectStage', 'updatedAt']));
+
+      allow delete: if isAdmin();
+    }
+
+    // ─── orderDetails (legado) ─────────────────────────────────
+    match /orderDetails/{id} {
+      allow read: if isStaff();
+      allow write: if isAdmin();
+    }
+
+    // ─── projectUpdates (histórico de status) ──────────────────
+    match /projectUpdates/{id} {
+      allow read: if isStaff()
+        || (signedIn()
+            && get(/databases/$(database)/documents/orders/$(resource.data.orderId)).data.userId == uid());
+      allow write: if isAdmin();
+    }
+
+    // ─── meetSlots (agenda) ────────────────────────────────────
+    // Cliente vê só horários livres; a reserva passa pelo servidor.
+    match /meetSlots/{slotId} {
+      allow read: if isStaff() || (signedIn() && resource.data.available == true);
+      allow write: if isStaff();
+    }
+
+    // ─── tickets (suporte) ─────────────────────────────────────
+    match /tickets/{ticketId} {
+      allow read: if signedIn() && (resource.data.userId == uid() || isAdmin());
+
+      allow create: if isAdmin()
+        || (signedIn()
+            && request.resource.data.userId == uid()
+            && request.resource.data.status == 'aberto');
+
+      allow update, delete: if isAdmin();
+    }
+
+    // ─── presence (online/offline da equipe) ───────────────────
+    match /presence/{userId} {
+      allow read: if isStaff();
+      allow write: if signedIn() && uid() == userId;
+    }
+
+    // ─── reviews (avaliações dos clientes) ─────────────────────
+    match /reviews/{orderId} {
+      // Públicas só as aprovadas; o autor e o admin veem as demais.
+      allow read: if resource == null
+        || resource.data.status == 'aprovada'
+        || (signedIn() && resource.data.userId == uid())
+        || isAdmin();
+
+      // Só o dono de um pedido entregue, uma vez, como pendente.
+      allow create: if signedIn()
+        && request.resource.data.userId == uid()
+        && request.resource.data.orderId == orderId
+        && request.resource.data.status == 'pendente'
+        && request.resource.data.rating is int
+        && request.resource.data.rating >= 1 && request.resource.data.rating <= 5
+        && request.resource.data.text is string
+        && request.resource.data.text.size() >= 20 && request.resource.data.text.size() <= 400
+        && request.resource.data.authorName is string
+        && request.resource.data.authorName.size() > 0 && request.resource.data.authorName.size() <= 60
+        && request.resource.data.get('authorRole', '') is string
+        && request.resource.data.get('authorRole', '').size() <= 80
+        && get(/databases/$(database)/documents/orders/$(orderId)).data.userId == uid()
+        && get(/databases/$(database)/documents/orders/$(orderId)).data.get('projectStage', '') == 'entregue';
+
+      allow update, delete: if isAdmin();
+    }
+  }
+}
