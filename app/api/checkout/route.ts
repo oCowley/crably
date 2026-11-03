@@ -9,6 +9,7 @@ import {
 } from '@/lib/asaas'
 import { FieldValue } from 'firebase-admin/firestore'
 import { HttpError, requireUser } from '@/lib/api-auth'
+import { priceCartItems } from '@/lib/checkout-pricing.server'
 import { MAX_INSTALLMENTS } from '@/lib/constants'
 import { adminDb } from '@/lib/firebase-admin'
 import type { CartItem } from '@/types'
@@ -26,29 +27,40 @@ export async function POST(req: NextRequest) {
     // Dono do pedido vem do token de login, nunca do corpo da requisição
     const { uid: userId, email: userEmail } = await requireUser(req)
     const body = (await req.json()) as CheckoutBody
-    const { items, method, buyerName, buyerCpf } = body
+    const { method, buyerName, buyerCpf } = body
 
-    if (!items?.length || !userEmail) {
+    if (!userEmail) {
       return NextResponse.json({ error: 'Dados inválidos' }, { status: 400 })
+    }
+    if (method !== 'pix' && method !== 'card') {
+      return NextResponse.json({ error: 'Forma de pagamento inválida' }, { status: 400 })
     }
     if (method === 'pix' && !buyerCpf) {
       return NextResponse.json({ error: 'CPF obrigatório para PIX' }, { status: 400 })
     }
 
-    // 1. Persiste os pedidos no Firestore ANTES do pagamento
-    // O preço já vem com desconto aplicado pelo cliente
+    // 1. Preço recalculado no servidor (produto + escolhas + desconto); o do navegador só é conferido
+    const { items, firstPurchase } = await priceCartItems(userId, body.items)
+
+    // 2. Persiste os pedidos no Firestore ANTES do pagamento
     const ordersCol = adminDb().collection('orders')
     const orderRefs = await Promise.all(
       items.map((item) => {
         return ordersCol.add({
           userId,
           productName: item.productName,
-          productType: item.productType,
+          productType: item.productId,
           projectName: item.projectName,
           briefing: item.briefing,
           reference: item.reference,
           prazo: item.prazo,
-          price: item.finalPrice,
+          price: item.price,
+          // Composição do preço, para a equipe saber o que foi contratado
+          basePrice: item.basePrice,
+          addons: item.addons,
+          extraMeeting: item.extraMeeting,
+          couponCode: item.couponCode,
+          firstPurchaseDiscount: firstPurchase,
           status: 'pending_payment',
           deliveryUrl: null,
           checkoutId: '',
@@ -58,9 +70,9 @@ export async function POST(req: NextRequest) {
     )
 
     const orderIds = orderRefs.map((r) => r.id).join(',')
-    const total = items.reduce((sum, item) => sum + item.finalPrice, 0)
+    const total = Math.round(items.reduce((sum, item) => sum + item.price, 0) * 100) / 100
 
-    // 2a. PIX transparente: cobrança avulsa, QR Code exibido no nosso site
+    // 3a. PIX transparente: cobrança avulsa, QR Code exibido no nosso site
     if (method === 'pix') {
       try {
         const customer = await getOrCreateCustomer(
@@ -100,7 +112,7 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    // 2b. Checkout hospedado do Asaas (redirect):
+    // 3b. Checkout hospedado do Asaas (redirect):
     // cartão sempre; PIX apenas como fallback do fluxo transparente
     const appUrl = getCallbackBaseUrl()
     const checkout = await createCheckout({
@@ -108,7 +120,7 @@ export async function POST(req: NextRequest) {
         name: item.productName,
         description: item.projectName,
         quantity: 1,
-        value: item.finalPrice,
+        value: item.price,
       })),
       billingTypes: method === 'pix' ? ['PIX', 'CREDIT_CARD'] : ['CREDIT_CARD'],
       // Parcelamento só no fluxo de cartão; o fallback do PIX fica à vista

@@ -113,7 +113,12 @@ export interface CartItem {
   reference: string
   prazo: '14dias' | '7dias'
   basePrice: number
+  /** Preço exibido (sem o desconto de primeira compra). O servidor recalcula e confere. */
   finalPrice: number
+  /* Escolhas que compõem o preço. Opcionais: itens salvos antes desta versão não têm. */
+  extraMeeting?: boolean
+  selectedAddons?: string[]
+  couponCode?: string
 }
 
 export interface DashboardOrder {

@@ -5,6 +5,7 @@ import { ShoppingBag } from 'lucide-react'
 import { collection, doc, getDoc, getDocs, query, serverTimestamp, setDoc, where } from 'firebase/firestore'
 import { db } from '@/lib/firebase'
 import { authFetch } from '@/lib/api-client'
+import { isAddonId, withFirstPurchaseDiscount } from '@/lib/order-pricing'
 import { useAuth } from '@/contexts/AuthContext'
 import { useCart } from '@/contexts/CartContext'
 import { Badge } from '@/components/ui/Badge'
@@ -73,10 +74,10 @@ export default function CarrinhoPage() {
     init()
   }, [user])
 
+  // Desconto de primeira compra por item, igual ao que o servidor cobra
   const subtotal = items.reduce((sum, item) => sum + item.finalPrice, 0)
-  const discountRate = isFirstPurchase ? 0.15 : 0
-  const discountAmount = Math.round(subtotal * discountRate * 100) / 100
-  const total = subtotal - discountAmount
+  const total = items.reduce((sum, item) => sum + (isFirstPurchase ? withFirstPurchaseDiscount(item.finalPrice) : item.finalPrice), 0)
+  const discountAmount = Math.round((subtotal - total) * 100) / 100
 
   const rawCpf = cpf.replace(/\D/g, '')
   const buyerDataComplete = (rawCpf.length === 11 || rawCpf.length === 14) && birthDate.length > 0
@@ -94,6 +95,9 @@ export default function CarrinhoPage() {
       reference: data.reference,
       prazo: data.prazo,
       finalPrice: data.finalPrice,
+      extraMeeting: data.extraMeeting,
+      selectedAddons: data.selectedAddons,
+      couponCode: data.couponCode,
     })
     setEditOpen(false)
   }
@@ -106,12 +110,9 @@ export default function CarrinhoPage() {
       // Persiste dados do comprador antes de ir ao pagamento (sem máscara)
       await setDoc(doc(db, 'users', user.uid), { cpf: cpf.replace(/\D/g, ''), birthDate, updatedAt: serverTimestamp() }, { merge: true })
 
-      // Aplica desconto de primeira compra nos preços antes de enviar ao servidor
+      // O servidor recalcula cada preço; finalPrice vai só para conferir que bate com o que o cliente viu
       const itemsWithDiscount = isFirstPurchase
-        ? items.map((item) => ({
-            ...item,
-            finalPrice: Math.round(item.finalPrice * 0.85 * 100) / 100,
-          }))
+        ? items.map((item) => ({ ...item, finalPrice: withFirstPurchaseDiscount(item.finalPrice) }))
         : items
 
       const res = await authFetch('/api/checkout', {
@@ -271,11 +272,14 @@ export default function CarrinhoPage() {
           productName={editingItem.productName}
           productType={editingItem.productType}
           basePrice={editingItem.basePrice}
+          initialCoupon={editingItem.couponCode}
           initialData={{
             projectName: editingItem.projectName,
             briefing: editingItem.briefing,
             reference: editingItem.reference,
             prazo: editingItem.prazo,
+            extraMeeting: editingItem.extraMeeting,
+            selectedAddons: editingItem.selectedAddons?.filter(isAddonId),
           }}
           onClose={() => setEditOpen(false)}
           onConfirm={handleEditConfirm}

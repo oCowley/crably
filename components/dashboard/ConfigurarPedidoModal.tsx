@@ -13,33 +13,18 @@ import { Sticker } from '@/components/ui/Sticker'
 import { Textarea } from '@/components/ui/Textarea'
 import { whatsappUrl } from '@/lib/constants'
 import { formatBRL } from '@/lib/money'
+import { ADDON_PRICES, EXPRESS_RATE, EXTRA_MEETING_PRICE, parseCoupon, priceBreakdown, type AddonId } from '@/lib/order-pricing'
 import { cn } from '@/lib/cn'
 
-// ─── cupons ──────────────────────────────────────────────────────────────────
+// ─── adicionais (preços e cupons em lib/order-pricing.ts, compartilhado com o servidor) ──
 
-// PRIMEIRACOMPRA não é cupom: o desconto de primeira compra é automático no carrinho
-const VALID_COUPONS: Record<string, number> = {
-  CRABLY10: 10,
-  CRABLY20: 20,
-}
-
-function parseCoupon(code: string): { code: string; pct: number } | null {
-  const key = code.trim().toUpperCase()
-  const pct = VALID_COUPONS[key]
-  return pct ? { code: key, pct } : null
-}
-
-// ─── adicionais ──────────────────────────────────────────────────────────────
-
-const ADDONS = [
-  { id: 'seo', icon: Search, label: 'SEO On-page', description: 'Títulos, meta tags e estrutura otimizados para o Google', price: 297 },
-  { id: 'copy', icon: PenLine, label: 'Copywriting', description: 'Textos persuasivos escritos por redator especializado', price: 497 },
-  { id: 'analytics', icon: BarChart2, label: 'Pixel e Analytics', description: 'Meta Pixel, Google Analytics 4 e Tag Manager configurados', price: 147 },
-  { id: 'form', icon: ClipboardList, label: 'Formulário avançado', description: 'Integração com e-mail marketing e notificações automáticas', price: 197 },
-  { id: 'brand', icon: Palette, label: 'Identidade visual', description: 'Logo, paleta de cores e tipografia entregues em arquivo', price: 497 },
-] as const
-
-type AddonId = (typeof ADDONS)[number]['id']
+const ADDONS: { id: AddonId; icon: LucideIcon; label: string; description: string; price: number }[] = [
+  { id: 'seo', icon: Search, label: 'SEO On-page', description: 'Títulos, meta tags e estrutura otimizados para o Google', price: ADDON_PRICES.seo },
+  { id: 'copy', icon: PenLine, label: 'Copywriting', description: 'Textos persuasivos escritos por redator especializado', price: ADDON_PRICES.copy },
+  { id: 'analytics', icon: BarChart2, label: 'Pixel e Analytics', description: 'Meta Pixel, Google Analytics 4 e Tag Manager configurados', price: ADDON_PRICES.analytics },
+  { id: 'form', icon: ClipboardList, label: 'Formulário avançado', description: 'Integração com e-mail marketing e notificações automáticas', price: ADDON_PRICES.form },
+  { id: 'brand', icon: Palette, label: 'Identidade visual', description: 'Logo, paleta de cores e tipografia entregues em arquivo', price: ADDON_PRICES.brand },
+]
 
 // ─── serviços sob consulta (fora do checkout, conversa no WhatsApp) ──────────
 
@@ -181,14 +166,14 @@ function PedidoForm({
     setCouponError('')
   }
 
-  // ── preço ──
-  const expressAdd = prazo === '7dias' ? Math.round(basePrice * 0.5) : 0
-  const meetingAdd = extraMeeting ? 150 : 0
-  const addonsTotal = ADDONS.filter((a) => selectedAddons.has(a.id)).reduce((s, a) => s + a.price, 0)
-  const subtotal = basePrice + expressAdd + meetingAdd + addonsTotal
-  // arredonda em centavos: arredondar em reais zera o desconto em preços baixos
-  const discount = appliedCoupon ? Math.round(subtotal * appliedCoupon.pct) / 100 : 0
-  const finalPrice = subtotal - discount
+  // ── preço (mesma regra que o servidor recalcula no checkout) ──
+  const { expressAdd, meetingAdd, subtotal, discount, finalPrice } = priceBreakdown({
+    basePrice,
+    prazo,
+    extraMeeting,
+    addons: [...selectedAddons],
+    couponPct: appliedCoupon?.pct,
+  })
 
   function handleSubmit(e: FormEvent) {
     e.preventDefault()
@@ -207,7 +192,7 @@ function PedidoForm({
 
   const PRAZOS: { value: '14dias' | '7dias'; icon: LucideIcon; title: string; sub: string; extra: number }[] = [
     { value: '14dias', icon: Clock, title: '14 dias', sub: 'Padrão', extra: 0 },
-    { value: '7dias', icon: Zap, title: '7 dias', sub: 'Express', extra: Math.round(basePrice * 0.5) },
+    { value: '7dias', icon: Zap, title: '7 dias', sub: 'Express', extra: Math.round(basePrice * EXPRESS_RATE) },
   ]
 
   return (
@@ -271,7 +256,7 @@ function PedidoForm({
                 </p>
                 <p className="type-small mt-0.5 text-muted">Sessão extra de alinhamento por videoconferência</p>
               </div>
-              <span className={cn('shrink-0 text-xs font-semibold', extraMeeting ? 'text-brand-ink' : 'text-muted')}>+R$ 150</span>
+              <span className={cn('shrink-0 text-xs font-semibold', extraMeeting ? 'text-brand-ink' : 'text-muted')}>+R$ {EXTRA_MEETING_PRICE}</span>
             </Tile>
           </div>
         </div>

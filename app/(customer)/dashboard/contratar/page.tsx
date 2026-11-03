@@ -107,6 +107,9 @@ export default function ContratarPage() {
       prazo: data.prazo,
       basePrice: configuring.price / 100,
       finalPrice: data.finalPrice,
+      extraMeeting: data.extraMeeting,
+      selectedAddons: data.selectedAddons,
+      couponCode: data.couponCode,
     })
     setConfigOpen(false)
     toast({
