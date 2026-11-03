@@ -1,8 +1,9 @@
 'use client'
 
 import { useState, type ReactNode } from 'react'
-import { AlertCircle, ArrowRight, CreditCard, Lock, QrCode, ShieldCheck, Tag, X } from 'lucide-react'
+import { AlertCircle, ArrowRight, CreditCard, Lock, QrCode, Tag, X } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
+import { SecurePaymentBadge } from '@/components/dashboard/SecurePaymentBadge'
 import { Card } from '@/components/ui/Card'
 import { Input } from '@/components/ui/Input'
 import { Skeleton } from '@/components/ui/Skeleton'
@@ -195,12 +196,7 @@ export function OrderSummaryCard({
         </p>
       )}
 
-      <div className="mt-4 flex items-center justify-center gap-2 rounded-xl border border-border bg-elevated px-3 py-2.5">
-        <ShieldCheck size={15} className="shrink-0 text-success" aria-hidden="true" />
-        <p className="type-small text-secondary">
-          Pagamento seguro, protegido por <span className="font-bold text-foreground">Asaas</span>
-        </p>
-      </div>
+      <SecurePaymentBadge className="mt-4" />
     </Card>
   )
 }

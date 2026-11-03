@@ -2,8 +2,6 @@ import { NextRequest, NextResponse } from 'next/server'
 import { FieldValue, type DocumentReference } from 'firebase-admin/firestore'
 import {
   AsaasError,
-  CARD_PAID_STATUSES,
-  createCardPayment,
   createCheckout,
   createPixPayment,
   getOrCreateCustomer,
@@ -11,11 +9,12 @@ import {
   getCallbackBaseUrl,
 } from '@/lib/asaas'
 import { HttpError, requireUser } from '@/lib/api-auth'
-import { digits, parseExpiry, validateCard, validateHolder, type CardFields, type HolderFields } from '@/lib/card'
+import { digits, type CardFields, type HolderFields } from '@/lib/card'
 import { priceCart, type PricedCart } from '@/lib/checkout-pricing.server'
 import { MAX_INSTALLMENTS } from '@/lib/constants'
 import { adminDb } from '@/lib/firebase-admin'
 import { markOrdersPaid } from '@/lib/fulfillment'
+import { chargeCard, clientIp, parseCardRequest, type CardRequest } from '@/lib/payments.server'
 import type { CartItem } from '@/types'
 
 // Cobrança de cartão é síncrona; o Asaas recomenda até 60s de timeout
@@ -33,12 +32,6 @@ interface CheckoutBody {
   card?: CardFields
   holder?: HolderFields
   installments?: number
-}
-
-/** IP do pagador (o Asaas exige o do dispositivo, não o do servidor). */
-function clientIp(req: NextRequest): string {
-  const forwarded = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim()
-  return forwarded || req.headers.get('x-real-ip') || '0.0.0.0'
 }
 
 async function createOrders(userId: string, cart: PricedCart): Promise<DocumentReference[]> {
@@ -102,20 +95,7 @@ export async function POST(req: NextRequest) {
     if (buyerCpf.length !== 11 && buyerCpf.length !== 14) throw new HttpError(400, 'CPF ou CNPJ inválido.')
 
     // Cartão: valida tudo ANTES de criar pedido ou falar com o Asaas
-    let cardData: { card: CardFields; holder: HolderFields; installments: number; expiry: { month: string; year: string } } | null = null
-    if (method === 'card') {
-      const card = body.card
-      const holder = body.holder
-      if (!card || !holder) throw new HttpError(400, 'Preencha os dados do cartão.')
-      const problems = { ...validateCard(card), ...validateHolder(holder) }
-      const first = Object.values(problems)[0]
-      if (first) throw new HttpError(400, first)
-      const installments = Number(body.installments ?? 1)
-      if (!Number.isInteger(installments) || installments < 1 || installments > MAX_INSTALLMENTS) {
-        throw new HttpError(400, `Parcelamento em até ${MAX_INSTALLMENTS}x.`)
-      }
-      cardData = { card, holder, installments, expiry: parseExpiry(card.expiry)! }
-    }
+    const cardRequest: CardRequest | null = method === 'card' ? parseCardRequest(body) : null
 
     // 1. Preço recalculado no servidor; o total do navegador só é conferido
     const cart = await priceCart(userId, body.items, body.couponCode, body.expectedTotal)
@@ -143,60 +123,32 @@ export async function POST(req: NextRequest) {
     }
 
     // 3b. Cartão na tela da Crably, cobrado direto pela API do Asaas
-    const { card, holder, installments, expiry } = cardData!
-    try {
-      const customer = await getOrCreateCustomer(customerName, buyerCpf, userEmail)
-      const payment = await createCardPayment({
-        customerId: customer.id,
-        value: cart.total,
-        installments,
-        description,
-        externalReference,
-        card: {
-          holderName: card.holderName.trim().slice(0, 100),
-          number: digits(card.number),
-          expiryMonth: expiry.month,
-          expiryYear: expiry.year,
-          ccv: digits(card.ccv),
-        },
-        holder: {
-          name: (buyerName || card.holderName).trim().slice(0, 100),
-          email: userEmail,
-          cpfCnpj: buyerCpf,
-          postalCode: digits(holder.postalCode),
-          addressNumber: holder.addressNumber.trim().slice(0, 10),
-          phone: digits(holder.phone),
-          mobilePhone: digits(holder.phone),
-        },
-        remoteIp: clientIp(req),
-      })
+    const charge = await chargeCard({
+      buyerName: buyerName ?? '',
+      cpfCnpj: buyerCpf,
+      email: userEmail,
+      value: cart.total,
+      description,
+      externalReference,
+      request: cardRequest!,
+      remoteIp: clientIp(req),
+    })
 
-      await Promise.all(orderRefs.map((ref) => ref.update({ checkoutId: payment.id, paymentMethod: 'card', installments })))
-
-      if (CARD_PAID_STATUSES.includes(payment.status)) {
-        await markOrdersPaid(payment.id)
-        return NextResponse.json({ status: 'paid' })
-      }
-      // Em análise antifraude: o webhook confirma ou reprova depois
-      return NextResponse.json({ status: 'pending' })
-    } catch (err) {
-      if (err instanceof AsaasError && err.status === 400) {
-        // Recusado: o Asaas não cria a cobrança. Remove os pedidos provisórios.
-        await Promise.all(orderRefs.map((ref) => ref.delete()))
-        return NextResponse.json(
-          { error: err.description || 'Pagamento não autorizado. Confira os dados do cartão ou tente outro cartão.' },
-          { status: 402 }
-        )
-      }
-      if (err instanceof AsaasError) {
-        // Cobrança direta indisponível (permissão da conta, instabilidade): segue pelo checkout hospedado
-        console.error('[checkout] cartão direto indisponível — usando checkout hospedado:', err.message)
-        return await hostedCheckout(cart, orderRefs, 'card')
-      }
-      // Timeout/rede: o cartão pode ter sido cobrado. Os pedidos ficam pendentes e o webhook conclui.
-      console.error('[checkout] cartão sem resposta do Asaas:', err instanceof Error ? err.name : 'erro')
-      throw new HttpError(504, 'Não recebemos a confirmação do pagamento. Antes de tentar de novo, confira em Meus projetos se ele foi aprovado.')
+    if (charge.outcome === 'declined') {
+      // Recusado: o Asaas não cria a cobrança. Remove os pedidos provisórios.
+      await Promise.all(orderRefs.map((ref) => ref.delete()))
+      return NextResponse.json({ error: charge.message }, { status: 402 })
     }
+    if (charge.outcome === 'unavailable') return await hostedCheckout(cart, orderRefs, 'card')
+
+    await Promise.all(orderRefs.map((ref) => ref.update({ checkoutId: charge.paymentId, paymentMethod: 'card', installments: cardRequest!.installments })))
+    if (charge.outcome === 'paid') {
+      // Cartão já cobrado: se a liberação falhar aqui, o webhook do Asaas libera pelo checkoutId
+      await markOrdersPaid(charge.paymentId).catch((e) => console.error('[checkout] liberação adiada para o webhook:', e instanceof Error ? e.message : e))
+      return NextResponse.json({ status: 'paid' })
+    }
+    // Em análise antifraude: o webhook confirma ou reprova depois
+    return NextResponse.json({ status: 'pending' })
   } catch (error) {
     if (error instanceof HttpError) {
       return NextResponse.json({ error: error.message }, { status: error.status })

@@ -59,7 +59,17 @@ export async function markOrdersPaid(gatewayId: string, externalReference?: stri
     return { orders: ordersSnap.size, revisions: 0 }
   }
 
-  const revisionSnap = await orders.where('revisionCheckoutId', '==', gatewayId).get()
+  let revisionSnap = await orders.where('revisionCheckoutId', '==', gatewayId).get()
+
+  // Revisão paga com cartão cuja resposta se perdeu: externalReference = "revision:<pedido>"
+  if (revisionSnap.empty && externalReference?.startsWith('revision:')) {
+    const orderRef = orders.doc(externalReference.slice('revision:'.length).trim())
+    const order = await orderRef.get()
+    if (order.exists && order.data()!.revisionPaid !== true) {
+      await orderRef.update({ revisionCheckoutId: gatewayId })
+      revisionSnap = await orders.where('revisionCheckoutId', '==', gatewayId).get()
+    }
+  }
   const unpaidRevisions = revisionSnap.docs.filter((d) => d.data().revisionPaid !== true)
   await Promise.all(
     unpaidRevisions.map((d) =>

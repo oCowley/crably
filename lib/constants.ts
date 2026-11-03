@@ -22,3 +22,6 @@ export const MAX_INSTALLMENTS = 3
 
 /** Desconto da primeira compra, em porcentagem. Única fonte para landing, catálogo e checkout. */
 export const DISCOUNT_PCT = 15
+
+/** Revisão opcional do projeto (meet + ajustes + 5 dias úteis), em REAIS. Cobrada no servidor. */
+export const REVISION_PRICE = 297
