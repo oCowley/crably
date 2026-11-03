@@ -16,11 +16,23 @@ export interface FulfillmentResult {
  * - checkoutId          → compra principal (pending_payment → aguardando)
  * - revisionCheckoutId  → revisão paga (projectStage → em_revisao)
  */
-export async function markOrdersPaid(gatewayId: string): Promise<FulfillmentResult> {
+export async function markOrdersPaid(gatewayId: string, externalReference?: string | null): Promise<FulfillmentResult> {
   const db = adminDb()
   const orders = db.collection('orders')
 
-  const ordersSnap = await orders.where('checkoutId', '==', gatewayId).get()
+  let ordersSnap = await orders.where('checkoutId', '==', gatewayId).get()
+
+  // Cartão: se a resposta do Asaas se perdeu (timeout) o pedido ficou sem checkoutId.
+  // A externalReference da cobrança traz os ids dos pedidos; vincula os que ainda estão pendentes.
+  if (ordersSnap.empty && externalReference && !externalReference.startsWith('revision:')) {
+    const ids = externalReference.split(',').map((s) => s.trim()).filter(Boolean).slice(0, 20)
+    const snaps = ids.length ? await db.getAll(...ids.map((id) => orders.doc(id))) : []
+    const orphans = snaps.filter((d) => d.exists && d.data()!.status === 'pending_payment' && !d.data()!.checkoutId)
+    if (orphans.length) {
+      await Promise.all(orphans.map((d) => d.ref.update({ checkoutId: gatewayId })))
+      ordersSnap = await orders.where('checkoutId', '==', gatewayId).get()
+    }
+  }
 
   if (!ordersSnap.empty) {
     // O Asaas entrega eventos "ao menos uma vez": só avança pedidos ainda pendentes,

@@ -3,7 +3,7 @@
 import { useState, type FormEvent, type ReactNode } from 'react'
 import {
   ArrowRight, ArrowUpRight, BarChart2, Check, ClipboardList, Clock, Palette, PenLine,
-  Search, Tag, TrendingUp, Video, Wrench, X, Zap, type LucideIcon,
+  Search, Tag, TrendingUp, Video, Wrench, Zap, type LucideIcon,
 } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { Field } from '@/components/ui/Field'
@@ -13,7 +13,7 @@ import { Sticker } from '@/components/ui/Sticker'
 import { Textarea } from '@/components/ui/Textarea'
 import { whatsappUrl } from '@/lib/constants'
 import { formatBRL } from '@/lib/money'
-import { ADDON_PRICES, EXPRESS_RATE, EXTRA_MEETING_PRICE, parseCoupon, priceBreakdown, type AddonId } from '@/lib/order-pricing'
+import { ADDON_PRICES, EXPRESS_RATE, EXTRA_MEETING_PRICE, priceBreakdown, type AddonId } from '@/lib/order-pricing'
 import { cn } from '@/lib/cn'
 
 // ─── adicionais (preços e cupons em lib/order-pricing.ts, compartilhado com o servidor) ──
@@ -54,8 +54,7 @@ export interface ConfirmData {
   prazo: '14dias' | '7dias'
   extraMeeting: boolean
   selectedAddons: AddonId[]
-  couponCode?: string
-  discountPct?: number
+  /** Preço original do item (sem descontos; cupom e 1ª compra entram no checkout). */
   finalPrice: number
 }
 
@@ -65,7 +64,6 @@ interface Props {
   productType: string
   /** Em reais. */
   basePrice: number
-  initialCoupon?: string
   initialData?: Partial<ConfirmData>
   onClose: () => void
   onConfirm: (data: ConfirmData) => void
@@ -122,23 +120,15 @@ function Row({ label, value, tone }: { label: ReactNode; value: ReactNode; tone?
 function PedidoForm({
   productName,
   basePrice,
-  initialCoupon,
   initialData,
   onConfirm,
-}: Pick<Props, 'productName' | 'basePrice' | 'initialCoupon' | 'initialData' | 'onConfirm'>) {
+}: Pick<Props, 'productName' | 'basePrice' | 'initialData' | 'onConfirm'>) {
   const [projectName, setProjectName] = useState(initialData?.projectName ?? '')
   const [briefing, setBriefing] = useState(initialData?.briefing ?? '')
   const [reference, setReference] = useState(initialData?.reference ?? '')
   const [prazo, setPrazo] = useState<'14dias' | '7dias'>(initialData?.prazo ?? '14dias')
   const [extraMeeting, setExtraMeeting] = useState(initialData?.extraMeeting ?? false)
   const [selectedAddons, setSelectedAddons] = useState<Set<AddonId>>(new Set((initialData?.selectedAddons ?? []) as AddonId[]))
-
-  const autoCoupon = initialCoupon ? parseCoupon(initialCoupon) : null
-  const [appliedCoupon, setAppliedCoupon] = useState<{ code: string; pct: number; auto: boolean } | null>(
-    autoCoupon ? { ...autoCoupon, auto: true } : null
-  )
-  const [couponInput, setCouponInput] = useState('')
-  const [couponError, setCouponError] = useState('')
 
   function toggleAddon(id: AddonId) {
     setSelectedAddons((prev) => {
@@ -149,30 +139,12 @@ function PedidoForm({
     })
   }
 
-  function applyCouponCode() {
-    setCouponError('')
-    const result = parseCoupon(couponInput)
-    if (!result) {
-      setCouponError('Cupom inválido ou expirado.')
-      return
-    }
-    setAppliedCoupon({ ...result, auto: false })
-    setCouponInput('')
-  }
-
-  function removeCoupon() {
-    setAppliedCoupon(null)
-    setCouponInput('')
-    setCouponError('')
-  }
-
   // ── preço (mesma regra que o servidor recalcula no checkout) ──
-  const { expressAdd, meetingAdd, subtotal, discount, finalPrice } = priceBreakdown({
+  const { expressAdd, meetingAdd, finalPrice } = priceBreakdown({
     basePrice,
     prazo,
     extraMeeting,
     addons: [...selectedAddons],
-    couponPct: appliedCoupon?.pct,
   })
 
   function handleSubmit(e: FormEvent) {
@@ -184,8 +156,6 @@ function PedidoForm({
       prazo,
       extraMeeting,
       selectedAddons: [...selectedAddons],
-      couponCode: appliedCoupon?.code,
-      discountPct: appliedCoupon?.pct,
       finalPrice,
     })
   }
@@ -311,63 +281,6 @@ function PedidoForm({
           <p className="type-small mt-2 text-muted">Conversamos pelo WhatsApp para montar um plano sob medida.</p>
         </div>
 
-        <div>
-          <SectionLabel>Cupom de desconto</SectionLabel>
-          {appliedCoupon ? (
-            <div
-              className={cn(
-                'flex items-center justify-between rounded-xl border p-3',
-                appliedCoupon.auto ? 'border-success/25 bg-success/10' : 'border-brand/25 bg-brand/10'
-              )}
-            >
-              <div className="flex min-w-0 items-center gap-2">
-                <Tag size={13} className={cn('shrink-0', appliedCoupon.auto ? 'text-success' : 'text-brand')} aria-hidden="true" />
-                <div className="min-w-0">
-                  <p className={cn('font-mono text-xs font-bold', appliedCoupon.auto ? 'text-success' : 'text-brand-ink')}>{appliedCoupon.code}</p>
-                  <p className="type-small text-muted">
-                    {appliedCoupon.auto ? 'Aplicado automaticamente' : 'Aplicado'}, {appliedCoupon.pct}% off
-                  </p>
-                </div>
-              </div>
-              <button type="button" onClick={removeCoupon} className="press shrink-0 rounded-md p-1 text-muted transition-colors hover:text-foreground" aria-label="Remover cupom">
-                <X size={13} aria-hidden="true" />
-              </button>
-            </div>
-          ) : (
-            <div className="space-y-2">
-              <div className="flex gap-2">
-                <Input
-                  value={couponInput}
-                  onChange={(e) => {
-                    setCouponInput(e.target.value.toUpperCase())
-                    setCouponError('')
-                  }}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter') {
-                      e.preventDefault()
-                      applyCouponCode()
-                    }
-                  }}
-                  placeholder="CÓDIGO DO CUPOM"
-                  size="sm"
-                  mono
-                  invalid={Boolean(couponError)}
-                  aria-label="Código do cupom"
-                  className="uppercase"
-                />
-                <Button type="button" size="sm" variant="secondary" onClick={applyCouponCode} disabled={!couponInput.trim()}>
-                  Aplicar
-                </Button>
-              </div>
-              {couponError && (
-                <p className="type-small text-danger" role="alert">
-                  {couponError}
-                </p>
-              )}
-            </div>
-          )}
-        </div>
-
         {/* resumo */}
         <div className="mt-auto space-y-2 border-t border-border pt-4">
           <Row label={productName} value={formatBRL(basePrice)} />
@@ -376,27 +289,16 @@ function PedidoForm({
           {ADDONS.filter((a) => selectedAddons.has(a.id)).map((a) => (
             <Row key={a.id} label={a.label} value={`+${formatBRL(a.price)}`} />
           ))}
-          {discount > 0 && (
-            <Row
-              tone="success"
-              label={
-                <span className="flex items-center gap-1">
-                  <Tag size={10} aria-hidden="true" />
-                  Cupom {appliedCoupon?.code} ({appliedCoupon?.pct}% off)
-                </span>
-              }
-              value={`-${formatBRL(discount)}`}
-            />
-          )}
           <div className="flex items-end justify-between gap-3 border-t border-border pt-3">
             <span className="text-sm font-semibold text-foreground">Total</span>
-            <div className="text-right">
-              {discount > 0 && <p className="type-small text-muted line-through">{formatBRL(subtotal)}</p>}
-              <Sticker tone="sun" size="lg" className="font-display text-lg">
-                {formatBRL(finalPrice)}
-              </Sticker>
-            </div>
+            <Sticker tone="sun" size="lg" className="font-display text-lg">
+              {formatBRL(finalPrice)}
+            </Sticker>
           </div>
+          <p className="type-small flex items-center gap-1.5 text-muted">
+            <Tag size={11} aria-hidden="true" />
+            Cupom e desconto de 1ª compra são aplicados no checkout.
+          </p>
         </div>
       </aside>
     </form>
@@ -406,11 +308,11 @@ function PedidoForm({
 // ─── componente ──────────────────────────────────────────────────────────────
 
 /**
- * Configuração do pedido (prazo, reuniões, adicionais, cupom). O formulário vive
+ * Configuração do pedido (prazo, reuniões, adicionais). O formulário vive
  * dentro do Modal, então remonta limpo a cada abertura e a matemática do preço
  * é a mesma do fluxo original.
  */
-export default function ConfigurarPedidoModal({ open, productName, basePrice, initialCoupon, initialData, onClose, onConfirm }: Props) {
+export default function ConfigurarPedidoModal({ open, productName, basePrice, initialData, onClose, onConfirm }: Props) {
   return (
     <Modal
       open={open}
@@ -430,7 +332,7 @@ export default function ConfigurarPedidoModal({ open, productName, basePrice, in
         </>
       }
     >
-      <PedidoForm productName={productName} basePrice={basePrice} initialCoupon={initialCoupon} initialData={initialData} onConfirm={onConfirm} />
+      <PedidoForm productName={productName} basePrice={basePrice} initialData={initialData} onConfirm={onConfirm} />
     </Modal>
   )
 }

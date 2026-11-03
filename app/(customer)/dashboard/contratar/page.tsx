@@ -109,7 +109,6 @@ export default function ContratarPage() {
       finalPrice: data.finalPrice,
       extraMeeting: data.extraMeeting,
       selectedAddons: data.selectedAddons,
-      couponCode: data.couponCode,
     })
     setConfigOpen(false)
     toast({

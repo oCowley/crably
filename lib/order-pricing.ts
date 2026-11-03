@@ -2,7 +2,7 @@ import { DISCOUNT_PCT } from './constants'
 
 /**
  * Regra de preço de um pedido (valores em REAIS). Única fonte para o modal de
- * configuração, o carrinho e o servidor (/api/checkout), que recalcula tudo e
+ * configuração, o checkout e o servidor (/api/checkout), que recalcula tudo e
  * nunca confia no preço enviado pelo navegador.
  */
 
@@ -71,7 +71,56 @@ export function priceBreakdown({ basePrice, prazo, extraMeeting, addons, couponP
   return { expressAdd, meetingAdd, addonsTotal, subtotal, discount, finalPrice: subtotal - discount }
 }
 
-/** Preço de um item com o desconto de primeira compra, por item e em centavos (como o checkout cobra). */
-export function withFirstPurchaseDiscount(price: number): number {
-  return Math.round(price * (1 - DISCOUNT_PCT / 100) * 100) / 100
+// ─── descontos do checkout ──────────────────────────────────────────────────
+// O item mostra sempre o preço original; descontos só entram no checkout.
+// Cupom e desconto de 1ª compra NÃO acumulam: vale o maior para o cliente.
+
+export type CartDiscount =
+  | { kind: 'cupom'; code: string; pct: number }
+  | { kind: 'primeira_compra'; pct: number }
+
+export function bestDiscount(coupon: { code: string; pct: number } | null, firstPurchase: boolean): CartDiscount | null {
+  const first = firstPurchase ? DISCOUNT_PCT : 0
+  if (coupon && coupon.pct > first) return { kind: 'cupom', code: coupon.code, pct: coupon.pct }
+  return firstPurchase ? { kind: 'primeira_compra', pct: DISCOUNT_PCT } : null
+}
+
+export function discountLabel(d: CartDiscount): string {
+  return d.kind === 'cupom' ? `Cupom ${d.code}` : '1ª compra'
+}
+
+const round2 = (n: number) => Math.round(n * 100) / 100
+
+export interface CartTotals {
+  subtotal: number
+  discountAmount: number
+  total: number
+  /** Valor cobrado por item (desconto arredondado em centavos por item). */
+  charged: number[]
+}
+
+export function cartTotals(listPrices: readonly number[], discount: CartDiscount | null): CartTotals {
+  const charged = listPrices.map((p) => (discount ? round2(p - Math.round(p * discount.pct) / 100) : p))
+  const subtotal = round2(listPrices.reduce((s, p) => s + p, 0))
+  const total = round2(charged.reduce((s, p) => s + p, 0))
+  return { subtotal, total, discountAmount: round2(subtotal - total), charged }
+}
+
+/** Preço original de um item do carrinho, a partir das escolhas salvas nele. */
+export function cartItemListPrice(item: { basePrice: number; prazo: Prazo; extraMeeting?: boolean; selectedAddons?: string[] }): number {
+  return priceBreakdown({
+    basePrice: item.basePrice,
+    prazo: item.prazo,
+    extraMeeting: item.extraMeeting === true,
+    addons: (item.selectedAddons ?? []).filter(isAddonId),
+  }).finalPrice
+}
+
+/** Itens salvos antes desta versão não têm as escolhas; precisam ser revistos para ter preço confiável. */
+export function isLegacyCartItem(item: { selectedAddons?: unknown; extraMeeting?: unknown }): boolean {
+  return !Array.isArray(item.selectedAddons) || typeof item.extraMeeting !== 'boolean'
+}
+
+export function installmentOptions(total: number, max: number): { n: number; value: number }[] {
+  return Array.from({ length: max }, (_, i) => ({ n: i + 1, value: round2(total / (i + 1)) }))
 }

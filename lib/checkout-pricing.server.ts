@@ -1,7 +1,17 @@
 import 'server-only'
 import { HttpError } from './api-auth'
 import { adminDb } from './firebase-admin'
-import { isAddonId, parseCoupon, priceBreakdown, PRAZOS, withFirstPurchaseDiscount, type AddonId, type Prazo } from './order-pricing'
+import {
+  bestDiscount,
+  cartTotals,
+  isAddonId,
+  parseCoupon,
+  priceBreakdown,
+  PRAZOS,
+  type AddonId,
+  type CartDiscount,
+  type Prazo,
+} from './order-pricing'
 import type { CartItem } from '@/types'
 
 /** Máximo de itens por checkout (proteção contra abuso). */
@@ -17,25 +27,39 @@ export interface PricedItem {
   basePrice: number
   extraMeeting: boolean
   addons: AddonId[]
-  couponCode: string | null
-  /** Valor cobrado, em reais, já com o desconto de primeira compra quando elegível. */
+  /** Preço original do item (sem desconto). */
+  listPrice: number
+  /** Valor cobrado do item, com o desconto do carrinho. */
   price: number
+}
+
+export interface PricedCart {
+  items: PricedItem[]
+  discount: CartDiscount | null
+  subtotal: number
+  discountAmount: number
+  total: number
 }
 
 const str = (v: unknown, max: number) => (typeof v === 'string' ? v.slice(0, max) : '')
 
 /**
- * Recalcula o preço de cada item do carrinho a partir do produto no Firestore e
- * das escolhas do cliente. O `finalPrice` enviado pelo navegador só serve para
- * conferir: se diverge (carrinho antigo, preço alterado, adulteração), nada é cobrado.
+ * Recalcula o carrinho a partir dos produtos no Firestore e das escolhas do cliente.
+ * Desconto do carrinho: cupom OU 1ª compra, o maior (não acumulam). O total enviado
+ * pelo navegador só serve para conferir: se diverge, nada é cobrado (409).
  */
-export async function priceCartItems(userId: string, items: CartItem[]): Promise<{ items: PricedItem[]; firstPurchase: boolean }> {
+export async function priceCart(userId: string, items: CartItem[], couponCode: unknown, expectedTotal: unknown): Promise<PricedCart> {
   if (!Array.isArray(items) || items.length === 0) throw new HttpError(400, 'Carrinho vazio.')
   if (items.length > MAX_ITEMS) throw new HttpError(400, `No máximo ${MAX_ITEMS} sites por compra.`)
 
+  const coupon = typeof couponCode === 'string' && couponCode.trim() ? parseCoupon(couponCode) : null
+  if (typeof couponCode === 'string' && couponCode.trim() && !coupon) {
+    throw new HttpError(400, `O cupom ${str(couponCode, 30)} é inválido ou expirou. Remova-o para continuar.`)
+  }
+
   const db = adminDb()
 
-  // Primeira compra: nenhum pedido além de checkouts abandonados (mesma regra do carrinho)
+  // Primeira compra: nenhum pedido além de checkouts abandonados (mesma regra do checkout no navegador)
   const ordersSnap = await db.collection('orders').where('userId', '==', userId).get()
   const firstPurchase = !ordersSnap.docs.some((d) => d.data().status !== 'pending_payment')
 
@@ -43,10 +67,10 @@ export async function priceCartItems(userId: string, items: CartItem[]): Promise
   const productSnaps = productIds.length ? await db.getAll(...productIds.map((id) => db.collection('products').doc(id))) : []
   const products = new Map(productSnaps.filter((s) => s.exists).map((s) => [s.id, s.data()!]))
 
-  const priced = items.map((item): PricedItem => {
+  const base = items.map((item) => {
     const product = products.get(item.productType)
-    const price = Number(product?.price)
-    if (!product || !Number.isFinite(price) || price <= 0) {
+    const cents = Number(product?.price)
+    if (!product || !Number.isFinite(cents) || cents <= 0) {
       throw new HttpError(400, `O modelo "${str(item.productName, 80)}" não está mais disponível. Remova-o do carrinho.`)
     }
     if (!PRAZOS.includes(item.prazo)) throw new HttpError(400, 'Prazo inválido no carrinho.')
@@ -55,19 +79,9 @@ export async function priceCartItems(userId: string, items: CartItem[]): Promise
     if (!rawAddons.every(isAddonId)) throw new HttpError(400, 'Adicional inválido no carrinho.')
     const addons = [...new Set(rawAddons as AddonId[])]
 
-    const coupon = parseCoupon(item.couponCode)
-    if (item.couponCode && !coupon) {
-      throw new HttpError(400, `O cupom ${str(item.couponCode, 30)} não é mais válido. Edite o item e remova o cupom.`)
-    }
-
-    const basePrice = price / 100
+    const basePrice = cents / 100
     const extraMeeting = item.extraMeeting === true
-    const { finalPrice } = priceBreakdown({ basePrice, prazo: item.prazo, extraMeeting, addons, couponPct: coupon?.pct })
-    const charged = firstPurchase ? withFirstPurchaseDiscount(finalPrice) : finalPrice
-
-    if (typeof item.finalPrice !== 'number' || Math.abs(item.finalPrice - charged) > 0.01) {
-      throw new HttpError(409, 'O valor do carrinho está desatualizado. Remova o item e adicione de novo para ver o preço atual.')
-    }
+    const { finalPrice: listPrice } = priceBreakdown({ basePrice, prazo: item.prazo, extraMeeting, addons })
 
     return {
       productId: item.productType,
@@ -79,10 +93,25 @@ export async function priceCartItems(userId: string, items: CartItem[]): Promise
       basePrice,
       extraMeeting,
       addons,
-      couponCode: coupon?.code ?? null,
-      price: charged,
+      listPrice,
     }
   })
 
-  return { items: priced, firstPurchase }
+  const discount = bestDiscount(coupon, firstPurchase)
+  const totals = cartTotals(
+    base.map((b) => b.listPrice),
+    discount
+  )
+
+  if (typeof expectedTotal !== 'number' || Math.abs(expectedTotal - totals.total) > 0.01) {
+    throw new HttpError(409, 'O valor do carrinho mudou. Recarregue a página e confira o total antes de pagar.')
+  }
+
+  return {
+    items: base.map((b, i) => ({ ...b, price: totals.charged[i] })),
+    discount,
+    subtotal: totals.subtotal,
+    discountAmount: totals.discountAmount,
+    total: totals.total,
+  }
 }

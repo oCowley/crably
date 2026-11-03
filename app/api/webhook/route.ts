@@ -5,7 +5,7 @@ interface AsaasWebhookPayload {
   id: string
   event: string
   checkout?: { id: string }
-  payment?: { id: string }
+  payment?: { id: string; externalReference?: string | null }
 }
 
 /**
@@ -35,7 +35,7 @@ export async function POST(req: NextRequest) {
       (payload.event === 'PAYMENT_RECEIVED' || payload.event === 'PAYMENT_CONFIRMED') &&
       payload.payment?.id
     ) {
-      await markOrdersPaid(payload.payment.id)
+      await markOrdersPaid(payload.payment.id, payload.payment.externalReference)
     }
   } catch (err) {
     console.error('[webhook] Erro no Firestore', err)

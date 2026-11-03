@@ -47,7 +47,7 @@ service cloud.firestore {
       // O próprio usuário edita só dados de perfil; role e firstPurchaseDone nunca.
       allow update: if isAdmin()
         || (signedIn() && uid() == userId
-            && onlyChanges(['name', 'email', 'cpf', 'phone', 'birthDate', 'photoURL', 'updatedAt']));
+            && onlyChanges(['name', 'email', 'cpf', 'phone', 'birthDate', 'photoURL', 'postalCode', 'addressNumber', 'updatedAt']));
 
       allow delete: if isAdmin();
     }

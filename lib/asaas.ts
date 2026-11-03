@@ -21,15 +21,19 @@ function getBaseUrl(key: string): string {
  */
 export class AsaasError extends Error {
   readonly description?: string
+  /** Status HTTP da resposta do Asaas (400 = dados recusados, ex.: cartão negado). */
+  readonly status?: number
 
-  constructor(message: string, description?: string) {
+  constructor(message: string, description?: string, status?: number) {
     super(message)
     this.name = 'AsaasError'
     this.description = description
+    this.status = status
   }
 }
 
-async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
+// Nunca registrar `body` em log: na cobrança de cartão ele contém os dados do cartão.
+async function request<T>(method: string, path: string, body?: unknown, timeoutMs = 30_000): Promise<T> {
   const apiKey = getApiKey()
   const res = await fetch(`${getBaseUrl(apiKey)}${path}`, {
     method,
@@ -39,6 +43,7 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
       accept: 'application/json',
     },
     ...(body ? { body: JSON.stringify(body) } : {}),
+    signal: AbortSignal.timeout(timeoutMs),
   })
 
   const text = await res.text()
@@ -59,7 +64,8 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
       : undefined
     throw new AsaasError(
       `Asaas [${res.status}] ${method} ${path}: ${errors || text.slice(0, 200)}`,
-      errors || undefined
+      errors || undefined,
+      res.status
     )
   }
 
@@ -217,6 +223,66 @@ export async function createPixPayment(options: {
     ...(options.description ? { description: options.description.slice(0, 500) } : {}),
     ...(options.externalReference ? { externalReference: options.externalReference } : {}),
   })
+}
+
+// --- Cartão de crédito (checkout transparente: dados digitados na tela da Crably) ---
+
+export interface CreditCardInput {
+  holderName: string
+  number: string
+  expiryMonth: string
+  expiryYear: string
+  ccv: string
+}
+
+export interface CreditCardHolderInfo {
+  name: string
+  email: string
+  cpfCnpj: string
+  postalCode: string
+  addressNumber: string
+  phone: string
+  mobilePhone: string
+}
+
+export const CARD_PAID_STATUSES = ['CONFIRMED', 'RECEIVED']
+
+/**
+ * Cobra o cartão na hora (síncrono). Aprovado → status CONFIRMED; em análise
+ * antifraude → PENDING/AWAITING_RISK_ANALYSIS (o webhook conclui); recusado →
+ * AsaasError 400 e nada é cobrado. Timeout de 60s, como recomenda o Asaas.
+ */
+export async function createCardPayment(options: {
+  customerId: string
+  value: number // total em REAIS
+  installments: number
+  description?: string
+  externalReference?: string
+  card: CreditCardInput
+  holder: CreditCardHolderInfo
+  remoteIp: string
+}): Promise<AsaasPayment> {
+  const today = new Date(Date.now() - 3 * 60 * 60 * 1000).toISOString().slice(0, 10) // data em Brasília
+  const amount =
+    options.installments > 1
+      ? { installmentCount: options.installments, totalValue: options.value }
+      : { value: options.value }
+  return request<AsaasPayment>(
+    'POST',
+    '/payments',
+    {
+      customer: options.customerId,
+      billingType: 'CREDIT_CARD',
+      dueDate: today,
+      ...amount,
+      ...(options.description ? { description: options.description.slice(0, 500) } : {}),
+      ...(options.externalReference ? { externalReference: options.externalReference } : {}),
+      creditCard: options.card,
+      creditCardHolderInfo: options.holder,
+      remoteIp: options.remoteIp,
+    },
+    60_000
+  )
 }
 
 export interface AsaasPixQrCode {

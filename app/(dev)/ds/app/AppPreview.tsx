@@ -19,6 +19,9 @@ import { PendingOrderRow } from '@/components/projects/PendingOrderRow'
 import StageFlow from '@/components/projects/StageFlow'
 import { CartItemCard } from '@/components/dashboard/CartItemCard'
 import { OrderSummaryCard, type PaymentMethod } from '@/components/dashboard/OrderSummaryCard'
+import { CardPaymentForm } from '@/components/dashboard/CardPaymentForm'
+import { bestDiscount, cartTotals, parseCoupon } from '@/lib/order-pricing'
+import type { CardFields } from '@/lib/card'
 import ConfigurarPedidoModal from '@/components/dashboard/ConfigurarPedidoModal'
 import PixPaymentModal from '@/components/dashboard/PixPaymentModal'
 import { PortfolioSheet } from '@/components/dashboard/PortfolioSheet'
@@ -203,20 +206,7 @@ function Preview() {
               <CartItemCard key={item.id} item={item} onEdit={() => setConfigOpen(true)} onRemove={() => undefined} />
             ))}
           </div>
-          <OrderSummaryCard
-            subtotal={3242.5}
-            discountAmount={486.38}
-            total={2756.12}
-            isFirstPurchase
-            checkingDiscount={false}
-            paymentMethod={method}
-            onPaymentMethodChange={setMethod}
-            onCheckout={() => undefined}
-            loading={false}
-            canCheckout
-            loadingBuyer={false}
-            error={null}
-          />
+          <PreviewCheckout method={method} onMethodChange={setMethod} />
         </div>
       </section>
 
@@ -268,5 +258,35 @@ export default function AppPreview() {
         <Preview />
       </AppShell>
     </CartProvider>
+  )
+}
+
+/** Checkout de exemplo (1ª compra + cupom), com o formulário de cartão real. */
+function PreviewCheckout({ method, onMethodChange }: { method: PaymentMethod; onMethodChange: (m: PaymentMethod) => void }) {
+  const [coupon, setCoupon] = useState<string | null>(null)
+  const [card, setCard] = useState<CardFields>({ number: '', holderName: '', expiry: '', ccv: '' })
+  const [installments, setInstallments] = useState(1)
+  const discount = bestDiscount(parseCoupon(coupon), true)
+  const totals = cartTotals(CART.map((i) => i.finalPrice), discount)
+  return (
+    <OrderSummaryCard
+      subtotal={totals.subtotal}
+      discount={discount}
+      discountAmount={totals.discountAmount}
+      total={totals.total}
+      checkingDiscount={false}
+      couponCode={coupon}
+      onCouponChange={setCoupon}
+      paymentMethod={method}
+      onPaymentMethodChange={onMethodChange}
+      cardForm={
+        <CardPaymentForm value={card} onChange={setCard} installments={installments} onInstallmentsChange={setInstallments} total={totals.total} errors={{}} />
+      }
+      onCheckout={() => undefined}
+      loading={false}
+      canCheckout
+      missingHint={null}
+      error={null}
+    />
   )
 }

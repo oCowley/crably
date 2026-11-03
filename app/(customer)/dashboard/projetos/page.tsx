@@ -36,6 +36,11 @@ export default function ProjetosPage() {
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search)
+    if (params.get('pagamento') === 'analise') {
+      window.history.replaceState({}, '', window.location.pathname)
+      toast({ tone: 'sun', title: 'Pagamento em análise', description: 'A operadora está analisando o pagamento. Seu projeto é liberado assim que for aprovado.', duration: 8000 })
+      return
+    }
     if (params.get('success') !== 'true') return
     const sessionId = params.get('session_id')
     window.history.replaceState({}, '', window.location.pathname)
