@@ -3,9 +3,10 @@
 import { useEffect, useState } from 'react'
 import * as m from 'motion/react-m'
 import { useReducedMotion } from 'motion/react'
-import { CheckCircle2, ExternalLink, Star } from 'lucide-react'
+import { CheckCircle2, ExternalLink } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { IconTile } from '@/components/ui/IconTile'
+import { ReviewForm } from '@/components/reviews/ReviewForm'
 import type { DashboardOrder } from '@/types'
 
 export default function EntregaStage({ order }: { order: DashboardOrder; active: boolean; done: boolean }) {
@@ -64,10 +65,7 @@ export default function EntregaStage({ order }: { order: DashboardOrder; active:
         </div>
       )}
 
-      <p className="flex items-center gap-2 type-small text-muted">
-        <Star size={12} aria-hidden="true" />
-        Gostou do resultado? Compartilhe com alguém que também precisa de um site.
-      </p>
+      <ReviewForm order={order} />
     </div>
   )
 }

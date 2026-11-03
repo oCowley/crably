@@ -1,4 +1,4 @@
-import { Briefcase, CalendarDays, Code2, Globe, LayoutDashboard, MessageSquare, Package, Settings, Users } from 'lucide-react'
+import { Briefcase, CalendarDays, Code2, Globe, LayoutDashboard, MessageSquare, Package, Settings, Star, Users } from 'lucide-react'
 import type { ShellConfig } from './shell-config'
 
 /* Labels e hrefs preservados. `roles` só filtra a navegação; o AuthGuard não muda (follow-up F1). */
@@ -19,6 +19,7 @@ export const adminNav: ShellConfig = {
       label: 'Suporte',
       items: [
         { href: '/admin/tickets', label: 'Tickets', icon: MessageSquare, roles: ['admin'] },
+        { href: '/admin/avaliacoes', label: 'Avaliações', icon: Star, roles: ['admin'] },
         { href: '/admin/devs', label: 'Devs', icon: Code2, roles: ['admin'] },
         { href: '/admin/agendamentos', label: 'Agendamentos', icon: CalendarDays },
       ],

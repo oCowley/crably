@@ -34,66 +34,6 @@ export const STEPS: Step[] = [
   },
 ]
 
-export interface Review {
-  name: string
-  role: string
-  site: string
-  text: string
-  stars: number
-  photo: string
-}
-
-export const REVIEWS: Review[] = [
-  {
-    name: 'Rafael Mendes',
-    role: 'Fundador, AgênciaPulse',
-    site: 'Landing page para agência',
-    text: 'Em menos de uma semana o site já estava no ar. Minha equipe ficou perguntando quem tinha feito.',
-    stars: 5,
-    photo: '/images/reviews/rafael.jpg',
-  },
-  {
-    name: 'Ana Paula Santos',
-    role: 'Professora, Ensino Médio',
-    site: 'Site institucional para aulas',
-    text: 'Precisava de um site para divulgar minhas aulas e fiquei impressionada. Processo simples, entrega no prazo.',
-    stars: 4.5,
-    photo: '/images/reviews/ana.jpg',
-  },
-  {
-    name: 'Bruno Alves',
-    role: 'Co-founder, SaaSly',
-    site: 'Landing page de SaaS',
-    text: 'O que mais me surpreendeu foi acompanhar tudo pelo painel. Cada etapa aparecendo lá, sem precisar perguntar.',
-    stars: 5,
-    photo: '/images/reviews/bruno.jpg',
-  },
-  {
-    name: 'Juliana Costa',
-    role: 'Diretora, Clínica Espaço Bem',
-    site: 'Landing page para clínica',
-    text: 'Achei que ter um site seria uma dor de cabeça. Paguei, acompanhei pelo painel e quando vi estava pronto.',
-    stars: 5,
-    photo: '/images/reviews/juliana.jpg',
-  },
-  {
-    name: 'Thiago Rocha',
-    role: 'Marketing, TechFlow',
-    site: 'Portfólio para tech',
-    text: 'Sem surpresa de preço no final e sem enrolação. Pagou, combinou, entregou. Exatamente o que eu precisava.',
-    stars: 5,
-    photo: '/images/reviews/thiago.jpg',
-  },
-  {
-    name: 'Mariana Lima',
-    role: 'Empreendedora',
-    site: 'E-commerce de moda',
-    text: 'Fiquei receosa no começo, nunca tinha contratado nada assim. Fui acompanhando tudo e adorei o resultado.',
-    stars: 5,
-    photo: '/images/reviews/mariana.jpg',
-  },
-]
-
 export interface ComparisonRow {
   label: string
   crably: string
