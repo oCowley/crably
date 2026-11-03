@@ -1,8 +1,9 @@
 'use client'
 
+import { useId, useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
-import { Check, ImageOff, Play } from 'lucide-react'
+import { ArrowRight, Check, ImageOff, Play, Plus } from 'lucide-react'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { Sticker } from '@/components/ui/Sticker'
@@ -28,13 +29,20 @@ export interface ProductCardProps {
   className?: string
 }
 
-/** Card único do catálogo (landing, /products e painel): janela de 2px, preço enorme, sticker de desconto. */
+/**
+ * Card único do catálogo (landing, /products e painel). Altura fixa por design:
+ * título em 1 linha, descrição em 2 e preço sem quebra, para os cards de uma
+ * fileira terem o mesmo tamanho. O resto (descrição completa, recursos, link de
+ * detalhes) fica no painel "Ver mais", que abre sobre a imagem sem mexer no layout.
+ */
 export function ProductCard({ product, variant = 'landing', onDemo, onChoose, onDemoIntent, actions, showDiscount = true, className }: ProductCardProps) {
+  const [expanded, setExpanded] = useState(false)
+  const panelId = useId()
   const category = inferCategory(product.name)
   const meta = CATEGORY_META[category]
   const hasDemo = Boolean(meta.demo && onDemo)
   const priceShown = showDiscount ? discounted(product.price) : product.price
-  const detailHref = `/products/${encodeURIComponent(product.slug)}`
+  const detailHref = variant === 'dashboard' ? null : `/products/${encodeURIComponent(product.slug)}`
 
   return (
     <article className={cn('group flex w-full flex-col bento-card', className)}>
@@ -52,101 +60,117 @@ export function ProductCard({ product, variant = 'landing', onDemo, onChoose, on
         )}
       </div>
 
-      <button
-        type="button"
-        onClick={() => (hasDemo ? onDemo?.(product) : undefined)}
-        onPointerEnter={() => hasDemo && onDemoIntent?.(product)}
-        onFocus={() => hasDemo && onDemoIntent?.(product)}
-        disabled={!hasDemo}
-        className="relative aspect-[16/10] w-full overflow-hidden border-b-2 border-ink bg-inset text-left outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand disabled:cursor-default"
-        aria-label={hasDemo ? `${CTA.demo}: ${product.name}` : undefined}
-      >
-        {product.images?.[0] ? (
-          <Image
-            src={product.images[0]}
-            alt={product.name}
-            fill
-            sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-            className="object-cover object-top transition-[object-position] duration-[3s] ease-in-out sm:group-hover:object-bottom"
-          />
-        ) : (
-          <div className="hatch absolute inset-0 flex flex-col items-center justify-center gap-2 text-muted">
-            <ImageOff size={22} aria-hidden="true" />
-            <span className="type-small font-mono">Imagem em breve</span>
+      <div className="relative aspect-[16/10] w-full overflow-hidden border-b-2 border-ink bg-inset">
+        <button
+          type="button"
+          onClick={() => (hasDemo ? onDemo?.(product) : undefined)}
+          onPointerEnter={() => hasDemo && onDemoIntent?.(product)}
+          onFocus={() => hasDemo && onDemoIntent?.(product)}
+          disabled={!hasDemo}
+          inert={expanded}
+          className="absolute inset-0 text-left outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand disabled:cursor-default"
+          aria-label={hasDemo ? `${CTA.demo}: ${product.name}` : undefined}
+        >
+          {product.images?.[0] ? (
+            <Image
+              src={product.images[0]}
+              alt={product.name}
+              fill
+              sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+              className="object-cover object-top transition-[object-position] duration-[3s] ease-in-out sm:group-hover:object-bottom"
+            />
+          ) : (
+            <div className="hatch absolute inset-0 flex flex-col items-center justify-center gap-2 text-muted">
+              <ImageOff size={22} aria-hidden="true" />
+              <span className="type-small font-mono">Imagem em breve</span>
+            </div>
+          )}
+          {hasDemo && (
+            <>
+              <span className="pointer-events-none absolute inset-0 bg-overlay/0 transition-colors duration-300 group-hover:bg-overlay/30" />
+              <span className="sticker sticker-surface sticker-sm pointer-events-none absolute bottom-3 right-3 gap-1.5">
+                <Play size={11} strokeWidth={3} aria-hidden="true" />
+                {CTA.demo}
+              </span>
+            </>
+          )}
+        </button>
+
+        {showDiscount && (
+          <Sticker tone="brand" size="sm" className="pointer-events-none absolute left-3 top-3">
+            -{DISCOUNT_PCT}% na 1ª compra
+          </Sticker>
+        )}
+
+        {expanded && (
+          <div id={panelId} className="absolute inset-0 flex flex-col overflow-y-auto bg-surface p-4">
+            <p className="type-body-sm text-secondary">{product.description}</p>
+            <ul className="mt-3 space-y-1.5">
+              {meta.features.map((feat) => (
+                <li key={feat} className="flex items-start gap-1.5 text-xs leading-snug text-secondary">
+                  <Check size={13} strokeWidth={3} className="mt-0.5 shrink-0 text-brand" aria-hidden="true" />
+                  <span>{feat}</span>
+                </li>
+              ))}
+            </ul>
+            {detailHref && (
+              <Link
+                href={detailHref}
+                className="underline-sweep mt-auto inline-flex items-center gap-1 self-start pt-3 font-mono text-[11px] font-bold uppercase tracking-label text-brand-ink"
+              >
+                Saiba mais
+                <ArrowRight size={12} strokeWidth={3} aria-hidden="true" />
+              </Link>
+            )}
           </div>
         )}
-        {hasDemo && (
-          <span className="pointer-events-none absolute inset-0 flex items-center justify-center bg-overlay/0 opacity-0 transition-[opacity,background-color] duration-300 group-hover:bg-overlay/50 group-hover:opacity-100">
-            <span className="sticker sticker-brand sticker-md gap-2">
-              <Play size={14} strokeWidth={2.5} aria-hidden="true" />
-              {CTA.demo}
-            </span>
-          </span>
-        )}
-      </button>
+      </div>
 
       <div className="flex flex-1 flex-col p-5">
-        <div className="mb-3 flex flex-wrap items-center gap-1.5">
+        <div className="mb-3 flex items-center justify-between gap-2">
           <Badge tone="neutral" size="sm" mono>
             {meta.label}
           </Badge>
-          {variant !== 'dashboard' && (
-            <Link href={detailHref} className="underline-sweep ml-auto font-mono text-[11px] font-bold uppercase tracking-label text-brand-ink">
-              Detalhes
-            </Link>
-          )}
+          <button
+            type="button"
+            onClick={() => setExpanded((v) => !v)}
+            aria-expanded={expanded}
+            aria-controls={expanded ? panelId : undefined}
+            className="inline-flex items-center gap-1 font-mono text-[11px] font-bold uppercase tracking-label text-brand-ink outline-none hover:underline focus-visible:ring-2 focus-visible:ring-brand"
+          >
+            <Plus size={12} strokeWidth={3} className={cn('transition-transform duration-200', expanded && 'rotate-45')} aria-hidden="true" />
+            {expanded ? 'Ver menos' : 'Ver mais'}
+          </button>
         </div>
 
-        <h3 className="font-display text-xl font-bold tracking-h3 text-foreground">{product.name}</h3>
-        <p className="type-body-sm mt-1.5 line-clamp-2 text-muted">{product.description}</p>
-
-        <ul className="mt-4 space-y-1.5">
-          {meta.features.map((feat) => (
-            <li key={feat} className="flex items-start gap-1.5 text-xs leading-snug text-secondary">
-              <Check size={13} strokeWidth={3} className="mt-0.5 shrink-0 text-brand" aria-hidden="true" />
-              <span>{feat}</span>
-            </li>
-          ))}
-        </ul>
+        <h3 className="line-clamp-1 font-display text-xl font-bold tracking-h3 text-foreground" title={product.name}>
+          {detailHref ? (
+            <Link href={detailHref} className="transition-colors hover:text-brand-ink">
+              {product.name}
+            </Link>
+          ) : (
+            product.name
+          )}
+        </h3>
+        <p className="type-body-sm mt-1.5 line-clamp-2 min-h-[2lh] text-muted">{product.description}</p>
 
         <div className="flex-1" />
 
-        <div className="mt-5 border-t-2 border-ink pt-4">
+        <div className="mt-4 border-t-2 border-ink pt-4">
           <div className="flex items-baseline justify-between gap-2">
             <p className="type-label text-muted">A partir de</p>
             {showDiscount && <p className="font-mono text-[11px] text-muted line-through">{formatBRL(product.price)}</p>}
           </div>
-          <div className="mt-1 flex flex-wrap items-center gap-2.5">
-            <span className="font-display text-3xl font-bold tabular-nums tracking-h2 text-foreground">{formatBRL(priceShown)}</span>
-            {showDiscount && (
-              <Sticker tone="brand" size="sm">
-                -{DISCOUNT_PCT}% na 1ª compra
-              </Sticker>
-            )}
-          </div>
-          <p className="type-small mt-1.5 font-mono text-muted">
+          <p className="mt-1 whitespace-nowrap font-display text-3xl font-bold tabular-nums tracking-h2 text-foreground">{formatBRL(priceShown)}</p>
+          <p className="type-small mt-1 truncate font-mono text-muted">
             ou {MAX_INSTALLMENTS}x de {formatBRL(installment(priceShown))} sem juros
           </p>
         </div>
 
         {actions ?? (
-          <div className={cn('mt-4 grid gap-2', hasDemo ? 'grid-cols-2' : 'grid-cols-1')}>
-            {hasDemo && (
-              <Button
-                size="sm"
-                variant="secondary"
-                iconLeft={Play}
-                onClick={() => onDemo?.(product)}
-                onPointerEnter={() => onDemoIntent?.(product)}
-                onFocus={() => onDemoIntent?.(product)}
-              >
-                {CTA.demo}
-              </Button>
-            )}
-            <Button size="sm" onClick={() => onChoose?.(product)}>
-              {CTA.escolher}
-            </Button>
-          </div>
+          <Button size="sm" className="mt-4 w-full" onClick={() => onChoose?.(product)}>
+            {CTA.escolher}
+          </Button>
         )}
       </div>
     </article>

@@ -26,8 +26,8 @@ interface Props {
   mode?: 'landing' | 'catalog'
 }
 
-/* A coluna do meio desce 40px em lg: o grid deixa de ser três cards iguais em linha. */
-const GRID = 'grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 lg:gap-7 lg:[&>*:nth-child(3n+2)]:mt-10'
+/* Grid uniforme: todos os cards alinhados no topo e com a mesma altura por fileira. */
+const GRID = 'grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 lg:gap-7'
 
 function CardSkeleton() {
   return (
@@ -37,9 +37,11 @@ function CardSkeleton() {
       </div>
       <Skeleton className="aspect-[16/10] rounded-none" />
       <div className="space-y-3 p-5">
-        <Skeleton className="h-5 w-1/2" />
+        <Skeleton className="h-5 w-24" />
+        <Skeleton className="h-6 w-2/3" />
         <Skeleton variant="text" lines={2} />
-        <Skeleton className="mt-4 h-9 w-full" />
+        <Skeleton className="mt-4 h-9 w-1/2" />
+        <Skeleton className="h-9 w-full" />
       </div>
     </div>
   )
