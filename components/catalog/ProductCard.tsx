@@ -96,12 +96,6 @@ export function ProductCard({ product, variant = 'landing', onDemo, onChoose, on
           )}
         </button>
 
-        {showDiscount && (
-          <Sticker tone="brand" size="sm" className="pointer-events-none absolute left-3 top-3">
-            -{DISCOUNT_PCT}% na 1ª compra
-          </Sticker>
-        )}
-
         {expanded && (
           <div id={panelId} className="absolute inset-0 flex flex-col overflow-y-auto bg-surface p-4">
             <p className="type-body-sm text-secondary">{product.description}</p>
@@ -156,12 +150,20 @@ export function ProductCard({ product, variant = 'landing', onDemo, onChoose, on
 
         <div className="flex-1" />
 
+        {/* Desconto junto do preço (fora da imagem, para não cobrir a captura do site) */}
         <div className="mt-4 border-t-2 border-ink pt-4">
-          <div className="flex items-baseline justify-between gap-2">
+          <div className="flex min-h-6 items-center justify-between gap-2">
             <p className="type-label text-muted">A partir de</p>
-            {showDiscount && <p className="font-mono text-[11px] text-muted line-through">{formatBRL(product.price)}</p>}
+            {showDiscount && (
+              <Sticker tone="brand" size="sm" className="shrink-0">
+                -{DISCOUNT_PCT}% na 1ª compra
+              </Sticker>
+            )}
           </div>
-          <p className="mt-1 whitespace-nowrap font-display text-3xl font-bold tabular-nums tracking-h2 text-foreground">{formatBRL(priceShown)}</p>
+          <div className="mt-1.5 flex items-baseline gap-2 whitespace-nowrap">
+            <span className="font-display text-3xl font-bold tabular-nums tracking-h2 text-foreground">{formatBRL(priceShown)}</span>
+            {showDiscount && <span className="min-w-0 truncate font-mono text-[11px] text-muted line-through">{formatBRL(product.price)}</span>}
+          </div>
           <p className="type-small mt-1 truncate font-mono text-muted">
             ou {MAX_INSTALLMENTS}x de {formatBRL(installment(priceShown))} sem juros
           </p>
