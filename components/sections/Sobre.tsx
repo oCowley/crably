@@ -2,6 +2,14 @@ import Image from 'next/image'
 import { Globe, Heart, Rocket, ShieldCheck } from 'lucide-react'
 import ScrollReveal from '@/components/ui/ScrollReveal'
 import { IconTile } from '@/components/ui/IconTile'
+import { Sticker } from '@/components/ui/Sticker'
+
+/* Fotos recortadas com o mesmo enquadramento (originais em /images/*-ft.png). */
+const TEAM = [
+  { name: 'Oliver Cowley', role: 'CTO', photo: '/images/team/oliver.jpg' },
+  { name: 'Guilherme Schmitz', role: 'CCO', photo: '/images/team/guilherme.jpg' },
+  { name: 'Gustavo Pavaneli', role: 'CMO', photo: '/images/team/gustavo.jpg' },
+]
 
 const VALUES = [
   { icon: Rocket, title: 'Velocidade', desc: 'Seu site entregue em até 14 dias úteis após o envio das informações.' },
@@ -10,27 +18,37 @@ const VALUES = [
   { icon: ShieldCheck, title: 'Transparência', desc: 'Preço claro, etapas definidas e acompanhamento durante o projeto.' },
 ]
 
-/** Um único split editorial: foto do time com moldura e sombra dura + manifesto + 4 valores. */
+/** Split editorial: cards de perfil do time + manifesto + 4 valores. */
 export function Sobre() {
   return (
     <section id="sobre" className="px-4 py-20 sm:px-6 sm:py-28 lg:py-36">
       <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-14 lg:grid-cols-2 lg:gap-20">
         <ScrollReveal variant="scale" className="order-2 lg:order-1">
-          <figure id="equipe" className="relative">
-            <div className="hatch absolute -bottom-6 -left-6 -z-10 h-full w-full border-2 border-ink" aria-hidden="true" />
-            <div className="relative overflow-hidden border-2 border-ink shadow-panel">
-              <Image
-                src="/images/crably.webp"
-                alt="Equipe Crably: Oliver Cowley (CTO), Guilherme Schmitz (CCO) e Gustavo Pavaneli (CMO)"
-                width={1397}
-                height={1126}
-                quality={80}
-                sizes="(min-width: 1024px) 50vw, 100vw"
-                className="h-full w-full object-cover"
-              />
-            </div>
-            <figcaption className="type-label mt-5 text-muted">fig. 02: Oliver, Guilherme e Gustavo, o time da Crably</figcaption>
-          </figure>
+          <div id="equipe">
+            <ul className="grid grid-cols-1 gap-4 sm:grid-cols-3" aria-label="Time da Crably">
+              {TEAM.map((person) => (
+                <li key={person.name} className="bento-card flex items-center gap-4 p-3 sm:flex-col sm:items-stretch sm:gap-0 sm:p-0">
+                  <div className="relative h-20 w-20 shrink-0 overflow-hidden border-2 border-ink bg-white sm:aspect-square sm:h-auto sm:w-full sm:border-0 sm:border-b-2">
+                    <Image
+                      src={person.photo}
+                      alt={`${person.name}, ${person.role} da Crably`}
+                      fill
+                      sizes="(min-width: 1024px) 180px, (min-width: 640px) 30vw, 80px"
+                      className="object-cover"
+                    />
+                  </div>
+                  <div className="min-w-0 sm:p-4">
+                    {/* 2 linhas reservadas: nomes curtos e longos deixam o cargo na mesma altura */}
+                    <p className="font-display text-base font-bold leading-snug text-foreground sm:line-clamp-2 sm:min-h-[2lh]">{person.name}</p>
+                    <Sticker tone="brand" size="sm" className="mt-2">
+                      {person.role}
+                    </Sticker>
+                  </div>
+                </li>
+              ))}
+            </ul>
+            <p className="type-label mt-5 text-muted">fig. 02: o time por trás da Crably</p>
+          </div>
         </ScrollReveal>
 
         <ScrollReveal className="order-1 lg:order-2">
