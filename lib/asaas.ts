@@ -202,6 +202,8 @@ export interface AsaasPayment {
   status: string
   value: number
   checkoutSession: string | null
+  /** Id do parcelamento, quando a cobrança é parcelada. */
+  installment?: string | null
 }
 
 const PAID_STATUSES = ['RECEIVED', 'CONFIRMED', 'RECEIVED_IN_CASH']

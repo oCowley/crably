@@ -1,4 +1,4 @@
-import type { ProjectStage, ProjectStatus } from '@/types'
+import type { PaymentStatus, ProjectStage, ProjectStatus } from '@/types'
 
 /**
  * Tons semânticos do design system v3. Só tokens, nunca paleta crua.
@@ -66,6 +66,14 @@ export const LEGACY_STATUS_TONE: Record<ProjectStatus, StatusTone> = {
   review: 'sun',
   delivered: 'brand',
   completed: 'success',
+}
+
+export const PAYMENT_STATUS_TONE: Record<PaymentStatus, StatusTone> = {
+  pending: 'warning',
+  paid: 'success',
+  failed: 'danger',
+  refunded: 'neutral',
+  disputed: 'danger',
 }
 
 export type TicketStatus = 'aberto' | 'em_andamento' | 'resolvido'

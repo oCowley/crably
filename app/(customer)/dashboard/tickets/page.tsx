@@ -16,6 +16,7 @@ import { useToast } from '@/components/ui/Toast'
 import { NewTicketModal, type NewTicketData, type OrderOption } from '@/components/tickets/NewTicketModal'
 import { TicketDetailModal } from '@/components/tickets/TicketDetailModal'
 import { TicketRow } from '@/components/tickets/TicketRow'
+import { authFetch } from '@/lib/api-client'
 import { toDate } from '@/lib/dates'
 import { TICKET_STATUS_LABELS, type Ticket, type TicketCategory, type TicketPriority, type TicketStatus } from '@/lib/tickets'
 
@@ -45,19 +46,9 @@ export default function TicketsPage() {
           getDocs(query(collection(db, 'orders'), where('userId', '==', uid))),
         ])
 
-        // mapa de nomes de produto para exibir o pedido
-        const productIds = [...new Set(ordersSnap.docs.map((d) => d.data().productId as string))]
-        const productMap: Record<string, string> = {}
-        if (productIds.length) {
-          const prodSnaps = await getDocs(collection(db, 'products'))
-          prodSnaps.forEach((d) => {
-            productMap[d.id] = d.data().name as string
-          })
-        }
-
         const orderOptions: OrderOption[] = ordersSnap.docs.map((d) => ({
           id: d.id,
-          name: productMap[d.data().productId] ?? `Pedido ${d.id.slice(0, 6)}`,
+          name: (d.data().projectName as string) || (d.data().productName as string) || `Pedido ${d.id.slice(0, 6)}`,
         }))
 
         const orderMap = new Map(orderOptions.map((o) => [o.id, o.name]))
@@ -103,6 +94,9 @@ export default function TicketsPage() {
         createdAt: serverTimestamp(),
         messageCount: 0,
       })
+
+      // O chamado já está salvo: se o aviso falhar, a equipe ainda o vê no painel
+      authFetch(`/api/tickets/${ref.id}/notify`, { method: 'POST' }).catch(() => {})
 
       const newTicket: Ticket = {
         id: ref.id,

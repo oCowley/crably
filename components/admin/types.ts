@@ -1,4 +1,5 @@
-import type { ProjectStage, ProjectStatus } from '@/types'
+import type { OrderGroup } from '@/lib/order-status'
+import type { PaymentStatus, ProjectStage, ProjectStatus } from '@/types'
 
 /** Linha de pedido na área admin (já com nomes resolvidos). */
 export interface AdminOrderRow {
@@ -10,6 +11,9 @@ export interface AdminOrderRow {
   email: string
   product: string
   status: ProjectStatus
+  payment: PaymentStatus
+  group: OrderGroup
+  cancelled: boolean
   devName: string | null
   date: Date
   /** Em reais. */

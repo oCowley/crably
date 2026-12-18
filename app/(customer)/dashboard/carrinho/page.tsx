@@ -7,6 +7,7 @@ import { db } from '@/lib/firebase'
 import { authFetch } from '@/lib/api-client'
 import { digits, maskCep, validateCard, validateHolder, type CardFields, type FieldErrors } from '@/lib/card'
 import { bestDiscount, cartItemListPrice, cartTotals, isAddonId, isLegacyCartItem, parseCoupon } from '@/lib/order-pricing'
+import { usedFirstPurchase } from '@/lib/order-status'
 import { useAuth } from '@/contexts/AuthContext'
 import { useCart } from '@/contexts/CartContext'
 import { Badge } from '@/components/ui/Badge'
@@ -71,7 +72,7 @@ export default function CarrinhoPage() {
         ])
 
         // Pedidos não pagos (checkout abandonado) não consomem o desconto de primeira compra
-        setIsFirstPurchase(!ordersSnap.docs.some((d) => d.data().status !== 'pending_payment'))
+        setIsFirstPurchase(!ordersSnap.docs.some((d) => usedFirstPurchase(d.data())))
 
         if (userSnap.exists()) {
           const data = userSnap.data()

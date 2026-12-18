@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { FieldValue } from 'firebase-admin/firestore'
-import { errorResponse, HttpError, requireOwnOrder } from '@/lib/api-auth'
+import { errorResponse, HttpError, requirePaidOrder } from '@/lib/api-auth'
 import { adminDb } from '@/lib/firebase-admin'
+import { notifySlotBooked } from '@/lib/notifications.server'
 
 interface SlotBody {
   slotId: string
@@ -10,7 +11,7 @@ interface SlotBody {
 export async function POST(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const { id } = await params
-    const { ref: orderRef } = await requireOwnOrder(req, id)
+    const { ref: orderRef, data: order } = await requirePaidOrder(req, id, 'agendamento')
     const { slotId }: SlotBody = await req.json()
     if (!slotId || typeof slotId !== 'string') throw new HttpError(400, 'Horário não informado.')
 
@@ -18,7 +19,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     const slotRef = db.collection('meetSlots').doc(slotId)
 
     // Transação: dois clientes não podem reservar o mesmo horário
-    await db.runTransaction(async (tx) => {
+    const booked = await db.runTransaction(async (tx) => {
       const slot = await tx.get(slotRef)
       if (!slot.exists) throw new HttpError(404, 'Horário não encontrado.')
       const data = slot.data()!
@@ -27,7 +28,9 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
 
       tx.update(slotRef, { available: false, orderId: id, updatedAt: FieldValue.serverTimestamp() })
       tx.update(orderRef, { meetSlotId: slotId, projectStage: 'agendamento', updatedAt: FieldValue.serverTimestamp() })
+      return { date: String(data.date), hour: String(data.hour) }
     })
+    await notifySlotBooked({ id, data: order }, booked)
 
     return NextResponse.json({ ok: true })
   } catch (err) {

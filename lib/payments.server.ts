@@ -4,6 +4,7 @@ import { AsaasError, CARD_PAID_STATUSES, createCardPayment, getOrCreateCustomer 
 import { HttpError } from './api-auth'
 import { digits, parseExpiry, validateCard, validateHolder, type CardFields, type HolderFields } from './card'
 import { MAX_INSTALLMENTS } from './constants'
+import { directCardPaused, recordCardDecline } from './rate-limit.server'
 
 /**
  * Cobrança de cartão na tela da Crably (checkout e revisão). Os dados do cartão
@@ -37,10 +38,10 @@ export function clientIp(req: NextRequest): string {
 }
 
 export type CardChargeResult =
-  | { outcome: 'paid' | 'pending'; paymentId: string }
+  | { outcome: 'paid' | 'pending'; paymentId: string; installmentId: string | null }
   /** Recusado pelo Asaas/operadora: nada foi cobrado. */
   | { outcome: 'declined'; message: string }
-  /** Cobrança direta indisponível (permissão da conta, instabilidade): usar o checkout hospedado. */
+  /** Cobrança direta indisponível (permissão da conta, instabilidade, onda de recusas): usar o checkout hospedado. */
   | { outcome: 'unavailable' }
 
 /**
@@ -58,12 +59,21 @@ export async function chargeCard(options: {
   request: CardRequest
   remoteIp: string
 }): Promise<CardChargeResult> {
+  if (await directCardPaused()) return { outcome: 'unavailable' }
   const { card, holder, installments, expiry } = options.request
   const customerName = (options.buyerName || options.email.split('@')[0]).slice(0, 100)
+  let customerId: string
   try {
-    const customer = await getOrCreateCustomer(customerName, options.cpfCnpj, options.email)
+    customerId = (await getOrCreateCustomer(customerName, options.cpfCnpj, options.email)).id
+  } catch (err) {
+    // Cadastro recusado (CPF inválido, por exemplo): nenhum cartão foi tentado
+    if (err instanceof AsaasError && err.status === 400) return { outcome: 'declined', message: err.description || 'Confira o CPF ou CNPJ.' }
+    if (err instanceof AsaasError) return { outcome: 'unavailable' }
+    throw err
+  }
+  try {
     const payment = await createCardPayment({
-      customerId: customer.id,
+      customerId,
       value: options.value,
       installments,
       description: options.description,
@@ -86,9 +96,10 @@ export async function chargeCard(options: {
       },
       remoteIp: options.remoteIp,
     })
-    return { outcome: CARD_PAID_STATUSES.includes(payment.status) ? 'paid' : 'pending', paymentId: payment.id }
+    return { outcome: CARD_PAID_STATUSES.includes(payment.status) ? 'paid' : 'pending', paymentId: payment.id, installmentId: payment.installment ?? null }
   } catch (err) {
     if (err instanceof AsaasError && err.status === 400) {
+      await recordCardDecline().catch((e) => console.error('[pagamento] recusa não contada:', e instanceof Error ? e.message : e))
       return { outcome: 'declined', message: err.description || 'Pagamento não autorizado. Confira os dados do cartão ou tente outro cartão.' }
     }
     if (err instanceof AsaasError) {

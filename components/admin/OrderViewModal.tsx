@@ -8,6 +8,7 @@ import { ProjectStageStrip } from '@/components/ui/ProjectStageStrip'
 import { StatusBadge } from '@/components/ui/StatusBadge'
 import { formatDate } from '@/lib/dates'
 import { formatBRL } from '@/lib/money'
+import { PaymentBadge } from './PaymentBadge'
 import type { AdminOrderRow } from './types'
 
 interface Props {
@@ -53,8 +54,13 @@ export function OrderViewModal({ open, onClose, order, onEdit }: Props) {
       {order && (
         <div className="space-y-4 pt-2">
           <div className="flex flex-wrap items-center gap-2">
-            <StatusBadge status={order.status} />
-            <StatusBadge stage={order.projectStage} size="sm" />
+            <PaymentBadge payment={order.payment} cancelled={order.cancelled} size="md" />
+            {order.status !== 'pending_payment' && (
+              <>
+                <StatusBadge status={order.status} size="sm" />
+                <StatusBadge stage={order.projectStage} size="sm" />
+              </>
+            )}
           </div>
 
           <div className="flex items-start gap-3 rounded-xl border border-border bg-elevated p-4">
@@ -82,10 +88,12 @@ export function OrderViewModal({ open, onClose, order, onEdit }: Props) {
             </Meta>
           </div>
 
-          <div className="rounded-xl border border-border bg-elevated px-4 pb-3 pt-4">
-            <p className="type-label mb-3 text-muted">Etapa do cliente</p>
-            <ProjectStageStrip current={order.projectStage} size="sm" labels="current" />
-          </div>
+          {order.projectStage !== 'pending_payment' && (
+            <div className="rounded-xl border border-border bg-elevated px-4 pb-3 pt-4">
+              <p className="type-label mb-3 text-muted">Etapa do cliente</p>
+              <ProjectStageStrip current={order.projectStage} size="sm" labels="current" />
+            </div>
+          )}
 
           {order.deployUrl && (
             <Meta icon={Globe} label="Preview">

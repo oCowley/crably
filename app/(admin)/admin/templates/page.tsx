@@ -17,6 +17,7 @@ import { Sticker } from '@/components/ui/Sticker'
 import { useToast } from '@/components/ui/Toast'
 import { ProductSheet } from '@/components/admin/ProductSheet'
 import type { ProductWithStats } from '@/components/admin/types'
+import { paymentOf, productIdOf } from '@/lib/order-status'
 import { formatBRL } from '@/lib/pricing'
 
 export default function TemplatesPage() {
@@ -36,8 +37,8 @@ export default function TemplatesPage() {
 
         const salesMap: Record<string, number> = {}
         ordersSnap.forEach((d) => {
-          const { productId } = d.data()
-          if (productId) salesMap[productId] = (salesMap[productId] ?? 0) + 1
+          const productId = productIdOf(d.data())
+          if (productId && paymentOf(d.data()) === 'paid') salesMap[productId] = (salesMap[productId] ?? 0) + 1
         })
 
         const list: ProductWithStats[] = productsSnap.docs.map((d) => {

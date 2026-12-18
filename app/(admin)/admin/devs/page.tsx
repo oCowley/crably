@@ -24,6 +24,7 @@ import { useToast } from '@/components/ui/Toast'
 import { DevCard, DEV_STATUS_LABELS, type Dev, type DevBase } from '@/components/admin/DevCard'
 import { DEV_STATUS_TONE, type DevStatus } from '@/lib/status-styles'
 import { cn } from '@/lib/cn'
+import { adminStatusOf, orderGroupOf } from '@/lib/order-status'
 import type { ProjectStatus } from '@/types'
 
 /* ─── tipos ─────────────────────────────────────────────────────────────── */
@@ -296,28 +297,25 @@ function ProjectsList({ dev }: { dev: Dev }) {
       try {
         const ordersSnap = await getDocs(query(collection(db, 'orders'), where('assignedDevId', '==', dev.id)))
         if (ordersSnap.empty) return
-        const orders = ordersSnap.docs.map((d) => ({
-          id: d.id,
-          productId: d.data().productId as string,
-          userId: d.data().userId as string,
-          projectStatus: d.data().projectStatus as ProjectStatus,
-          createdAt: d.data().createdAt as Timestamp | null,
-        }))
-        const productIds = [...new Set(orders.map((o) => o.productId))]
+        const orders = ordersSnap.docs
+          .filter((d) => orderGroupOf(d.data()) === 'active')
+          .map((d) => ({
+            id: d.id,
+            product: (d.data().productName as string) || 'Produto',
+            userId: d.data().userId as string,
+            status: adminStatusOf(d.data()),
+            createdAt: d.data().createdAt as Timestamp | null,
+          }))
         const customerIds = [...new Set(orders.map((o) => o.userId))]
-        const [productDocs, customerDocs] = await Promise.all([
-          Promise.all(productIds.map((id) => getDoc(doc(db, 'products', id)))),
-          Promise.all(customerIds.map((id) => getDoc(doc(db, 'users', id)))),
-        ])
-        const productMap = Object.fromEntries(productDocs.map((d) => [d.id, d.data()?.name ?? d.id]))
+        const customerDocs = await Promise.all(customerIds.map((id) => getDoc(doc(db, 'users', id))))
         const customerMap = Object.fromEntries(customerDocs.map((d) => [d.id, d.data()?.name ?? d.data()?.email ?? d.id]))
         if (!alive) return
         setProjects(
           orders.map((o) => ({
             id: o.id,
-            product: productMap[o.productId] ?? o.productId,
+            product: o.product,
             customer: customerMap[o.userId] ?? o.userId,
-            status: o.projectStatus ?? 'queued',
+            status: o.status,
             date: o.createdAt?.toDate().toLocaleDateString('pt-BR') ?? 'Sem data',
           }))
         )
@@ -382,10 +380,9 @@ export default function DevsPage() {
       async (snap) => {
         try {
           const ordersSnap = await getDocs(collection(db, 'orders'))
-          const allOrders = ordersSnap.docs.map((d) => ({
-            assignedDevId: (d.data().assignedDevId ?? '') as string,
-            projectStatus: d.data().projectStatus as ProjectStatus,
-          }))
+          const allOrders = ordersSnap.docs
+            .filter((d) => orderGroupOf(d.data()) === 'active')
+            .map((d) => ({ assignedDevId: (d.data().assignedDevId ?? '') as string, status: adminStatusOf(d.data()) }))
           const map = new Map<string, DevBase>()
           snap.docs.forEach((d) => {
             const data = d.data()
@@ -395,8 +392,8 @@ export default function DevsPage() {
               name: data.name ?? '',
               email: data.email ?? '',
               specialty: data.specialty ?? [],
-              activeProjects: mine.filter((o) => ACTIVE_STATUSES.has(o.projectStatus)).length,
-              completedProjects: mine.filter((o) => o.projectStatus === 'completed' || o.projectStatus === 'delivered').length,
+              activeProjects: mine.filter((o) => ACTIVE_STATUSES.has(o.status)).length,
+              completedProjects: mine.filter((o) => !ACTIVE_STATUSES.has(o.status)).length,
               joinedAt: data.createdAt?.toDate().toISOString().slice(0, 10) ?? 'Sem data',
             })
           })

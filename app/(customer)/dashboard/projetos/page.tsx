@@ -9,9 +9,13 @@ import { Button } from '@/components/ui/Button'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { useToast } from '@/components/ui/Toast'
+import { ClosedOrderRow } from '@/components/projects/ClosedOrderRow'
 import { OrderCard, OrderCardSkeleton } from '@/components/projects/OrderCard'
 import { PendingOrderRow } from '@/components/projects/PendingOrderRow'
-import type { DashboardOrder, ProjectStage } from '@/types'
+import { customerGroupOf, isCancelled, paymentOf, stageOf, type OrderGroup } from '@/lib/order-status'
+import type { DashboardOrder } from '@/types'
+
+type Row = DashboardOrder & { group: OrderGroup | 'hidden' }
 
 async function confirmSession(sessionId: string): Promise<boolean> {
   try {
@@ -30,7 +34,7 @@ async function confirmSession(sessionId: string): Promise<boolean> {
 export default function ProjetosPage() {
   const { user } = useAuth()
   const { toast } = useToast()
-  const [orders, setOrders] = useState<DashboardOrder[]>([])
+  const [orders, setOrders] = useState<Row[]>([])
   const [loading, setLoading] = useState(true)
   const [verifying, setVerifying] = useState<string | null>(null)
 
@@ -44,7 +48,7 @@ export default function ProjetosPage() {
     if (params.get('success') !== 'true') return
     const sessionId = params.get('session_id')
     window.history.replaceState({}, '', window.location.pathname)
-    toast({ tone: 'success', title: 'Pagamento confirmado', description: 'Seu projeto foi criado e nossa equipe já foi notificada.', duration: 6000 })
+    toast({ tone: 'success', title: 'Pagamento confirmado', description: 'Seu projeto foi criado. O próximo passo é preencher o briefing.', duration: 6000 })
     if (sessionId) confirmSession(sessionId)
   }, [toast])
 
@@ -56,12 +60,15 @@ export default function ProjetosPage() {
     const unsubscribe = onSnapshot(
       q,
       (snapshot) => {
-        const rows: DashboardOrder[] = snapshot.docs
+        const rows: Row[] = snapshot.docs
           .filter((d) => d.data().productName !== undefined)
           .map((docSnap) => {
             const data = docSnap.data()
-            const createdAtRaw = data.createdAt
+            const createdAt = data.createdAt instanceof Timestamp ? data.createdAt.toDate() : new Date()
             return {
+              group: customerGroupOf(data, createdAt),
+              paymentStatus: paymentOf(data),
+              cancelled: isCancelled(data),
               id: docSnap.id,
               userId: data.userId as string,
               assignedDevId: (data.assignedDevId as string | null) ?? null,
@@ -72,7 +79,7 @@ export default function ProjetosPage() {
               reference: (data.reference as string) || '',
               prazo: (data.prazo as '14dias' | '7dias') || '14dias',
               price: (data.price as number) || 0,
-              projectStage: (data.projectStage as ProjectStage) ?? 'briefing',
+              projectStage: stageOf(data),
               deployUrl: (data.deployUrl as string | null) ?? null,
               meetLink: (data.meetLink as string | null) ?? null,
               meetDate: (data.meetDate as string | null) ?? null,
@@ -81,7 +88,7 @@ export default function ProjetosPage() {
               developmentStartedAt: null,
               checkoutId: (data.checkoutId as string) || '',
               deliveryUrl: (data.deliveryUrl as string | null) ?? null,
-              createdAt: createdAtRaw instanceof Timestamp ? createdAtRaw.toDate() : new Date(),
+              createdAt,
             }
           })
         rows.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
@@ -104,8 +111,9 @@ export default function ProjetosPage() {
     setTimeout(() => setVerifying(null), 1500)
   }
 
-  const pendingOrders = orders.filter((o) => o.projectStage === 'pending_payment')
-  const activeOrders = orders.filter((o) => o.projectStage !== 'pending_payment')
+  const pendingOrders = orders.filter((o) => o.group === 'unpaid')
+  const activeOrders = orders.filter((o) => o.group === 'active')
+  const closedOrders = orders.filter((o) => o.group === 'closed')
 
   return (
     <div className="space-y-8">
@@ -135,7 +143,7 @@ export default function ProjetosPage() {
             </section>
           )}
 
-          {activeOrders.length === 0 && pendingOrders.length === 0 ? (
+          {activeOrders.length + pendingOrders.length + closedOrders.length === 0 ? (
             <EmptyState
               icon={ShoppingBag}
               tone="sun"
@@ -153,6 +161,15 @@ export default function ProjetosPage() {
                 <OrderCard key={order.id} order={order} />
               ))}
             </div>
+          )}
+
+          {closedOrders.length > 0 && (
+            <section className="space-y-3" aria-label="Projetos encerrados">
+              <p className="type-label text-muted">Encerrados</p>
+              {closedOrders.map((order) => (
+                <ClosedOrderRow key={order.id} order={order} />
+              ))}
+            </section>
           )}
         </>
       )}

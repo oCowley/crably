@@ -34,9 +34,9 @@ const now = new Date('2026-10-13T09:00:00').getTime()
 const daysAgo = (n: number) => new Date(now - n * 86_400_000)
 
 const ORDERS: AdminOrderRow[] = [
-  { id: 'ord_8f21ac90', userId: 'u1', productId: 'p1', assignedDevId: 'd1', customer: 'Construtora Prisma', email: 'contato@prisma.com.br', product: 'Site Institucional', status: 'in_progress', devName: 'Ana Paula Costa', date: daysAgo(3), price: 2245.5, businessName: 'Prisma Engenharia Ltda', adminNotes: 'Cliente pediu prioridade na página de obras.', deployUrl: 'prisma-preview.vercel.app', projectStage: 'em_desenvolvimento' },
-  { id: 'ord_3c7d0e12', userId: 'u2', productId: 'p2', assignedDevId: null, customer: 'Clínica Vitalis', email: 'ola@vitalis.med.br', product: 'Landing Page', status: 'paid', devName: null, date: daysAgo(1), price: 997, businessName: '', adminNotes: '', deployUrl: null, projectStage: 'briefing' },
-  { id: 'ord_b19e44f7', userId: 'u3', productId: 'p3', assignedDevId: 'd2', customer: 'Loja Aurora', email: 'time@lojaaurora.com', product: 'E-commerce', status: 'completed', devName: 'Bruno Almeida', date: daysAgo(20), price: 2997, businessName: 'Aurora Comércio', adminNotes: '', deployUrl: null, projectStage: 'entregue' },
+  { id: 'ord_8f21ac90', userId: 'u1', productId: 'p1', assignedDevId: 'd1', customer: 'Construtora Prisma', email: 'contato@prisma.com.br', product: 'Site Institucional', status: 'in_progress', payment: 'paid', group: 'active', cancelled: false, devName: 'Ana Paula Costa', date: daysAgo(3), price: 2245.5, businessName: 'Prisma Engenharia Ltda', adminNotes: 'Cliente pediu prioridade na página de obras.', deployUrl: 'prisma-preview.vercel.app', projectStage: 'em_desenvolvimento' },
+  { id: 'ord_3c7d0e12', userId: 'u2', productId: 'p2', assignedDevId: null, customer: 'Clínica Vitalis', email: 'ola@vitalis.med.br', product: 'Landing Page', status: 'paid', payment: 'paid', group: 'active', cancelled: false, devName: null, date: daysAgo(1), price: 997, businessName: '', adminNotes: '', deployUrl: null, projectStage: 'briefing' },
+  { id: 'ord_b19e44f7', userId: 'u3', productId: 'p3', assignedDevId: 'd2', customer: 'Loja Aurora', email: 'time@lojaaurora.com', product: 'E-commerce', status: 'completed', payment: 'paid', group: 'active', cancelled: false, devName: 'Bruno Almeida', date: daysAgo(20), price: 2997, businessName: 'Aurora Comércio', adminNotes: '', deployUrl: null, projectStage: 'entregue' },
 ]
 
 const DEVS: Dev[] = [

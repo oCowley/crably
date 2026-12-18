@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import LegalPage from '@/components/legal/LegalPage'
+import { companyLine } from '@/lib/company'
 
 export const metadata: Metadata = {
   title: 'Política de Privacidade',
@@ -7,12 +8,13 @@ export const metadata: Metadata = {
 }
 
 export default function PrivacidadePage() {
+  const company = companyLine()
   return (
     <LegalPage
       eyebrow="Privacidade"
       title="Política de Privacidade"
       intro="Esta política explica quais dados coletamos, como usamos e quais são os seus direitos quando você navega no site da Crably, cria uma conta ou contrata um dos nossos modelos de site."
-      updated="12 de agosto de 2026"
+      updated="17 de dezembro de 2026"
       summaryTitle="Resumo em linguagem simples"
       summary={[
         'Coletamos apenas o necessário para criar sua conta, processar o pedido e produzir o seu site.',
@@ -25,6 +27,7 @@ export default function PrivacidadePage() {
           title: 'Quem somos',
           paragraphs: [
             'A Crably é uma plataforma brasileira que vende sites profissionais prontos para empresas, com preço fixo e entrega em prazo definido. Somos os responsáveis pelo tratamento dos dados pessoais descritos nesta política.',
+            ...(company ? [`A Crably é operada por ${company}`] : []),
           ],
         },
         {
@@ -32,9 +35,9 @@ export default function PrivacidadePage() {
           paragraphs: ['Coletamos dados em quatro momentos diferentes da sua relação com a Crably:'],
           items: [
             'Conta: nome e e-mail, usados para autenticação (via Google Firebase) e comunicação sobre o seu pedido.',
-            'Pedido e pagamento: CPF ou CNPJ e data de nascimento, exigidos para emitir a cobrança. O pagamento é processado pelo Asaas, com quem compartilhamos esses dados. Não armazenamos números de cartão nos nossos servidores; recebemos do Asaas apenas a confirmação da transação e identificadores do pedido.',
+            'Pedido e pagamento: CPF ou CNPJ e data de nascimento e, no cartão, telefone, CEP e número do endereço, exigidos para emitir a cobrança. O pagamento é processado pelo Asaas, com quem compartilhamos esses dados e o endereço IP usado na compra. Os dados do cartão são repassados ao Asaas no momento do pagamento e não ficam armazenados nos nossos servidores.',
             'Projeto: as informações que você envia para a produção do site: textos, imagens, logotipo e dados de contato da sua empresa.',
-            'Dados técnicos: cookies e armazenamento local necessários ao funcionamento do site, como sessão de login e preferência de tema (claro/escuro).',
+            'Dados técnicos: cookies e armazenamento local necessários ao funcionamento do site, como sessão de login e preferência de tema (claro/escuro), e um código gerado a partir do seu endereço IP, usado só para limitar tentativas de pagamento e evitar fraude.',
           ],
         },
         {
@@ -57,6 +60,7 @@ export default function PrivacidadePage() {
             'Asaas: processamento de pagamentos (PIX e cartão).',
             'Google Firebase: autenticação de usuários e banco de dados.',
             'Vercel: hospedagem da plataforma.',
+            'Resend: envio dos e-mails sobre pagamentos, projetos e chamados.',
             'WhatsApp: comunicação, quando você opta por falar com a gente por esse canal.',
           ],
           footnote: 'Cada um desses serviços trata dados conforme as próprias políticas de privacidade.',

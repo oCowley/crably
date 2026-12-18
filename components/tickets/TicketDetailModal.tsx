@@ -106,7 +106,7 @@ export function TicketDetailModal({ open, onClose, ticket, showCustomer = false,
 
           {!showCustomer && (
             <p className="type-small rounded-xl border border-border bg-elevated p-3.5 leading-relaxed text-muted">
-              As atualizações deste chamado chegam no seu e-mail cadastrado. Nosso time responde em até 24h úteis.
+              Nosso time responde no seu e-mail cadastrado em até 24h úteis.
             </p>
           )}
         </div>

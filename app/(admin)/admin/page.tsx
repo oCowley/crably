@@ -17,13 +17,13 @@ import { AreaChart } from '@/components/charts/AreaChart'
 import { DistributionBars } from '@/components/charts/DistributionBars'
 import { formatDate, toDate } from '@/lib/dates'
 import { formatBRL } from '@/lib/money'
-import { PROJECT_STATUS_LABELS, type ProjectStatus } from '@/types'
+import { PaymentBadge } from '@/components/admin/PaymentBadge'
+import { adminStatusOf, isCancelled, orderGroupOf, paymentOf, productIdOf, type OrderStatusFields } from '@/lib/order-status'
+import { PROJECT_STATUS_LABELS, type PaymentStatus, type ProjectStatus } from '@/types'
 
-interface OrderDoc {
+interface OrderDoc extends OrderStatusFields {
   id: string
   userId: string
-  productId: string
-  projectStatus?: ProjectStatus
   /** Em reais (pedidos do checkout atual). */
   price?: number
   productName?: string
@@ -36,6 +36,8 @@ interface Recent {
   product: string
   customer: string
   status: ProjectStatus
+  payment: PaymentStatus
+  cancelled: boolean
   date: string
 }
 
@@ -98,7 +100,11 @@ export default function AdminDashboardPage() {
         const orders: OrderDoc[] = ordersSnap.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<OrderDoc, 'id'>) }))
 
         // Produtos guardam centavos; pedidos do checkout guardam reais.
-        const priceOf = (o: OrderDoc) => o.price ?? (productPriceCents[o.productId] ?? 0) / 100
+        const priceOf = (o: OrderDoc) => o.price ?? (productPriceCents[productIdOf(o)] ?? 0) / 100
+
+        // Checkout abandonado não é venda: número e receita só contam o que foi pago
+        const paidOrders = orders.filter((o) => paymentOf(o) === 'paid')
+        const activeOrders = orders.filter((o) => orderGroupOf(o) === 'active')
 
         const now = new Date()
         const months = Array.from({ length: 6 }, (_, i) => {
@@ -110,7 +116,7 @@ export default function AdminDashboardPage() {
         const ordersByMonth = Array<number>(6).fill(0)
         const revenueByMonth = Array<number>(6).fill(0)
         const customersByMonth = Array<number>(6).fill(0)
-        orders.forEach((o) => {
+        paidOrders.forEach((o) => {
           const i = monthIndex(safeDate(o.createdAt))
           if (i >= 0) {
             ordersByMonth[i] += 1
@@ -123,8 +129,8 @@ export default function AdminDashboardPage() {
         })
 
         const statusCount: Partial<Record<ProjectStatus, number>> = {}
-        orders.forEach((o) => {
-          const s = o.projectStatus ?? 'queued'
+        activeOrders.forEach((o) => {
+          const s = adminStatusOf(o)
           statusCount[s] = (statusCount[s] ?? 0) + 1
         })
 
@@ -135,18 +141,20 @@ export default function AdminDashboardPage() {
             const d = safeDate(o.createdAt)
             return {
               id: o.id,
-              product: o.productName ?? productName[o.productId] ?? o.productId,
+              product: o.productName ?? productName[productIdOf(o)] ?? productIdOf(o),
               customer: userName[o.userId] ?? o.userId,
-              status: o.projectStatus ?? 'queued',
+              status: adminStatusOf(o),
+              payment: paymentOf(o),
+              cancelled: isCancelled(o),
               date: d ? formatDate(d) : 'Sem data',
             }
           })
 
         setStats({
           totalCustomers: usersSnap.size,
-          totalOrders: orders.length,
-          totalRevenue: orders.reduce((sum, o) => sum + priceOf(o), 0),
-          activeProjects: orders.filter((o) => !['completed', 'delivered', 'pending_payment'].includes(o.projectStatus ?? 'queued')).length,
+          totalOrders: paidOrders.length,
+          totalRevenue: paidOrders.reduce((sum, o) => sum + priceOf(o), 0),
+          activeProjects: activeOrders.filter((o) => !['completed', 'delivered'].includes(adminStatusOf(o))).length,
           ordersByMonth: months.map((k, i) => ({ label: k.label, value: ordersByMonth[i] })),
           revenueByMonth,
           customersByMonth,
@@ -177,7 +185,7 @@ export default function AdminDashboardPage() {
         ) : (
           <>
             <StatCard
-              label="Pedidos"
+              label="Pedidos pagos"
               value={stats.totalOrders}
               tone="ink"
               icon={Package}
@@ -245,7 +253,7 @@ export default function AdminDashboardPage() {
                     <p className="truncate type-small text-muted">{o.customer}</p>
                   </div>
                   <div className="flex shrink-0 flex-col items-end gap-1">
-                    <StatusBadge status={o.status} size="sm" />
+                    {o.payment === 'paid' && !o.cancelled ? <StatusBadge status={o.status} size="sm" /> : <PaymentBadge payment={o.payment} cancelled={o.cancelled} />}
                     <span className="type-small text-muted">{o.date}</span>
                   </div>
                 </li>
@@ -289,7 +297,7 @@ export default function AdminDashboardPage() {
 
       {!loading && stats && (
         <p className="type-small text-muted">
-          Receita soma {formatBRL(stats.totalRevenue)} em {stats.totalOrders} {stats.totalOrders === 1 ? 'pedido' : 'pedidos'}, considerando o valor pago em cada um.
+          Receita soma {formatBRL(stats.totalRevenue)} em {stats.totalOrders} {stats.totalOrders === 1 ? 'pedido pago' : 'pedidos pagos'}. Pedidos sem pagamento e reembolsados ficam de fora.
         </p>
       )}
     </div>

@@ -20,6 +20,7 @@ import { PortfolioSheet } from '@/components/dashboard/PortfolioSheet'
 import ConfigurarPedidoModal, { type ConfirmData } from '@/components/dashboard/ConfigurarPedidoModal'
 import { CATEGORY_META, inferCategory } from '@/lib/catalog'
 import { DISCOUNT_PCT } from '@/lib/constants'
+import { usedFirstPurchase } from '@/lib/order-status'
 import { cn } from '@/lib/cn'
 import type { Product } from '@/types'
 
@@ -61,7 +62,7 @@ export default function ContratarPage() {
   useEffect(() => {
     if (!uid) return
     getDocs(query(collection(db, 'orders'), where('userId', '==', uid))).then((snap) => {
-      setIsFirstPurchase(!snap.docs.some((d) => d.data().status !== 'pending_payment'))
+      setIsFirstPurchase(!snap.docs.some((d) => usedFirstPurchase(d.data())))
     })
   }, [uid])
 

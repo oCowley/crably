@@ -3,18 +3,22 @@
 import { useEffect, useState } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 import { doc, onSnapshot, Timestamp } from 'firebase/firestore'
-import { Clock, Zap } from 'lucide-react'
+import { Clock, CreditCard, Zap } from 'lucide-react'
 import { db } from '@/lib/firebase'
 import { useAuth } from '@/contexts/AuthContext'
+import { Button } from '@/components/ui/Button'
+import { EmptyState } from '@/components/ui/EmptyState'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { ProjectStageStrip } from '@/components/ui/ProjectStageStrip'
 import { Skeleton } from '@/components/ui/Skeleton'
 import { StatusBadge } from '@/components/ui/StatusBadge'
 import { Sticker } from '@/components/ui/Sticker'
 import { useCrumbs } from '@/components/shell/ShellHeaderContext'
+import { ClosedOrderRow } from '@/components/projects/ClosedOrderRow'
 import StageFlow from '@/components/projects/StageFlow'
 import { addDays, daysUntil, formatDate } from '@/lib/dates'
-import type { DashboardOrder, ProjectStage } from '@/types'
+import { isCancelled, paymentOf, stageOf } from '@/lib/order-status'
+import type { DashboardOrder } from '@/types'
 
 export default function ProjetoDetailPage() {
   const { id } = useParams<{ id: string }>()
@@ -48,7 +52,9 @@ export default function ProjetoDetailPage() {
         reference: data.reference ?? '',
         prazo: data.prazo ?? '14dias',
         price: data.price ?? 0,
-        projectStage: (data.projectStage as ProjectStage) ?? 'briefing',
+        projectStage: stageOf(data),
+        paymentStatus: paymentOf(data),
+        cancelled: isCancelled(data),
         checkoutId: data.checkoutId ?? '',
         deliveryUrl: data.deliveryUrl ?? null,
         deployUrl: data.deployUrl ?? null,
@@ -81,6 +87,30 @@ export default function ProjetoDetailPage() {
         {Array.from({ length: 3 }).map((_, i) => (
           <Skeleton key={i} variant="row" className="h-16 rounded-2xl" />
         ))}
+      </div>
+    )
+  }
+
+  if (order.cancelled || order.paymentStatus !== 'paid') {
+    const closed = order.cancelled || order.paymentStatus === 'refunded' || order.paymentStatus === 'disputed'
+    return (
+      <div className="space-y-8">
+        <PageHeader backHref="/dashboard/projetos" backLabel="Meus projetos" eyebrow={order.productName} title={order.projectName || order.productName} />
+        {closed ? (
+          <ClosedOrderRow order={order} />
+        ) : (
+          <EmptyState
+            icon={CreditCard}
+            tone="sun"
+            title={order.paymentStatus === 'failed' ? 'Pagamento não aprovado' : 'Aguardando o pagamento'}
+            description={
+              order.paymentStatus === 'failed'
+                ? 'A operadora não aprovou o cartão e nada foi cobrado. Faça o pedido de novo com outro cartão ou PIX.'
+                : 'As etapas do projeto abrem assim que o pagamento for confirmado.'
+            }
+            action={<Button href="/dashboard/projetos">Voltar para meus projetos</Button>}
+          />
+        )}
       </div>
     )
   }

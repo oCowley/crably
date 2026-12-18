@@ -10,7 +10,16 @@ export type ProjectStatus =
   | 'delivered'
   | 'completed'
 
-export type PaymentStatus = 'pending' | 'paid' | 'failed'
+/** failed = cartão reprovado; disputed = contestação (chargeback) aberta. */
+export type PaymentStatus = 'pending' | 'paid' | 'failed' | 'refunded' | 'disputed'
+
+export const PAYMENT_STATUS_LABELS: Record<PaymentStatus, string> = {
+  pending: 'Não pago',
+  paid: 'Pago',
+  failed: 'Recusado',
+  refunded: 'Reembolsado',
+  disputed: 'Em contestação',
+}
 
 export interface UserProfile {
   id: string       // Firestore doc ID = Firebase Auth UID
@@ -137,6 +146,8 @@ export interface DashboardOrder {
   deliveryUrl: string | null
   createdAt: Date
   projectStage: ProjectStage
+  paymentStatus?: PaymentStatus
+  cancelled?: boolean
   meetLink: string | null
   meetDate: string | null
   deployUrl: string | null

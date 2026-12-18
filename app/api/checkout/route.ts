@@ -15,6 +15,7 @@ import { MAX_INSTALLMENTS } from '@/lib/constants'
 import { adminDb } from '@/lib/firebase-admin'
 import { markOrdersPaid } from '@/lib/fulfillment'
 import { chargeCard, clientIp, parseCardRequest, type CardRequest } from '@/lib/payments.server'
+import { limitCardAttempts, limitPixAttempts } from '@/lib/rate-limit.server'
 import type { CartItem } from '@/types'
 
 // Cobrança de cartão é síncrona; o Asaas recomenda até 60s de timeout
@@ -41,6 +42,7 @@ async function createOrders(userId: string, cart: PricedCart): Promise<DocumentR
       ordersCol.add({
         userId,
         productName: item.productName,
+        productId: item.productId,
         productType: item.productId,
         projectName: item.projectName,
         briefing: item.briefing,
@@ -57,6 +59,8 @@ async function createOrders(userId: string, cart: PricedCart): Promise<DocumentR
         couponCode: cart.discount?.kind === 'cupom' ? cart.discount.code : null,
         firstPurchaseDiscount: cart.discount?.kind === 'primeira_compra',
         status: 'pending_payment',
+        paymentStatus: 'pending',
+        projectStage: 'pending_payment',
         deliveryUrl: null,
         checkoutId: '',
         createdAt: FieldValue.serverTimestamp(),
@@ -100,6 +104,9 @@ export async function POST(req: NextRequest) {
     // 1. Preço recalculado no servidor; o total do navegador só é conferido
     const cart = await priceCart(userId, body.items, body.couponCode, body.expectedTotal)
 
+    if (method === 'card') await limitCardAttempts(userId, clientIp(req))
+    else await limitPixAttempts(userId)
+
     // 2. Pedidos criados ANTES do pagamento (o webhook os encontra pelo checkoutId)
     const orderRefs = await createOrders(userId, cart)
     const externalReference = orderRefs.map((r) => r.id).join(',')
@@ -141,7 +148,11 @@ export async function POST(req: NextRequest) {
     }
     if (charge.outcome === 'unavailable') return await hostedCheckout(cart, orderRefs, 'card')
 
-    await Promise.all(orderRefs.map((ref) => ref.update({ checkoutId: charge.paymentId, paymentMethod: 'card', installments: cardRequest!.installments })))
+    await Promise.all(
+      orderRefs.map((ref) =>
+        ref.update({ checkoutId: charge.paymentId, installmentId: charge.installmentId, paymentMethod: 'card', installments: cardRequest!.installments })
+      )
+    )
     if (charge.outcome === 'paid') {
       // Cartão já cobrado: se a liberação falhar aqui, o webhook do Asaas libera pelo checkoutId
       await markOrdersPaid(charge.paymentId).catch((e) => console.error('[checkout] liberação adiada para o webhook:', e instanceof Error ? e.message : e))

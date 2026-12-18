@@ -14,7 +14,7 @@ import { StatusBadge } from '@/components/ui/StatusBadge'
 import { Sticker } from '@/components/ui/Sticker'
 import { useToast } from '@/components/ui/Toast'
 import { DevProgress } from '@/components/projects/DevProgress'
-import { addBusinessDays, formatDate } from '@/lib/dates'
+import { addBusinessDays, daysUntil, formatDate } from '@/lib/dates'
 import { cn } from '@/lib/cn'
 import type { DashboardOrder, ProjectStage } from '@/types'
 
@@ -42,7 +42,7 @@ export function DevOrderCard({ order, onRefresh }: Props) {
   const startDate = order.developmentStartedAt ?? null
   const totalDays = order.prazo === '7dias' ? 7 : 14
   const deadline = startDate ? addBusinessDays(startDate, totalDays) : null
-  const daysLeft = deadline ? Math.ceil((deadline.getTime() - Date.now()) / 86_400_000) : null
+  const daysLeft = deadline ? daysUntil(deadline).days : null
   const advance = ADVANCE[order.projectStage]
   const showDomain = order.projectStage === 'aguardando_dominio' || order.projectStage === 'entregue'
   const deployHref = deployInput ? (deployInput.startsWith('http') ? deployInput : `https://${deployInput}`) : null

@@ -1,7 +1,9 @@
 import 'server-only'
 import { NextResponse, type NextRequest } from 'next/server'
 import type { DocumentData, DocumentReference } from 'firebase-admin/firestore'
+import type { ProjectStage } from '@/types'
 import { adminAuth, adminDb } from './firebase-admin'
+import { orderGroupOf, stageOf } from './order-status'
 
 /** Erro com status HTTP e mensagem que pode ir para o cliente. */
 export class HttpError extends Error {
@@ -44,6 +46,19 @@ export async function requireOwnOrder(
   const data = snap.data()!
   if (data.userId !== user.uid) throw new HttpError(403, 'Você não tem acesso a este pedido.')
   return { user, ref, data }
+}
+
+/**
+ * Pedido do usuário, pago e na etapa certa. As etapas do cliente passam por aqui: sem isso,
+ * um checkout abandonado ocupava horário de meet e virava projeto.
+ */
+export async function requirePaidOrder(req: NextRequest, orderId: string, stage: ProjectStage) {
+  const order = await requireOwnOrder(req, orderId)
+  const group = orderGroupOf(order.data)
+  if (group === 'unpaid') throw new HttpError(402, 'O pagamento deste pedido ainda não foi confirmado.')
+  if (group === 'closed') throw new HttpError(409, 'Este pedido foi encerrado. Fale com a gente pelo suporte.')
+  if (stageOf(order.data) !== stage) throw new HttpError(409, 'O projeto já está em outra etapa. Recarregue a página.')
+  return order
 }
 
 /** Converte HttpError na resposta certa; qualquer outro erro vira 500 genérico (detalhe só no log). */

@@ -12,6 +12,7 @@ import {
   type CartDiscount,
   type Prazo,
 } from './order-pricing'
+import { usedFirstPurchase } from './order-status'
 import type { CartItem } from '@/types'
 
 /** Máximo de itens por checkout (proteção contra abuso). */
@@ -61,7 +62,7 @@ export async function priceCart(userId: string, items: CartItem[], couponCode: u
 
   // Primeira compra: nenhum pedido além de checkouts abandonados (mesma regra do checkout no navegador)
   const ordersSnap = await db.collection('orders').where('userId', '==', userId).get()
-  const firstPurchase = !ordersSnap.docs.some((d) => d.data().status !== 'pending_payment')
+  const firstPurchase = !ordersSnap.docs.some((d) => usedFirstPurchase(d.data()))
 
   const productIds = [...new Set(items.map((i) => (typeof i.productType === 'string' ? i.productType : '')).filter(Boolean))]
   const productSnaps = productIds.length ? await db.getAll(...productIds.map((id) => db.collection('products').doc(id))) : []

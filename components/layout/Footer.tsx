@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { BrandMark } from '@/components/ui/BrandMark'
 import { Mail, Phone } from 'lucide-react'
+import { companyLine } from '@/lib/company'
 import { WHATSAPP_DISPLAY, WHATSAPP_URL } from '@/lib/constants'
 
 /* lucide não distribui ícones de marca; os dois paths abaixo já existiam no repo. */
@@ -44,6 +45,7 @@ const social = 'press flex h-9 w-9 items-center justify-center border-2 border-i
 const link = 'underline-sweep w-fit text-sm font-medium text-secondary transition-colors hover:text-foreground'
 
 export default function Footer() {
+  const company = companyLine()
   return (
     <footer className="relative overflow-hidden border-t-2 border-ink bg-background">
       <div className="relative z-(--z-raised) mx-auto max-w-7xl px-6 pt-14">
@@ -96,6 +98,7 @@ export default function Footer() {
             </div>
           </div>
         </div>
+        {company && <p className="type-small pb-6 text-muted">{company}</p>}
       </div>
 
       {/* Barra de status: mono, células separadas por tinta */}

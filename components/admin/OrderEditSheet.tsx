@@ -10,11 +10,12 @@ import { Select } from '@/components/ui/Select'
 import { Sheet } from '@/components/ui/Sheet'
 import { Textarea } from '@/components/ui/Textarea'
 import { formatBRL } from '@/lib/money'
-import { PROJECT_STAGE_LABELS, PROJECT_STATUS_LABELS, type ProjectStage, type ProjectStatus } from '@/types'
+import { PAYMENT_STATUS_LABELS, PROJECT_STAGE_LABELS, PROJECT_STATUS_LABELS, type PaymentStatus, type ProjectStage, type ProjectStatus } from '@/types'
 import type { AdminOrderRow, DevOption } from './types'
 
 export type OrderSavePayload = {
   id: string
+  payment: PaymentStatus
   status: ProjectStatus
   devId: string | null
   notes: string
@@ -32,15 +33,22 @@ interface Props {
 }
 
 function EditForm({ order, devs, saving, onSave }: { order: AdminOrderRow; devs: DevOption[]; saving: boolean; onSave: Props['onSave'] }) {
+  const [payment, setPayment] = useState<PaymentStatus>(order.payment)
   const [status, setStatus] = useState<ProjectStatus>(order.status)
   const [devId, setDevId] = useState(order.assignedDevId ?? '')
   const [notes, setNotes] = useState(order.adminNotes)
   const [deployUrl, setDeployUrl] = useState(order.deployUrl ?? '')
   const [projectStage, setProjectStage] = useState<ProjectStage>(order.projectStage ?? 'briefing')
 
+  const unpaid = payment === 'pending' || payment === 'failed'
+  /* Sem pagamento os dois ficam em "aguardando pagamento"; pago, essa opção deixa de existir. */
+  const statusValue = unpaid ? 'pending_payment' : status === 'pending_payment' ? 'queued' : status
+  const stageValue = unpaid ? 'pending_payment' : projectStage === 'pending_payment' ? 'briefing' : projectStage
+  const available = ([key]: [string, string]) => (key === 'pending_payment') === unpaid
+
   function handleSubmit(e: FormEvent) {
     e.preventDefault()
-    onSave({ id: order.id, status, devId: devId || null, notes, deployUrl, projectStage })
+    onSave({ id: order.id, payment, status: statusValue, devId: devId || null, notes, deployUrl, projectStage: stageValue })
   }
 
   return (
@@ -55,9 +63,19 @@ function EditForm({ order, devs, saving, onSave }: { order: AdminOrderRow; devs:
         </div>
       </div>
 
+      <Field label="Pagamento" hint="Vem do Asaas sozinho. Mude só se o pagamento ou o reembolso aconteceu por fora.">
+        <Select value={payment} onChange={(e) => setPayment(e.target.value as PaymentStatus)} disabled={saving}>
+          {(Object.entries(PAYMENT_STATUS_LABELS) as [PaymentStatus, string][]).map(([key, label]) => (
+            <option key={key} value={key}>
+              {label}
+            </option>
+          ))}
+        </Select>
+      </Field>
+
       <Field label="Status interno">
-        <Select value={status} onChange={(e) => setStatus(e.target.value as ProjectStatus)} disabled={saving}>
-          {(Object.entries(PROJECT_STATUS_LABELS) as [ProjectStatus, string][]).map(([key, label]) => (
+        <Select value={statusValue} onChange={(e) => setStatus(e.target.value as ProjectStatus)} disabled={saving || unpaid}>
+          {(Object.entries(PROJECT_STATUS_LABELS) as [ProjectStatus, string][]).filter(available).map(([key, label]) => (
             <option key={key} value={key}>
               {label}
             </option>
@@ -76,9 +94,9 @@ function EditForm({ order, devs, saving, onSave }: { order: AdminOrderRow; devs:
         </Select>
       </Field>
 
-      <Field label="Etapa do projeto" hint="É o que o cliente vê no painel dele.">
-        <Select value={projectStage} onChange={(e) => setProjectStage(e.target.value as ProjectStage)} disabled={saving}>
-          {(Object.entries(PROJECT_STAGE_LABELS) as [ProjectStage, string][]).map(([key, label]) => (
+      <Field label="Etapa do projeto" hint={unpaid ? 'As etapas abrem quando o pagamento entrar.' : 'É o que o cliente vê no painel dele.'}>
+        <Select value={stageValue} onChange={(e) => setProjectStage(e.target.value as ProjectStage)} disabled={saving || unpaid}>
+          {(Object.entries(PROJECT_STAGE_LABELS) as [ProjectStage, string][]).filter(available).map(([key, label]) => (
             <option key={key} value={key}>
               {label}
             </option>

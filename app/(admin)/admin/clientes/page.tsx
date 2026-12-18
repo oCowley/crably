@@ -13,6 +13,7 @@ import { StatCard } from '@/components/ui/StatCard'
 import { ResponsiveList, TD, TH, TR } from '@/components/ui/Table'
 import { formatDate, toDate } from '@/lib/dates'
 import { formatBRL } from '@/lib/money'
+import { paymentOf, productIdOf } from '@/lib/order-status'
 import type { Order, Product, UserProfile } from '@/types'
 
 type ClientRow = {
@@ -38,7 +39,7 @@ export default function ClientesPage() {
       try {
         const [usersSnap, ordersSnap, productsSnap] = await Promise.all([
           getDocs(query(collection(db, 'users'), where('role', '==', 'customer'))),
-          getDocs(query(collection(db, 'orders'), where('paymentStatus', '==', 'paid'))),
+          getDocs(collection(db, 'orders')),
           getDocs(collection(db, 'products')),
         ])
 
@@ -47,13 +48,13 @@ export default function ClientesPage() {
           priceCents.set(d.id, (d.data() as Product).price)
         })
 
-        const paidOrders = ordersSnap.docs.map((d) => ({ id: d.id, ...d.data() }) as PaidOrder)
+        const paidOrders = ordersSnap.docs.filter((d) => paymentOf(d.data()) === 'paid').map((d) => ({ id: d.id, ...d.data() }) as PaidOrder)
 
         const rows: ClientRow[] = usersSnap.docs.map((d) => {
           const user = { id: d.id, ...d.data() } as UserProfile
           const userOrders = paidOrders.filter((o) => o.userId === user.id)
           // pedidos do checkout guardam reais; produtos guardam centavos
-          const totalSpent = userOrders.reduce((sum, o) => sum + (o.price ?? (priceCents.get(o.productId) ?? 0) / 100), 0)
+          const totalSpent = userOrders.reduce((sum, o) => sum + (o.price ?? (priceCents.get(productIdOf(o)) ?? 0) / 100), 0)
           const dates = userOrders.map((o) => toDate(o.createdAt)).sort((a, b) => b.getTime() - a.getTime())
 
           return {

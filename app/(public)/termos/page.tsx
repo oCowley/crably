@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import LegalPage from '@/components/legal/LegalPage'
+import { companyLine } from '@/lib/company'
 
 export const metadata: Metadata = {
   title: 'Termos de Uso',
@@ -7,6 +8,7 @@ export const metadata: Metadata = {
 }
 
 export default function TermosPage() {
+  const company = companyLine()
   return (
     <LegalPage
       eyebrow="Termos"
@@ -25,6 +27,7 @@ export default function TermosPage() {
           title: 'O serviço',
           paragraphs: [
             'A Crably vende sites profissionais prontos, baseados em modelos com escopo fixo e preço fixo, exibidos antes da contratação. Ao contratar, você escolhe um modelo, envia as informações solicitadas e recebe o site produzido pela nossa equipe, com acompanhamento das etapas pelo seu dashboard.',
+            ...(company ? [`A Crably é operada por ${company}`] : []),
           ],
         },
         {
